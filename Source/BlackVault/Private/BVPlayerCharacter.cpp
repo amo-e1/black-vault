@@ -1,5 +1,6 @@
 #include "BVPlayerCharacter.h"
 #include "BVSlidingDoor.h"
+#include "BVElevator.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -16,6 +17,7 @@ ABVPlayerCharacter::ABVPlayerCharacter()
     bUseControllerRotationYaw = true;
     GetCharacterMovement()->bOrientRotationToMovement = false;
     GetCharacterMovement()->MaxWalkSpeed = 360.0f;
+    GetCharacterMovement()->MaxWalkSpeedCrouched = 150.0f;
 }
 
 void ABVPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
@@ -43,13 +45,25 @@ void ABVPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value); }
 
 void ABVPlayerCharacter::Interact()
 {
-    if (!FirstPersonCamera) return;
+    if (!FirstPersonCamera || !GetWorld()) return;
+
     const FVector Start = FirstPersonCamera->GetComponentLocation();
-    const FVector End = Start + FirstPersonCamera->GetForwardVector() * 420.0f;
+    const FVector End = Start + FirstPersonCamera->GetForwardVector() * 450.0f;
     FHitResult Hit;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(BVInteract), false, this);
-    if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
-        if (ABVSlidingDoor* Door = Cast<ABVSlidingDoor>(Hit.GetActor())) Door->ToggleDoor();
+
+    if (!GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params)) return;
+
+    if (ABVSlidingDoor* Door = Cast<ABVSlidingDoor>(Hit.GetActor()))
+    {
+        Door->ToggleDoor();
+        return;
+    }
+
+    if (ABVElevator* Elevator = Cast<ABVElevator>(Hit.GetActor()))
+    {
+        Elevator->CallElevator();
+    }
 }
 
 void ABVPlayerCharacter::StartSprint() { GetCharacterMovement()->MaxWalkSpeed = 590.0f; }
