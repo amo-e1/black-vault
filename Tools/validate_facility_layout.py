@@ -84,8 +84,8 @@ require(builder, "FVector(1700, 0, 900), FVector(0.18f, 6, 18)", "lift east shaf
 require(builder, "FVector(0, 0, 1770), FVector(42, 30, 0.6f)", "upper roof slab")
 require(builder, "FVector(400, 0, Z + 270), FVector(2.0f, 0.18f, 5.4f)", "east divider first segment")
 require(builder, "FVector(-1780, 1280, FloorHeight + 75.0f)", "console base sits on control desk")
-require(builder, "bPowerOn && bDisplaysOn", "monitor wall respects main facility power")
-require(builder, "MainElevator->SetCabinPowerEnabled(bPowerOn)", "main power interlock reaches elevator")
+require(builder, "HasFacilityPower() && bDisplaysOn", "monitor wall respects main and backup facility power")
+require(builder, "MainElevator->SetCabinPowerEnabled(HasFacilityPower())", "main and backup power interlock reaches elevator")
 require(builder, "CctvCaptureAccumulator >= 0.25f", "CCTV update throttle")
 require(builder, "Camera->CaptureScene()", "live CCTV frame capture")
 require(builder, "Screen->SetHiddenInSceneCapture(true)", "prevent monitor feedback in camera feeds")
@@ -151,6 +151,7 @@ require(builder, "FVector(900, -1250, 1200)", "utility kiosk rests on upper floo
 require(builder, "FVector(1450, -850, FloorHeight + 65.0f)", "crew-support room moved away from generator bay")
 require(builder, "ABVVehicleBay::StaticClass(), FVector(1450, 850, 0)", "vehicle bay separated from maintenance equipment")
 require(builder, "Light->SetVisibility(!bPowerOn && bGeneratorOn, true)", "generator-backed emergency lighting")
+require(builder, "Door->SetPowered(HasFacilityPower())", "generator restores automatic doors")
 require(builder, "bAlarmActive && (bPowerOn || bGeneratorOn)", "alarm power state")
 
 # Central circulation spine and 4m wing entry.

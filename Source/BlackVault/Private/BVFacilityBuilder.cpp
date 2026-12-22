@@ -207,9 +207,9 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         for (UPointLightComponent* Light : BackupLights)
             if (Light) Light->SetVisibility(!bPowerOn && bGeneratorOn, true);
         for (UStaticMeshComponent* Screen : MonitorPanels)
-            if (Screen) Screen->SetVisibility(bPowerOn && bDisplaysOn, true);
+            if (Screen) Screen->SetVisibility(HasFacilityPower() && bDisplaysOn, true);
         for (UTextRenderComponent* Label : MonitorLabels)
-            if (Label) Label->SetVisibility(bPowerOn && bDisplaysOn, true);
+            if (Label) Label->SetVisibility(HasFacilityPower() && bDisplaysOn, true);
         for (ABVSlidingDoor* Door : SecurityDoors)
             if (Door) Door->SetPowered(HasFacilityPower());
         if (MainElevator) MainElevator->SetCabinPowerEnabled(HasFacilityPower());
@@ -237,6 +237,13 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
             if (Light) Light->SetVisibility(bGeneratorOn, true);
         for (UPointLightComponent* Light : BackupLights)
             if (Light) Light->SetVisibility(!bPowerOn && bGeneratorOn, true);
+        for (UStaticMeshComponent* Screen : MonitorPanels)
+            if (Screen) Screen->SetVisibility(HasFacilityPower() && bDisplaysOn, true);
+        for (UTextRenderComponent* Label : MonitorLabels)
+            if (Label) Label->SetVisibility(HasFacilityPower() && bDisplaysOn, true);
+        for (ABVSlidingDoor* Door : SecurityDoors)
+            if (Door) Door->SetPowered(HasFacilityPower());
+        if (MainElevator) MainElevator->SetCabinPowerEnabled(HasFacilityPower());
         return bGeneratorOn ? TEXT("BACKUP GENERATOR: RUNNING") : TEXT("BACKUP GENERATOR: STANDBY");
     case EBVControlType::Ventilation:
         bVentilationOn = !bVentilationOn;
