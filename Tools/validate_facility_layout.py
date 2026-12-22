@@ -228,6 +228,8 @@ require(builder, "FVector(900, -1250, 1200)", "utility kiosk rests on upper floo
 require(builder, "FVector(1450, -850, FloorHeight + 65.0f)", "crew-support room moved away from generator bay")
 require(builder, "ABVVehicleBay::StaticClass(), FVector(1450, 850, 0)", "vehicle bay separated from maintenance equipment")
 require(builder, "Light->SetVisibility(!bPowerOn && bGeneratorOn, true)", "generator-backed emergency lighting")
+require(builder, "TunnelBackup->SetRelativeLocation(FVector(2750.0f + Index * 850.0f, 0, 430.0f))", "backup lighting spans the mountain tunnel")
+require(builder, "BackupLights.Add(TunnelBackup)", "tunnel fixtures join emergency-power circuit")
 require(builder, "Door->SetPowered(HasFacilityPower())", "generator restores automatic doors")
 require(builder, "bAlarmActive && HasFacilityPower()", "alarm power state")
 

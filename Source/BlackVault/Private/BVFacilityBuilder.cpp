@@ -354,6 +354,23 @@ void ABVFacilityBuilder::BuildUtilitySystems()
         BackupLights.Add(Backup);
     }
 
+    // Four low-power emergency fixtures keep the full mountain tunnel navigable during a main-grid outage.
+    for (int32 Index = 0; Index < 4; ++Index)
+    {
+        UPointLightComponent* TunnelBackup = NewObject<UPointLightComponent>(this);
+        AddInstanceComponent(TunnelBackup);
+        TunnelBackup->SetupAttachment(SceneRoot);
+        TunnelBackup->SetMobility(EComponentMobility::Movable);
+        TunnelBackup->SetRelativeLocation(FVector(2750.0f + Index * 850.0f, 0, 430.0f));
+        TunnelBackup->SetLightColor(FLinearColor(1.0f, 0.62f, 0.30f));
+        TunnelBackup->SetIntensity(950.0f);
+        TunnelBackup->SetAttenuationRadius(600.0f);
+        TunnelBackup->SetCastShadows(false);
+        TunnelBackup->SetVisibility(false);
+        TunnelBackup->RegisterComponent();
+        BackupLights.Add(TunnelBackup);
+    }
+
     // Red alarm beacons are separate from the normal white-blue facility lighting.
     for (int32 Level = 0; Level < 3; ++Level)
     {

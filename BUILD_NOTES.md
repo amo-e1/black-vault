@@ -4,7 +4,7 @@ The C++ greybox defines three underground levels, with 6m floor-to-floor spacing
 
 Interactive systems represented in code:
 - Facility lighting and elevator-cabin light: power on/off.
-- Backup generator: independent indicator state and emergency corridor lights when main power is down.
+- Backup generator: independent indicator state and emergency corridor lights in the facility and mountain access tunnel when main power is down.
 - Ventilation fans: rotate while either main or generator power is available.
 - Facility alarm: flashing red beacons while powered.
 - Door proximity sensors: disabled when facility power is off; manual E interaction remains as a backup.
