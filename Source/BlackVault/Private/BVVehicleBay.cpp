@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
+#include "CollisionQueryParams.h"
 
 ABVVehicleBay::ABVVehicleBay()
 {
@@ -116,28 +117,50 @@ bool ABVVehicleBay::ExitVehicle(APlayerController* Controller)
 
     ACharacter* Character = StoredCharacter;
     APawn* Vehicle = SpawnedVehicle;
+    UWorld* World = GetWorld();
+    if (!World) return false;
 
+    const float CapsuleRadius = Character->GetCapsuleComponent()->GetScaledCapsuleRadius();
     const float CapsuleHalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
     const FVector VehicleLocation = Vehicle->GetActorLocation();
     const FVector Right = Vehicle->GetActorRightVector();
     const FVector Forward = Vehicle->GetActorForwardVector();
-    const FVector Candidates[] =
+    const FVector ExitOffsets[4] =
     {
-        VehicleLocation + Right * 300.0f + FVector(0, 0, CapsuleHalfHeight),
-        VehicleLocation - Right * 300.0f + FVector(0, 0, CapsuleHalfHeight),
-        VehicleLocation + Forward * 360.0f + FVector(0, 0, CapsuleHalfHeight),
-        VehicleLocation - Forward * 360.0f + FVector(0, 0, CapsuleHalfHeight)
+        Right * 340.0f,
+        Right * -340.0f,
+        Forward * 440.0f,
+        Forward * -440.0f
     };
 
-    Character->SetActorHiddenInGame(false);
-    Character->SetActorEnableCollision(true);
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(BVVehicleExit), false, Character);
+    QueryParams.AddIgnoredActor(Vehicle);
+    QueryParams.AddIgnoredActor(this);
+
+    FVector ExitLocation = FVector::ZeroVector;
     bool bFoundClearExit = false;
-    for (const FVector& Candidate : Candidates)
+
+    for (const FVector& Offset : ExitOffsets)
     {
+        const FVector CandidateXY = VehicleLocation + Offset;
+        const FVector TraceStart(CandidateXY.X, CandidateXY.Y, VehicleLocation.Z + 300.0f);
+        const FVector TraceEnd(CandidateXY.X, CandidateXY.Y, VehicleLocation.Z - 350.0f);
+        FHitResult FloorHit;
+
+        if (!World->LineTraceSingleByChannel(
+            FloorHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
+            continue;
+
+        const FVector Candidate(
+            CandidateXY.X,
+            CandidateXY.Y,
+            FloorHit.ImpactPoint.Z + CapsuleHalfHeight + 3.0f);
+
         FHitResult SweepHit;
         if (Character->SetActorLocation(Candidate, true, &SweepHit, ETeleportType::TeleportPhysics)
             && !SweepHit.bBlockingHit)
         {
+            ExitLocation = Candidate;
             bFoundClearExit = true;
             break;
         }
@@ -148,20 +171,29 @@ bool ABVVehicleBay::ExitVehicle(APlayerController* Controller)
         Character->SetActorTransform(StoredCharacterTransform, false, nullptr, ETeleportType::TeleportPhysics);
         Character->SetActorHiddenInGame(true);
         Character->SetActorEnableCollision(false);
-        SetDisplay(TEXT("EXIT AREA BLOCKED - STORED POSITION RESTORED"));
+        Character->SetActorTickEnabled(false);
+        Character->GetCharacterMovement()->DisableMovement();
+        SetDisplay(TEXT("EXIT AREA BLOCKED / MOVE VEHICLE"));
+        return false;
     }
 
+    Character->SetActorLocation(ExitLocation, false, nullptr, ETeleportType::TeleportPhysics);
     Character->SetActorRotation(FRotator(0, Vehicle->GetActorRotation().Yaw, 0));
+    Character->SetActorHiddenInGame(false);
+    Character->SetActorEnableCollision(true);
     Character->SetActorTickEnabled(true);
     Character->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 
     Controller->Possess(Character);
     if (Controller->GetPawn() != Character)
     {
+        Character->SetActorTransform(StoredCharacterTransform, false, nullptr, ETeleportType::TeleportPhysics);
         Character->SetActorHiddenInGame(true);
         Character->SetActorEnableCollision(false);
         Character->SetActorTickEnabled(false);
         Character->GetCharacterMovement()->DisableMovement();
+        Controller->Possess(Vehicle);
+        SetDisplay(TEXT("EXIT FAILED / VEHICLE CONTROL RESTORED"));
         return false;
     }
 

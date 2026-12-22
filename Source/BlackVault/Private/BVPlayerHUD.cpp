@@ -4,7 +4,6 @@
 #include "BVElevator.h"
 #include "BVVehicleBay.h"
 #include "BVPlayerCharacter.h"
-#include "BVVehicleBay.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
