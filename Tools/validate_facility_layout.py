@@ -270,6 +270,13 @@ require(elevator, "if (!bMoving || !bOperational) return;", "elevator power inte
 require(elevator, "SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[Index])", "landing interlock")
 
 require(door, "bPowered && bPlayerNearby", "door sensor power control")
+require(door, "DoorHalfWidth = SafeWidth * 0.5f", "door stores its configured passage width")
+require(door, "GetScaledCapsuleRadius()", "door checks the player's capsule radius")
+require(door, "GetActorTransform().InverseTransformPosition(PlayerLocation)", "door threshold uses local oriented coordinates")
+require(door, "bPlayerInThreshold", "door holds open while player crosses the opening")
+require(door, "bIsOpen && bPlayerInThreshold", "safety hold only continues an already-open door")
+require(door, "FMath::Square(520.0f)", "door opens early enough for player approach")
+require(door, "140.0f + CapsuleRadius", "door safety zone includes the full player capsule")
 require((ROOT / "Source/BlackVault/Public/BVSlidingDoor.h").read_text(encoding="utf-8").split("protected:")[0], "void SetDoorStatus(const FString& Message);", "facility can update public door status")
 require(elevator, "if (!bOperational)", "elevator status remains power-off while disabled")
 require(elevator, "LastDisplayedFloor = CurrentFloor", "elevator display cache synchronizes on power loss")

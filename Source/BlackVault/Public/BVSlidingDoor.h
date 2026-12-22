@@ -45,6 +45,7 @@ private:
     FVector RightClosed;
     FVector LeftOpen;
     FVector RightOpen;
+    float DoorHalfWidth = 200.0f;
     TWeakObjectPtr<ABVSlidingDoor> InterlockDoor;
     bool bIsOpen = false;
     bool bManualOpen = false;

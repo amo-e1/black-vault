@@ -2,6 +2,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
@@ -67,6 +68,7 @@ void ABVSlidingDoor::BeginPlay()
 void ABVSlidingDoor::ConfigureDoorWidth(float WidthCm)
 {
     const float SafeWidth = FMath::Max(200.0f, WidthCm);
+    DoorHalfWidth = SafeWidth * 0.5f;
     const float PanelCenter = SafeWidth * 0.25f;
     const float PanelScale = SafeWidth / 200.0f;
 
@@ -92,17 +94,28 @@ void ABVSlidingDoor::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
 
     bool bPlayerNearby = false;
+    bool bPlayerInThreshold = false;
     if (ACharacter* Player = UGameplayStatics::GetPlayerCharacter(this, 0))
     {
-        const FVector Difference = Player->GetActorLocation() - GetActorLocation();
-        bPlayerNearby = FVector(Difference.X, Difference.Y, 0.0f).SizeSquared() < FMath::Square(340.0f)
-            && FMath::Abs(Difference.Z) < 260.0f;
+        const FVector PlayerLocation = Player->GetActorLocation();
+        const FVector Difference = PlayerLocation - GetActorLocation();
+        const float CapsuleRadius = Player->GetCapsuleComponent()->GetScaledCapsuleRadius();
+        const float CapsuleHalfHeight = Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+        const FVector LocalPlayer = GetActorTransform().InverseTransformPosition(PlayerLocation);
+
+        // Open early enough for approach, then keep the leaves clear until the full capsule passes.
+        bPlayerNearby = FVector(Difference.X, Difference.Y, 0.0f).SizeSquared() < FMath::Square(520.0f)
+            && FMath::Abs(Difference.Z) < 360.0f;
+        bPlayerInThreshold = FMath::Abs(LocalPlayer.X) < 140.0f + CapsuleRadius
+            && FMath::Abs(LocalPlayer.Y) < DoorHalfWidth + CapsuleRadius
+            && FMath::Abs(LocalPlayer.Z) < CapsuleHalfHeight + 30.0f;
     }
 
     const bool bAccessAllowed = !bRequiresKeycard || bKeycardAuthorized;
     const bool bInterlockClear = !InterlockDoor.IsValid() || InterlockDoor->IsFullyClosed();
-    bIsOpen = bAccessAllowed && !bLocked && !bSafetyLocked && bInterlockClear
-        && (bManualOpen || (bPowered && bPlayerNearby));
+    const bool bSafeToKeepOpen = bIsOpen && bPlayerInThreshold;
+    const bool bCanOpen = bAccessAllowed && !bLocked && !bSafetyLocked && bInterlockClear;
+    bIsOpen = bSafeToKeepOpen || (bCanOpen && (bManualOpen || (bPowered && bPlayerNearby)));
     const FVector LeftTarget = bIsOpen ? LeftOpen : LeftClosed;
     const FVector RightTarget = bIsOpen ? RightOpen : RightClosed;
     LeftGlassPanel->SetRelativeLocation(FMath::VInterpTo(LeftGlassPanel->GetRelativeLocation(), LeftTarget, DeltaSeconds, 4.5f));
