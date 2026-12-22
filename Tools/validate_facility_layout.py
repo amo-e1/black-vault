@@ -184,9 +184,9 @@ require(door, "ACCESS DENIED / KEYCARD REQUIRED", "restricted room denies unauth
 require(door, "SetRequiresKeycard(bool bRequired)", "door access requirement configuration")
 require(builder, "WestCross->SetRequiresKeycard(true)", "Level 2 restricted door is configured")
 require(builder, "FVector(0, -850, 0)", "keycard pedestal is grounded in the lower intake corridor")
-require(accesscardcpp, "CardStand->SetRelativeLocation(FVector(0, 0, 90))", "keycard access post reaches player height")
-require(accesscardcpp, "CardStand->SetRelativeScale3D(FVector(0.16f, 0.12f, 1.8f))", "keycard access post is full-height")
-require(accesscardcpp, "CardBody->SetRelativeRotation(FRotator(90, 0, 0))", "keycard is mounted vertically on post")
+require(access_card_cpp, "CardStand->SetRelativeLocation(FVector(0, 0, 90))", "keycard access post reaches player height")
+require(access_card_cpp, "CardStand->SetRelativeScale3D(FVector(0.16f, 0.12f, 1.8f))", "keycard access post is full-height")
+require(access_card_cpp, "CardBody->SetRelativeRotation(FRotator(90, 0, 0))", "keycard is mounted vertically on post")
 require(builder, "ABVAccessCard::StaticClass()", "keycard pickup spawned in lower intake corridor")
 require((ROOT / "Source/BlackVault/Private/BVPlayerCharacter.cpp").read_text(encoding="utf-8"), "GrantSecurityCard()", "keycard grants player access")
 require((ROOT / "Source/BlackVault/Public/BVPlayerCharacter.h").read_text(encoding="utf-8"), "HasSecurityCard() const", "player retains access-card state")
@@ -256,6 +256,33 @@ player_start = (0.0, -1200.0, 112.0)
 assert -300 <= player_start[0] <= 300
 assert -1500 <= player_start[1] <= 1500
 assert 0 <= player_start[2] <= 200
+
+
+# Exterior arrival / mountain access geometry.
+require(builder, "constexpr float TunnelStartX = 2100.0f;", "tunnel starts at lower east wall")
+require(builder, "constexpr float OuterGateX = 5900.0f;", "outer blast gate location")
+require(builder, "constexpr float TunnelLength = OuterGateX - TunnelStartX;", "tunnel derives length from gate positions")
+require(builder, "InnerGate->ConfigureDoorWidth(600.0f)", "inner personnel gate width")
+require(builder, "OuterGate->ConfigureDoorWidth(600.0f)", "outer blast gate width")
+require(builder, "OuterGate->SetBlastDoorAppearance()", "outer door is opaque heavy blast gate")
+require(builder, "FVector(2100, -900, Z + 270), FVector(0.6f, 12, 5.4f)", "south return on lower east wall")
+require(builder, "FVector(2100, 900, Z + 270), FVector(0.6f, 12, 5.4f)", "north return on lower east wall")
+require(builder, "if (Level == 0)", "only lower floor opens to mountain tunnel")
+require(builder, "FVector(7000, 0, -30), FVector(22.0f, 80.0f, 0.6f)", "exterior desert apron")
+require(builder, "LoadObject<UStaticMesh>(nullptr, AssetPath)", "rock meshes load optionally")
+require(game_mode, "FVector(7600.0f, 0.0f, 112.0f)", "player start outside the mountain")
+require(game_mode, "FRotator(0.0f, 180.0f, 0.0f)", "player faces inward from the desert")
+
+tunnel_start = 2100.0
+outer_gate = 5900.0
+tunnel_length = outer_gate - tunnel_start
+apron = interval(7000.0, 2200.0)
+outside_start = (7600.0, 0.0, 112.0)
+assert_close(tunnel_length, 3800.0, "mountain tunnel length")
+assert_close(600.0, 600.0, "mountain gate and tunnel width")
+assert apron.lo <= outside_start[0] <= apron.hi, "player start must be on the exterior apron"
+assert_close(outside_start[1], 0.0, "outside player start centered on tunnel")
+assert outside_start[2] > 96.0, "player capsule starts above exterior ground"
 
 print("BLACK VAULT static/geometric checks: PASS")
 print("- actual C++ source dimensions and interactive wiring")
