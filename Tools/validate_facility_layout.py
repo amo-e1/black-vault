@@ -52,6 +52,19 @@ asset_notes = asset_guide.read_text(encoding="utf-8")
 vehicle_header = vehicle_bay_header.read_text(encoding="utf-8")
 vehicle_cpp = vehicle_bay_cpp.read_text(encoding="utf-8")
 
+
+console_header_path = ROOT / "Source/BlackVault/Public/BVControlConsole.h"
+facility_header_path = ROOT / "Source/BlackVault/Public/BVFacilityBuilder.h"
+console_header = console_header_path.read_text(encoding="utf-8")
+facility_header = facility_header_path.read_text(encoding="utf-8")
+require(console_header, "ABVControlConsole : public AActor", "control console header class")
+require(console_header, "enum class EBVControlType", "control type enum")
+require(console_header, "Generator", "backup generator control enum")
+require(console_header, "Ventilation", "ventilation control enum")
+require(console_header, "Alarm", "alarm control enum")
+require(facility_header, "ABVFacilityBuilder : public AActor", "facility builder header class")
+require(facility_header, "BuildUtilitySystems", "facility utility system declarations")
+
 # Source-level invariants: catch drift between gameplay code and this test.
 require(builder, "constexpr float FloorHeight = 600.0f;", "facility floor height")
 require(builder, "FVector(0, 1500, Z + 270), FVector(42, 0.6f, 5.4f)", "north perimeter wall")
