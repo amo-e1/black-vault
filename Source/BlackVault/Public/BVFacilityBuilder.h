@@ -49,6 +49,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MissileProps;
     UPROPERTY() TArray<TObjectPtr<class ABVSlidingDoor>> SecurityDoors;
     UPROPERTY() TObjectPtr<class ABVElevator> MainElevator;
+    UPROPERTY() TObjectPtr<class ABVSlidingDoor> MissileBayDoor;
     UPROPERTY() TObjectPtr<ABVVehicleBay> VehicleBay;
     UPROPERTY() TObjectPtr<UStaticMesh> CubeMesh = nullptr;
     UPROPERTY() TObjectPtr<UStaticMesh> CylinderMesh = nullptr;

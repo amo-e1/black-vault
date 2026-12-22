@@ -241,7 +241,13 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         bMissileBayOpen = !bMissileBayOpen;
         for (UStaticMeshComponent* Part : MissileProps)
             if (Part) Part->SetVisibility(bMissileBayOpen, true);
-        return bMissileBayOpen ? TEXT("MISSILE DISPLAY: VISIBLE") : TEXT("MISSILE DISPLAY: HIDDEN");
+        if (MissileBayDoor)
+        {
+            MissileBayDoor->SetLocked(!bMissileBayOpen);
+            MissileBayDoor->SetDoorStatus(
+                bMissileBayOpen ? TEXT("MISSILE BAY / ACCESS GRANTED") : TEXT("MISSILE BAY / SEALED"));
+        }
+        return bMissileBayOpen ? TEXT("MISSILE BAY: OPEN") : TEXT("MISSILE BAY: SEALED");
     case EBVControlType::Generator:
         bGeneratorOn = !bGeneratorOn;
         for (UPointLightComponent* Light : GeneratorIndicators)
@@ -674,6 +680,8 @@ void ABVFacilityBuilder::BuildFacilityShell()
             ABVSlidingDoor::StaticClass(), FVector(-1400, 0, Z), FRotator(0, 90, 0)))
         {
             WestCross->ConfigureDoorWidth(400.0f);
+            if (Level == 0)
+                MissileBayDoor = WestCross;
             if (Level == 2)
                 WestCross->SetRequiresKeycard(true);
             SecurityDoors.Add(WestCross);
