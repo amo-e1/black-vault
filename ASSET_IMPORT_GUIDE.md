@@ -55,7 +55,7 @@ A free modular sample with interior/exterior structures, platforms, stairs, rail
 
 ## Automated CC0 rock download and Unreal import
 
-The repository includes two tools for three selected models:
+The repository includes two tools for three selected models. Source downloads are stored in `ExternalAssets/PolyHaven` (outside Unreal's watched `Content` folder) so Unreal does not auto-import them before the controlled import step:
 - `Tools/windows/download_polyhaven_rocks.ps1` downloads each FBX at 2K by default (with resolution fallback) and its listed texture dependencies.
 - `Tools/unreal/import_polyhaven_rocks.py` imports the downloaded FBX assets into `/Game/BVAssets/External/PolyHaven` through the Unreal Editor.
 
@@ -67,7 +67,7 @@ Optional: `-Resolution 1k`, `-Resolution 4k` or `-Resolution 8k`. The downloader
 
 Then open the UE 5.4 project, enable the Python Editor Script Plugin, and run `Tools/unreal/import_polyhaven_rocks.py` from the Python console or Execute Python Script. Review the imported meshes, scale, materials, collision and LODs before placing them in the world.
 
-The downloaded source files live under `Content/External/PolyHaven` and are excluded from Git. No external model binaries are committed by these tools. Keep Poly Haven credit in the game's credits and project notices.
+The downloaded source files live under `ExternalAssets/PolyHaven` and are excluded from Git. The downloader verifies API-provided MD5 checksums when available. No external model binaries are committed by these tools. Keep Poly Haven credit in the game's credits and project notices.
 
 ## Import and integration procedure
 

@@ -20,7 +20,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate Python test script
-        run: python -m py_compile Tools/validate_facility_layout.py
+      - name: Validate Python scripts
+        run: |
+          python -m py_compile Tools/validate_facility_layout.py
+          python -m py_compile Tools/unreal/import_polyhaven_rocks.py
+          python -m py_compile Tools/unreal/create_cctv_material.py
+          python -m py_compile Tools/unreal/create_facility_materials.py
       - name: Validate actual facility source and dimensions
         run: python Tools/validate_facility_layout.py

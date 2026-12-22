@@ -9,6 +9,7 @@
 /*.slnx
 
 # Local source asset downloads (Poly Haven / Fab / Quixel)
+/ExternalAssets/
 /Content/External/
 /Content/BVAssets/External/
 /Content/BVAssets/Imported/

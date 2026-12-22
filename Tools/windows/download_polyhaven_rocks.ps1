@@ -10,7 +10,7 @@ $ErrorActionPreference = "Stop"
 
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
-    $OutputRoot = Join-Path $ProjectRoot "Content\External\PolyHaven"
+    $OutputRoot = Join-Path $ProjectRoot "ExternalAssets\PolyHaven"
 }
 $OutputRoot = [IO.Path]::GetFullPath($OutputRoot)
 New-Item -ItemType Directory -Force -Path $OutputRoot | Out-Null
@@ -65,7 +65,7 @@ function Resolve-SafePath {
 }
 
 function Invoke-Download {
-    param([string]$Url, [string]$Destination)
+    param([string]$Url, [string]$Destination, [string]$ExpectedMd5 = "")
 
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Destination) | Out-Null
     for ($Attempt = 1; $Attempt -le 3; $Attempt++) {
@@ -74,6 +74,13 @@ function Invoke-Download {
             if (-not (Test-Path $Destination)) { throw "Download did not create a file." }
             $Length = (Get-Item $Destination).Length
             if ($Length -le 0) { throw "Downloaded file is empty." }
+            if (-not [string]::IsNullOrWhiteSpace($ExpectedMd5)) {
+                $ActualMd5 = (Get-FileHash -Path $Destination -Algorithm MD5).Hash
+                if ($ActualMd5 -ne $ExpectedMd5) {
+                    Remove-Item -LiteralPath $Destination -Force
+                    throw "MD5 mismatch for $Destination (expected $ExpectedMd5, received $ActualMd5)."
+                }
+            }
             return [int64]$Length
         }
         catch {
@@ -101,7 +108,8 @@ foreach ($Asset in $Assets) {
     $AssetRoot = Join-Path $OutputRoot $Asset.Id
     New-Item -ItemType Directory -Force -Path $AssetRoot | Out-Null
     $FbxPath = Join-Path $AssetRoot "$($Asset.Id).fbx"
-    $FbxBytes = Invoke-Download -Url ([string]$FbxEntry.url) -Destination $FbxPath
+    $FbxMd5 = [string](Get-JsonProperty -Object $FbxEntry -Name "md5")
+    $FbxBytes = Invoke-Download -Url ([string]$FbxEntry.url) -Destination $FbxPath -ExpectedMd5 $FbxMd5
     $TotalBytes += $FbxBytes
 
     $Manifest.Add("Asset: $($Asset.Name)")
@@ -122,7 +130,8 @@ foreach ($Asset in $Assets) {
             if ([string]::IsNullOrWhiteSpace($IncludedUrl)) { continue }
 
             $SafeDestination = Resolve-SafePath -Root $AssetRoot -RelativePath $RelativePath
-            $IncludedBytes = Invoke-Download -Url $IncludedUrl -Destination $SafeDestination
+            $IncludedMd5 = [string](Get-JsonProperty -Object $IncludeProperty.Value -Name "md5")
+            $IncludedBytes = Invoke-Download -Url $IncludedUrl -Destination $SafeDestination -ExpectedMd5 $IncludedMd5
             $TotalBytes += $IncludedBytes
             $Manifest.Add("Dependency: $RelativePath ($IncludedBytes bytes)")
         }
@@ -136,5 +145,5 @@ $ManifestPath = Join-Path $OutputRoot "POLYHAVEN_CREDITS.txt"
 $Manifest | Out-File -FilePath $ManifestPath -Encoding utf8
 Write-Host ""
 Write-Host ("Poly Haven downloads complete: {0:N1} MB total." -f ($TotalBytes / 1MB)) -ForegroundColor Green
-Write-Host "Downloaded source files stay local and are excluded from Git."
+Write-Host "Downloaded source files stay local under ExternalAssets and are excluded from Git."
 Write-Host "Next: run Tools\unreal\import_polyhaven_rocks.py inside Unreal Editor."

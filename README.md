@@ -26,7 +26,7 @@ This is not GTA V, not photorealistic and not a finished playable release. Most 
 - [ASSET_PLAN.md](ASSET_PLAN.md): art direction, licensing and performance tiers.
 - `Tools/windows/download_polyhaven_rocks.ps1` and `Tools/unreal/import_polyhaven_rocks.py`: download CC0 rocks at 2K and import them into Unreal.
 
-The external packs are not yet imported. Run `Tools\\windows\\download_polyhaven_rocks.ps1` in PowerShell, then `Tools/unreal/import_polyhaven_rocks.py` in the Unreal Editor to download and import the selected CC0 cliff/boulder models. The four command-room monitors have live SceneCapture components in code. Run `Tools/unreal/create_cctv_material.py` and `Tools/unreal/create_facility_materials.py` in Unreal Editor after enabling the Python Editor Script Plugin to generate the live CCTV and facility materials.
+The external packs are not yet imported. Run `Tools\\windows\\download_polyhaven_rocks.ps1` in PowerShell, then `Tools/unreal/import_polyhaven_rocks.py` in the Unreal Editor to download and import the selected CC0 cliff/boulder models. Source files stay outside `Content` in `ExternalAssets/PolyHaven` and are verified against API MD5 values when supplied. The four command-room monitors have live SceneCapture components in code. Run `Tools/unreal/create_cctv_material.py` and `Tools/unreal/create_facility_materials.py` in Unreal Editor after enabling the Python Editor Script Plugin to generate the live CCTV and facility materials.
 
 ## Build and validation
 

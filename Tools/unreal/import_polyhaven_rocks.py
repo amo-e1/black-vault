@@ -6,12 +6,12 @@ Import the CC0 Poly Haven FBX rock assets downloaded by:
     Tools/windows/download_polyhaven_rocks.ps1
 
 Run from Unreal Editor's Python console or Execute Python Script.
-Downloaded source files remain local under Content/External/PolyHaven.
+Downloaded source files remain local under ExternalAssets/PolyHaven, outside the Unreal Content folder.
 Imported Unreal assets are saved under /Game/BVAssets/External/PolyHaven.
 """
 
 PROJECT_DIR = unreal.Paths.project_dir()
-SOURCE_ROOT = os.path.join(PROJECT_DIR, "Content", "External", "PolyHaven")
+SOURCE_ROOT = os.path.join(PROJECT_DIR, "ExternalAssets", "PolyHaven")
 DESTINATION_ROOT = "/Game/BVAssets/External/PolyHaven"
 
 ASSET_IDS = (
