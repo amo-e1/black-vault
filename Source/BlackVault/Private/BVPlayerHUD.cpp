@@ -23,7 +23,7 @@ void ABVPlayerHUD::DrawHUD()
 
     const FVector TraceEnd = ViewLocation + ViewRotation.Vector() * 500.0f;
     FHitResult Hit;
-    FCollisionQueryParams Params(SCENE_QUERY_STAT(BVHUDInteract), false);
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(BVHUDInteract), false, PlayerOwner->GetPawn());
     const bool bHit = GetWorld()->LineTraceSingleByChannel(
         Hit, ViewLocation, TraceEnd, ECC_Visibility, Params);
 
