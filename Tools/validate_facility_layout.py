@@ -224,7 +224,7 @@ require(vehicle_cpp, "DistanceToVehicle > 650.0f", "garage won't teleport player
 require(vehicle_cpp, "VehiclePawnClass.LoadSynchronous()", "load imported vehicle Blueprint")
 require(vehicle_cpp, "AdjustIfPossibleButDontSpawnIfColliding", "vehicle will not spawn inside blocked parking bay")
 require(vehicle_cpp, "VEHICLE BAY BLOCKED / CLEAR PARKING PAD", "blocked vehicle spawn has a clear recovery message")
-require(vehicle_cpp, "It->InteractWithStoredVehicle(this, TargetPawn)", "E interaction on parked vehicle")
+require(player_cpp, "It->InteractWithStoredVehicle(this, TargetPawn)", "E interaction on parked vehicle")
 require(vehicle_cpp, "GetComponents<UPrimitiveComponent>(VehicleComponents)", "vehicle meshes are enumerated for interaction visibility")
 require(vehicle_cpp, "SetCollisionResponseToChannel(ECC_Visibility, ECR_Block)", "parked vehicle responds to player interaction trace")
 require(vehicle_cpp, "Vehicle->Destroy();", "vehicle destruction is reserved for failed initial possession")
