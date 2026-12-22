@@ -8,6 +8,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
 #include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 
 ABVVehicleBay::ABVVehicleBay()
 {
@@ -156,9 +157,11 @@ bool ABVVehicleBay::ExitVehicle(APlayerController* Controller)
             CandidateXY.Y,
             FloorHit.ImpactPoint.Z + CapsuleHalfHeight + 3.0f);
 
-        FHitResult SweepHit;
-        if (Character->SetActorLocation(Candidate, true, &SweepHit, ETeleportType::TeleportPhysics)
-            && !SweepHit.bBlockingHit)
+        const FCollisionShape CapsuleShape = FCollisionShape::MakeCapsule(CapsuleRadius, CapsuleHalfHeight);
+        const bool bBlocked = World->OverlapBlockingTestByChannel(
+            Candidate, FQuat::Identity, ECC_Pawn, CapsuleShape, QueryParams);
+
+        if (!bBlocked)
         {
             ExitLocation = Candidate;
             bFoundClearExit = true;
