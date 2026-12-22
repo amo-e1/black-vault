@@ -1,6 +1,8 @@
 #include "BVSlidingDoor.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
+#include "GameFramework/Character.h"
+#include "Kismet/GameplayStatics.h"
 
 ABVSlidingDoor::ABVSlidingDoor()
 {
@@ -42,6 +44,16 @@ void ABVSlidingDoor::BeginPlay()
 void ABVSlidingDoor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+
+    bool bPlayerNearby = false;
+    if (ACharacter* Player = UGameplayStatics::GetPlayerCharacter(this, 0))
+    {
+        const FVector Difference = Player->GetActorLocation() - GetActorLocation();
+        bPlayerNearby = FVector(Difference.X, Difference.Y, 0.0f).SizeSquared() < FMath::Square(340.0f)
+            && FMath::Abs(Difference.Z) < 260.0f;
+    }
+
+    bIsOpen = !bLocked && (bPlayerNearby || bManualOpen);
     const FVector LeftTarget = bIsOpen ? LeftOpen : LeftClosed;
     const FVector RightTarget = bIsOpen ? RightOpen : RightClosed;
     LeftGlassPanel->SetRelativeLocation(FMath::VInterpTo(LeftGlassPanel->GetRelativeLocation(), LeftTarget, DeltaSeconds, 4.5f));
@@ -50,11 +62,11 @@ void ABVSlidingDoor::Tick(float DeltaSeconds)
 
 void ABVSlidingDoor::ToggleDoor()
 {
-    if (!bLocked) bIsOpen = !bIsOpen;
+    if (!bLocked) bManualOpen = !bManualOpen;
 }
 
 void ABVSlidingDoor::SetLocked(bool bNewLocked)
 {
     bLocked = bNewLocked;
-    if (bLocked) bIsOpen = false;
+    if (bLocked) bManualOpen = false;
 }

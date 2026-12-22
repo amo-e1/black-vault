@@ -5,6 +5,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
 
 ABVFacilityBuilder::ABVFacilityBuilder()
@@ -59,13 +60,25 @@ UPointLightComponent* ABVFacilityBuilder::AddFacilityLight(const FVector& Locati
     return Light;
 }
 
-UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, const FVector& Scale)
+UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, const FVector& Scale, const FString& Caption)
 {
     UStaticMeshComponent* Screen = AddBlock(Location, Scale, FRotator::ZeroRotator, false);
     if (Screen)
     {
         Screen->SetVisibility(bDisplaysOn, true);
         MonitorPanels.Add(Screen);
+
+        UTextRenderComponent* Label = NewObject<UTextRenderComponent>(this);
+        AddInstanceComponent(Label);
+        Label->SetupAttachment(SceneRoot);
+        Label->SetRelativeLocation(Location + FVector(0, -4.0f, 0));
+        Label->SetRelativeRotation(FRotator(90, 0, 0));
+        Label->SetWorldSize(27.0f);
+        Label->SetTextRenderColor(FColor(65, 220, 255));
+        Label->SetText(FText::FromString(Caption));
+        Label->SetVisibility(bDisplaysOn, true);
+        Label->RegisterComponent();
+        MonitorLabels.Add(Label);
     }
     return Screen;
 }
@@ -111,6 +124,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         bDisplaysOn = !bDisplaysOn;
         for (UStaticMeshComponent* Screen : MonitorPanels)
             if (Screen) Screen->SetVisibility(bDisplaysOn, true);
+        for (UTextRenderComponent* Label : MonitorLabels)
+            if (Label) Label->SetVisibility(bDisplaysOn, true);
         return bDisplaysOn ? TEXT("MONITOR WALL: ONLINE") : TEXT("MONITOR WALL: STANDBY");
     case EBVControlType::Security:
         bSecurityLocked = !bSecurityLocked;
@@ -187,8 +202,10 @@ void ABVFacilityBuilder::BuildFacilityShell()
     AddBlock(FVector(1400, -300, 1500), FVector(6, 0.18f, 30));
     AddBlock(FVector(0, 0, 3030), FVector(42, 30, 0.6f));
 
-    for (int32 I = 0; I < 4; ++I)
-        AddMonitor(FVector(-1750.0f + I * 230.0f, 1420.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f));
+    AddMonitor(FVector(-1750.0f, 1420.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 01 // NORTH ACCESS"));
+    AddMonitor(FVector(-1520.0f, 1420.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 02 // LIFT LOBBY"));
+    AddMonitor(FVector(-1290.0f, 1420.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 03 // OPERATIONS"));
+    AddMonitor(FVector(-1060.0f, 1420.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 04 // DISPLAY BAY"));
 
     MainElevator = GetWorld()->SpawnActor<ABVElevator>(
         ABVElevator::StaticClass(), FVector(1400, 0, 0), FRotator::ZeroRotator);

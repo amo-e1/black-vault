@@ -7,6 +7,7 @@
 class UPointLightComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
+class UTextRenderComponent;
 
 UCLASS()
 class BLACKVAULT_API ABVFacilityBuilder : public AActor
@@ -21,6 +22,7 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> SceneRoot;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FacilityLights;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MonitorPanels;
+    UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> MonitorLabels;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MissileProps;
     UPROPERTY() TArray<TObjectPtr<class ABVSlidingDoor>> SecurityDoors;
     UPROPERTY() TObjectPtr<class ABVElevator> MainElevator;
@@ -34,7 +36,7 @@ private:
     UStaticMeshComponent* AddBlock(const FVector& Location, const FVector& Scale,
         const FRotator& Rotation = FRotator::ZeroRotator, bool bCollision = true);
     UPointLightComponent* AddFacilityLight(const FVector& Location, float Intensity, float Radius);
-    UStaticMeshComponent* AddMonitor(const FVector& Location, const FVector& Scale);
+    UStaticMeshComponent* AddMonitor(const FVector& Location, const FVector& Scale, const FString& Caption);
     UStaticMeshComponent* AddMissilePart(UStaticMesh* Mesh, const FVector& Location,
         const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator);
     void BuildFacilityShell();

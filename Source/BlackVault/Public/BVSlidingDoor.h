@@ -26,5 +26,6 @@ private:
     FVector LeftOpen;
     FVector RightOpen;
     bool bIsOpen = false;
+    bool bManualOpen = false;
     bool bLocked = false;
 };
