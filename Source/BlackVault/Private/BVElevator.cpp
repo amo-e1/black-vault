@@ -150,8 +150,10 @@ void ABVElevator::Tick(float DeltaSeconds)
         {
             const TCHAR* FloorName = CurrentFloor == 0 ? TEXT("G") :
                 (CurrentFloor == 1 ? TEXT("01") : TEXT("02"));
+            const TCHAR* TargetName = TargetFloor == 0 ? TEXT("G") :
+                (TargetFloor == 1 ? TEXT("01") : TEXT("02"));
             const FString Status = bMoving
-                ? FString::Printf(TEXT("MOVING FROM %s"), FloorName)
+                ? FString::Printf(TEXT("TRAVELLING TO %s"), TargetName)
                 : FString::Printf(TEXT("FLOOR %s / SELECT DESTINATION"), FloorName);
             CabinCallText->SetText(FText::FromString(Status));
             LastDisplayedFloor = CurrentFloor;
@@ -219,6 +221,12 @@ void ABVElevator::SetCabinPowerEnabled(bool bEnabled)
 {
     bOperational = bEnabled;
     if (CabinLight) CabinLight->SetVisibility(bEnabled, true);
+    if (CabinCallPanel) CabinCallPanel->SetVisibility(bEnabled, true);
+    if (CabinCallText) CabinCallText->SetVisibility(bEnabled, true);
+    for (UStaticMeshComponent* Button : FloorButtons)
+        if (Button) Button->SetVisibility(bEnabled, true);
+    for (UTextRenderComponent* Label : FloorButtonLabels)
+        if (Label) Label->SetVisibility(bEnabled, true);
 }
 
 void ABVElevator::CallElevator(int32 RequestedFloor)
