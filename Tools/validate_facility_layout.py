@@ -108,6 +108,12 @@ require(door, "bPowered && bPlayerNearby", "door sensor power control")
 require(door, "FVector(0.045f, PanelScale, 2.4f)", "full-height sliding glass panel")
 require(door, "if (!bLocked && !bSafetyLocked) bManualOpen = !bManualOpen;", "door manual override")
 require(console, "Facility->OperateControl(ControlType, ElevatorFloor)", "console calls facility controller")
+require(builder, "BACKUP GENERATOR: RUNNING", "backup generator switch")
+require(builder, "VENTILATION: RUNNING", "ventilation switch")
+require(builder, "FACILITY ALARM: ACTIVE", "alarm switch")
+require(builder, "AddVentilationFan(FVector(1450, -1180, 485))", "maintenance ventilation fan")
+require(builder, "Backup->SetVisibility(!bPowerOn && bGeneratorOn, true)", "generator-backed emergency lighting")
+require(builder, "bAlarmActive && (bPowerOn || bGeneratorOn)", "alarm power state")
 
 # Central circulation spine and 4m wing entry.
 spine = Interval(-300, 300)

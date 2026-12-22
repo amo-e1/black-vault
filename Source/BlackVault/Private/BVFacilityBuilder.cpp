@@ -8,6 +8,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
+#include "Components/SceneComponent.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -39,6 +40,30 @@ void ABVFacilityBuilder::BeginPlay()
 void ABVFacilityBuilder::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+
+    if (bVentilationOn && (bPowerOn || bGeneratorOn))
+    {
+        for (USceneComponent* Rotor : VentilationRotors)
+            if (Rotor) Rotor->AddLocalRotation(FRotator(0.0f, 0.0f, 420.0f * DeltaSeconds));
+    }
+
+    if (bAlarmActive && (bPowerOn || bGeneratorOn))
+    {
+        AlarmFlashAccumulator += DeltaSeconds;
+        if (AlarmFlashAccumulator >= 0.35f)
+        {
+            AlarmFlashAccumulator = 0.0f;
+            bAlarmFlashPhase = !bAlarmFlashPhase;
+            for (UPointLightComponent* Beacon : AlarmBeacons)
+                if (Beacon) Beacon->SetVisibility(bAlarmFlashPhase, true);
+        }
+    }
+    else
+    {
+        for (UPointLightComponent* Beacon : AlarmBeacons)
+            if (Beacon) Beacon->SetVisibility(false, true);
+    }
+
     if (!bPowerOn || !bDisplaysOn || CctvCameras.Num() == 0) return;
     CctvCaptureAccumulator += DeltaSeconds;
     if (CctvCaptureAccumulator >= 0.25f)
@@ -179,6 +204,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         bPowerOn = !bPowerOn;
         for (UPointLightComponent* Light : FacilityLights)
             if (Light) Light->SetVisibility(bPowerOn, true);
+        for (UPointLightComponent* Light : BackupLights)
+            if (Light) Light->SetVisibility(!bPowerOn && bGeneratorOn, true);
         for (UStaticMeshComponent* Screen : MonitorPanels)
             if (Screen) Screen->SetVisibility(bPowerOn && bDisplaysOn, true);
         for (UTextRenderComponent* Label : MonitorLabels)
@@ -204,12 +231,127 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         for (UStaticMeshComponent* Part : MissileProps)
             if (Part) Part->SetVisibility(bMissileBayOpen, true);
         return bMissileBayOpen ? TEXT("MISSILE DISPLAY: VISIBLE") : TEXT("MISSILE DISPLAY: HIDDEN");
+    case EBVControlType::Generator:
+        bGeneratorOn = !bGeneratorOn;
+        for (UPointLightComponent* Light : GeneratorIndicators)
+            if (Light) Light->SetVisibility(bGeneratorOn, true);
+        for (UPointLightComponent* Light : BackupLights)
+            if (Light) Light->SetVisibility(!bPowerOn && bGeneratorOn, true);
+        return bGeneratorOn ? TEXT("BACKUP GENERATOR: RUNNING") : TEXT("BACKUP GENERATOR: STANDBY");
+    case EBVControlType::Ventilation:
+        bVentilationOn = !bVentilationOn;
+        return bVentilationOn ? TEXT("VENTILATION: RUNNING") : TEXT("VENTILATION: STOPPED");
+    case EBVControlType::Alarm:
+        bAlarmActive = !bAlarmActive;
+        bAlarmFlashPhase = bAlarmActive;
+        for (UPointLightComponent* Beacon : AlarmBeacons)
+            if (Beacon) Beacon->SetVisibility(bAlarmActive && (bPowerOn || bGeneratorOn), true);
+        return bAlarmActive ? TEXT("FACILITY ALARM: ACTIVE") : TEXT("FACILITY ALARM: CLEARED");
     case EBVControlType::Elevator:
         if (!MainElevator || !MainElevator->IsOperational()) return TEXT("ELEVATOR POWER OFF");
         MainElevator->CallElevator(ElevatorFloor);
         return TEXT("ELEVATOR REQUEST SENT");
     }
     return TEXT("UNKNOWN CONTROL");
+}
+
+USceneComponent* ABVFacilityBuilder::AddVentilationFan(const FVector& Location)
+{
+    USceneComponent* Rotor = NewObject<USceneComponent>(this);
+    AddInstanceComponent(Rotor);
+    Rotor->SetupAttachment(SceneRoot);
+    Rotor->SetRelativeLocation(Location);
+    Rotor->RegisterComponent();
+
+    UStaticMeshComponent* BladeA = NewObject<UStaticMeshComponent>(this);
+    AddInstanceComponent(BladeA);
+    BladeA->SetStaticMesh(CubeMesh);
+    BladeA->SetupAttachment(Rotor);
+    BladeA->SetRelativeScale3D(FVector(0.08f, 1.25f, 0.08f));
+    BladeA->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    BladeA->RegisterComponent();
+
+    UStaticMeshComponent* BladeB = NewObject<UStaticMeshComponent>(this);
+    AddInstanceComponent(BladeB);
+    BladeB->SetStaticMesh(CubeMesh);
+    BladeB->SetupAttachment(Rotor);
+    BladeB->SetRelativeRotation(FRotator(0, 0, 90));
+    BladeB->SetRelativeScale3D(FVector(0.08f, 1.25f, 0.08f));
+    BladeB->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    BladeB->RegisterComponent();
+
+    UStaticMeshComponent* Hub = NewObject<UStaticMeshComponent>(this);
+    AddInstanceComponent(Hub);
+    Hub->SetStaticMesh(CylinderMesh);
+    Hub->SetupAttachment(Rotor);
+    Hub->SetRelativeScale3D(FVector(0.32f, 0.32f, 0.12f));
+    Hub->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Hub->RegisterComponent();
+
+    VentilationRotors.Add(Rotor);
+    return Rotor;
+}
+
+void ABVFacilityBuilder::BuildUtilitySystems()
+{
+    // Low-floor generator bay: twin display housings, fuel cylinders and status lamps.
+    for (int32 Index = 0; Index < 2; ++Index)
+    {
+        const float X = 1320.0f + Index * 520.0f;
+        AddBlock(FVector(X, -980, 90), FVector(3.0f, 1.1f, 1.25f));
+        AddBlock(FVector(X, -1160, 110), FVector(0.42f, 0.42f, 1.1f));
+        UPointLightComponent* Indicator = NewObject<UPointLightComponent>(this);
+        AddInstanceComponent(Indicator);
+        Indicator->SetupAttachment(SceneRoot);
+        Indicator->SetMobility(EComponentMobility::Movable);
+        Indicator->SetRelativeLocation(FVector(X - 100, -880, 220));
+        Indicator->SetLightColor(FLinearColor(0.1f, 1.0f, 0.25f));
+        Indicator->SetIntensity(700.0f);
+        Indicator->SetAttenuationRadius(220.0f);
+        Indicator->SetCastShadows(false);
+        Indicator->SetVisibility(false);
+        Indicator->RegisterComponent();
+        GeneratorIndicators.Add(Indicator);
+    }
+
+    // Ceiling ventilation rotors in maintenance and research areas.
+    AddVentilationFan(FVector(1450, -1180, 485));
+    AddVentilationFan(FVector(1450, 1180, 1085));
+    AddVentilationFan(FVector(1450, -1180, 1685));
+
+    // Backup corridor lamps run only when the main supply is down and the generator is on.
+    for (int32 Level = 0; Level < 3; ++Level)
+    {
+        UPointLightComponent* Backup = NewObject<UPointLightComponent>(this);
+        AddInstanceComponent(Backup);
+        Backup->SetupAttachment(SceneRoot);
+        Backup->SetMobility(EComponentMobility::Movable);
+        Backup->SetRelativeLocation(FVector(0, -1450, Level * 600.0f + 420.0f));
+        Backup->SetLightColor(FLinearColor(1.0f, 0.55f, 0.18f));
+        Backup->SetIntensity(850.0f);
+        Backup->SetAttenuationRadius(500.0f);
+        Backup->SetCastShadows(false);
+        Backup->SetVisibility(false);
+        Backup->RegisterComponent();
+        BackupLights.Add(Backup);
+    }
+
+    // Red alarm beacons are separate from the normal white-blue facility lighting.
+    for (int32 Level = 0; Level < 3; ++Level)
+    {
+        UPointLightComponent* Beacon = NewObject<UPointLightComponent>(this);
+        AddInstanceComponent(Beacon);
+        Beacon->SetupAttachment(SceneRoot);
+        Beacon->SetMobility(EComponentMobility::Movable);
+        Beacon->SetRelativeLocation(FVector(0, 0, Level * 600.0f + 500.0f));
+        Beacon->SetLightColor(FLinearColor(1.0f, 0.015f, 0.01f));
+        Beacon->SetIntensity(1800.0f);
+        Beacon->SetAttenuationRadius(750.0f);
+        Beacon->SetCastShadows(false);
+        Beacon->SetVisibility(false);
+        Beacon->RegisterComponent();
+        AlarmBeacons.Add(Beacon);
+    }
 }
 
 void ABVFacilityBuilder::BuildMissileBay()
@@ -349,11 +491,15 @@ void ABVFacilityBuilder::BuildFacilityShell()
 
     BuildMissileBay();
     BuildRoomInteriors();
+    BuildUtilitySystems();
 
     VehicleBay = GetWorld()->SpawnActor<ABVVehicleBay>(
         ABVVehicleBay::StaticClass(), FVector(1450, -850, 0), FRotator::ZeroRotator);
 
     // Main control room is on the upper operations level, beside its monitor wall.
+    SpawnControl(EBVControlType::Generator, TEXT("BACKUP GENERATOR"), FVector(900, -1250, 75));
+    SpawnControl(EBVControlType::Ventilation, TEXT("VENTILATION SYSTEM"), FVector(1200, -1250, 75));
+    SpawnControl(EBVControlType::Alarm, TEXT("FACILITY ALARM"), FVector(1500, -1250, 75));
     SpawnControl(EBVControlType::Power, TEXT("FACILITY POWER"), FVector(-1780, 1280, FloorHeight + 75.0f));
     SpawnControl(EBVControlType::Displays, TEXT("MONITOR WALL"), FVector(-1540, 1280, FloorHeight + 75.0f));
     SpawnControl(EBVControlType::Security, TEXT("SECURITY LOCKDOWN"), FVector(-1300, 1280, FloorHeight + 75.0f));

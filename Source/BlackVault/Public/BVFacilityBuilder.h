@@ -26,12 +26,18 @@ protected:
 private:
     UPROPERTY() TObjectPtr<USceneComponent> SceneRoot;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FacilityLights;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> BackupLights;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> GeneratorIndicators;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> AlarmBeacons;
+    UPROPERTY() TArray<TObjectPtr<USceneComponent>> VentilationRotors;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MonitorPanels;
     UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> MonitorLabels;
     UPROPERTY() TArray<TObjectPtr<USceneCaptureComponent2D>> CctvCameras;
     UPROPERTY() TArray<TObjectPtr<UTextureRenderTarget2D>> CctvTargets;
     UPROPERTY() TObjectPtr<UMaterialInterface> MonitorMaterial;
     float CctvCaptureAccumulator = 0.0f;
+    float AlarmFlashAccumulator = 0.0f;
+    bool bAlarmFlashPhase = false;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MissileProps;
     UPROPERTY() TArray<TObjectPtr<class ABVSlidingDoor>> SecurityDoors;
     UPROPERTY() TObjectPtr<class ABVElevator> MainElevator;
@@ -43,6 +49,9 @@ private:
     bool bDisplaysOn = true;
     bool bSecurityLocked = false;
     bool bMissileBayOpen = true;
+    bool bGeneratorOn = false;
+    bool bVentilationOn = true;
+    bool bAlarmActive = false;
     UStaticMeshComponent* AddBlock(const FVector& Location, const FVector& Scale,
         const FRotator& Rotation = FRotator::ZeroRotator, bool bCollision = true);
     UPointLightComponent* AddFacilityLight(const FVector& Location, float Intensity, float Radius);
@@ -54,6 +63,8 @@ private:
     void BuildFacilityShell();
     void BuildRoomInteriors();
     void BuildMissileBay();
+    void BuildUtilitySystems();
+    USceneComponent* AddVentilationFan(const FVector& Location);
     void SpawnControl(EBVControlType Type, const TCHAR* Label, const FVector& Location,
         int32 ElevatorFloor = INDEX_NONE);
 };
