@@ -178,7 +178,7 @@ require(builder, "AddBlock(FVector(TunnelCenterX, 0, 570), FVector(TunnelLength 
 require(builder, "namaqualand_cliff_01", "optional left cliff mesh")
 require(builder, "namaqualand_cliff_02", "optional right cliff mesh")
 require(builder, "namaqualand_boulder_03", "optional rock flanks")
-require(builder, "FVector(8500, 0, -30), FVector(52.0f, 80.0f, 0.6f)", "desert apron covers start point")
+require(builder, "ABVDesertTerrain::StaticClass()", "generated terrain covers exterior start area")
 require(builder, "FVector(8450, 0, 1), FVector(53.0f, 5.0f, 0.02f)", "road reaches mountain gate")
 require(game_mode, "FVector(10200.0f, 0.0f, 112.0f)", "player starts outside entrance")
 require(game_mode, "FRotator(0.0f, 180.0f, 0.0f)", "player faces tunnel")
