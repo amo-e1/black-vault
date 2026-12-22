@@ -256,10 +256,10 @@ assert_close(1200 + 600, 1800, "top slab thickness ends at roof level")
 assert tuple(i * floor_height for i in range(3)) == (0, 600, 1200)
 assert 475 + 72 < floor_height, "display prop must fit below ceiling"
 
-player_start = (0.0, -1200.0, 112.0)
-assert -300 <= player_start[0] <= 300
-assert -1500 <= player_start[1] <= 1500
-assert 0 <= player_start[2] <= 200
+player_start = (7600.0, 0.0, 112.0)
+assert 5900 <= player_start[0] <= 8100, "player start must sit on the outside apron"
+assert -4000 <= player_start[1] <= 4000, "player start must remain on the apron width"
+assert 96 <= player_start[2] <= 160, "player capsule starts just above ground"
 
 
 # Exterior arrival / mountain access geometry.
