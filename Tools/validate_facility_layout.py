@@ -142,8 +142,8 @@ require(builder, "namaqualand_cliff_01", "optional left cliff mesh")
 require(builder, "namaqualand_cliff_02", "optional right cliff mesh")
 require(builder, "namaqualand_boulder_03", "optional rock flanks")
 require(builder, "FVector(8500, 0, -30), FVector(52.0f, 80.0f, 0.6f)", "desert apron covers start point")
-require(builder, "FVector(8500, 0, 6), FVector(50.0f, 5.0f, 0.12f)", "road reaches mountain gate")
-require(game_mode, "FVector(7600.0f, 0.0f, 112.0f)", "player starts outside entrance")
+require(builder, "FVector(8450, 0, 1), FVector(53.0f, 5.0f, 0.02f)", "road reaches mountain gate")
+require(game_mode, "FVector(10200.0f, 0.0f, 112.0f)", "player starts outside entrance")
 require(game_mode, "FRotator(0.0f, 180.0f, 0.0f)", "player faces tunnel")
 require(console, "ScreenFace->SetMaterial(0, ScreenMaterial.Object)", "console screen material assignment")
 require(builder, "if (ConcreteMaterial) Part->SetMaterial(0, ConcreteMaterial)", "concrete applied to generated architecture")
@@ -280,7 +280,7 @@ require(builder, "FVector(2100, -900, Z + 270), FVector(0.6f, 12, 5.4f)", "south
 require(builder, "FVector(2100, 900, Z + 270), FVector(0.6f, 12, 5.4f)", "north return on lower east wall")
 require(builder, "if (Level == 0)", "only lower floor opens to mountain tunnel")
 require(builder, "FVector(8500, 0, -30), FVector(52.0f, 80.0f, 0.6f)", "exterior desert apron")
-require(builder, "FVector(8500, 0, 6), FVector(50.0f, 5.0f, 0.12f)", "gravel access road")
+require(builder, "FVector(8450, 0, 1), FVector(53.0f, 5.0f, 0.02f)", "gravel access road")
 require(builder, "CAM 01 / MOUNTAIN GATE", "external approach CCTV feed")
 require(builder, "LoadObject<UStaticMesh>(nullptr, AssetPath)", "rock meshes load optionally")
 require(builder, "Rock->SetCullDistance(18000.0f)", "far exterior rocks are distance culled")
@@ -296,8 +296,9 @@ tunnel_length = outer_gate - tunnel_start
 apron = interval(8500.0, 5200.0)
 outside_start = (10200.0, 0.0, 112.0)
 assert_close(tunnel_length, 3800.0, "mountain tunnel length")
-road = interval(8500.0, 5000.0)
-assert road.lo <= tunnel_start < outer_gate <= road.hi, "road must reach the outer gate"
+road = interval(8450.0, 5300.0)
+assert road.lo <= outer_gate <= road.hi, "road must reach outer gate"
+assert road.lo <= outside_start[0] <= road.hi, "road must reach outside spawn", "road must reach the outer gate"
 assert_close(600.0, 600.0, "mountain gate and tunnel width")
 assert apron.lo <= outside_start[0] <= apron.hi, "player start must be on the exterior apron"
 assert_close(outside_start[1], 0.0, "outside player start centered on tunnel")

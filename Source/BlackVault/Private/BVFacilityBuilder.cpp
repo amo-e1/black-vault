@@ -484,7 +484,7 @@ void ABVFacilityBuilder::BuildMountainApproach()
 
     // Dark gravel service road connects the spawn apron to the outer blast gate.
     UStaticMeshComponent* AccessRoad = AddBlock(
-        FVector(8500, 0, 6), FVector(50.0f, 5.0f, 0.12f), FRotator::ZeroRotator, true);
+        FVector(8450, 0, 1), FVector(53.0f, 5.0f, 0.02f), FRotator::ZeroRotator, true);
     if (AccessRoad && GravelRoadMaterial)
         AccessRoad->SetMaterial(0, GravelRoadMaterial);
 
