@@ -48,14 +48,16 @@ assert_close(1100, 1100, "east divider endpoint")
 # Lift shaft, cabin platform and landing opening. All dimensions in cm.
 shaft_x = Interval(1100, 1700)
 shaft_y = Interval(-300, 300)
-lift_x = interval(1400, 450)
-lift_y = interval(0, 450)
+lift_x = interval(1390, 580)
+lift_y = interval(0, 580)
 assert_close(shaft_x.width, 600, "lift shaft X")
 assert_close(shaft_y.width, 600, "lift shaft Y")
 assert shaft_x.lo <= lift_x.lo < lift_x.hi <= shaft_x.hi, "lift platform fits shaft in X"
 assert shaft_y.lo <= lift_y.lo < lift_y.hi <= shaft_y.hi, "lift platform fits shaft in Y"
 assert_close(600, shaft_y.width, "landing gate matches shaft width")
-assert_close((shaft_x.width - 450) / 2, 75, "platform side clearance")
+assert_close(shaft_x.hi - lift_x.hi, 20, "east lift clearance")
+assert_close(shaft_y.hi - lift_y.hi, 10, "north lift clearance")
+assert_close(lift_x.lo, shaft_x.lo, "lift entry edge aligns with landing gate")
 
 # Three levels at 6m floor-to-floor. Structure leaves a 5.7m clear room height.
 floor_height = 600
@@ -80,6 +82,6 @@ assert 0 <= player_start[2] <= 200, "player start height aligns with lower floor
 print("BLACK VAULT layout checks: PASS")
 print("- 6m central corridor and 4m wing entry door")
 print("- west/east room-divider door openings")
-print("- 6m x 6m lift shaft and platform clearance")
+print("- 6m lift shaft with near full-width cargo platform and aligned landing edge")
 print("- 6m storey height, ceiling clearance and three elevator stops")
 print("- player start and display-bay vertical fit")

@@ -24,7 +24,7 @@ ABVElevator::ABVElevator()
         LiftPlatform->SetupAttachment(SceneRoot);
         LiftPlatform->SetStaticMesh(CubeAsset);
         LiftPlatform->SetMobility(EComponentMobility::Movable);
-        LiftPlatform->SetRelativeScale3D(FVector(4.5f, 4.5f, 0.15f));
+        LiftPlatform->SetRelativeScale3D(FVector(5.8f, 5.8f, 0.15f));
         LiftPlatform->SetCollisionProfileName(TEXT("BlockAll"));
         LiftPlatform->SetCanEverAffectNavigation(false);
 
@@ -42,10 +42,10 @@ ABVElevator::ABVElevator()
         };
 
         // Three-sided cabin and roof. The west side remains open to the landing gate.
-        AddCabinPart(TEXT("CabinRearWall"), FVector(210, 0, 130), FVector(0.12f, 4.2f, 2.4f));
-        AddCabinPart(TEXT("CabinNorthWall"), FVector(0, 210, 130), FVector(4.2f, 0.12f, 2.4f));
-        AddCabinPart(TEXT("CabinSouthWall"), FVector(0, -210, 130), FVector(4.2f, 0.12f, 2.4f));
-        AddCabinPart(TEXT("CabinCeiling"), FVector(0, 0, 255), FVector(4.2f, 4.2f, 0.12f));
+        AddCabinPart(TEXT("CabinRearWall"), FVector(280, 0, 130), FVector(0.12f, 5.6f, 2.4f));
+        AddCabinPart(TEXT("CabinNorthWall"), FVector(0, 280, 130), FVector(5.6f, 0.12f, 2.4f));
+        AddCabinPart(TEXT("CabinSouthWall"), FVector(0, -280, 130), FVector(5.6f, 0.12f, 2.4f));
+        AddCabinPart(TEXT("CabinCeiling"), FVector(0, 0, 255), FVector(5.6f, 5.6f, 0.12f));
 
         CabinCallPanel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CabinCallPanel"));
         CabinCallPanel->SetupAttachment(SceneRoot);
@@ -107,9 +107,9 @@ void ABVElevator::Tick(float DeltaSeconds)
     }
 
     if (CabinCallPanel)
-        CabinCallPanel->SetRelativeLocation(FVector(100, -198, LiftZ + 120));
+        CabinCallPanel->SetRelativeLocation(FVector(100, -268, LiftZ + 120));
     if (CabinCallText)
-        CabinCallText->SetRelativeLocation(FVector(100, -194, LiftZ + 125));
+        CabinCallText->SetRelativeLocation(FVector(100, -264, LiftZ + 125));
     if (CabinLight)
         CabinLight->SetRelativeLocation(FVector(0, 0, LiftZ + 225));
 
