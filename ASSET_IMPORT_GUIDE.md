@@ -1,43 +1,60 @@
 # BLACK VAULT — asset import shortlist
 
-This list records external assets inspected on 22 December 2026. They are not included in the repository yet; each must be claimed/downloaded by an authorized Epic/Fab or itch.io account, then imported into Unreal.
+Researched on 22 December 2026. None of these packs are included in this repository yet. The user must download/claim the selected assets from their official source before they can be imported into the Unreal project.
 
-## Priority 1 — full underground bunker
+## Priority 1 — desert rock and mountain environment (CC0)
 
-**Modular Underground Military Bunker & Combat Zone (Full Interior)** — Fab listing:
+**Namaqualand Environment and Asset Pack** — Fab:
+https://www.fab.com/listings/295ed897-fe78-4711-a583-d9b80fde554a
+
+Official Poly Haven collection:
+https://polyhaven.com/collections/namaqualand
+
+The Fab pack is listed as free and includes 18 rocks/cliffs, 9 small plant species with variants (50 models), 5 large plants with variants (31 models), 10 HDRIs, 5 tileable PBR materials, a landscape material, simple rock collision, LODs/impostors and a demo environment. Poly Haven states its assets are CC0, including commercial use. This collection depicts the South African Namaqualand arid region, not Saudi Arabia; use its geology/rock models selectively and tune the ground palette/vegetation to a sparse Saudi plateau rather than copying its flowers and plant density.
+
+Useful single rock assets:
+- Namaqualand Cliff 01: https://polyhaven.com/a/namaqualand_cliff_01
+- Namaqualand Cliff 02: https://polyhaven.com/a/namaqualand_cliff_02
+
+Prefer 2K/4K textures and LODs for the target laptop. Do not place many highest-detail cliff meshes in a single view.
+
+## Priority 2 — full underground bunker geometry
+
+**Modular Underground Military Bunker & Combat Zone (Full Interior)** — Fab:
 https://www.fab.com/listings/a6e79e22-3370-4f94-8739-3344dde51bb9
 
-The listing is marked free and describes a three-story underground bunker connected to a surface combat area, with command/control room, multi-monitor console, server racks, living quarters, generator room, modular doors and 2K PBR textures. Formats listed: FBX, GLB, glTF and USDZ. Creator: Mustafa Sanduvac.
+Fab's search listing showed it as free on the research date. The page describes a three-story underground bunker linked to a fortified surface area, command/control room, multi-monitor console, server racks, living quarters, generator room, hinged doors, and 2K PBR maps. Formats listed: FBX, GLB, glTF and USDZ. Creator: Mustafa Sanduvac.
 
-This is the closest direct starting point for the project's full multi-floor layout. It is not yet imported. Review the Fab license and package contents before using it in a distributed game; do not redistribute the original asset files.
+The listing's purchase panel exposes a license selector; verify the selected license and terms in the user's Fab account before using it in a distributed game. It is not yet imported.
 
-## Priority 2 — modular corridor pieces
+## Priority 3 — modular security corridor kit
 
-**Sci-Fi Corridor Kit LITE — Free Modular Station Pieces** — Fab:
-https://www.fab.com/listings/13267114-583c-4f3b-bfdf-1647e97f540d
-
-Also available from the creator's itch.io page:
+**Sci-Fi Corridor Kit LITE — Free Modular Station Pieces** — creator's itch.io page:
 https://avianda.itch.io/sci-fi-corridor-kit-lite
 
-The free sample contains 10 pieces from a 37-piece kit, with PBR textures up to 2K, emissive/recolourable screen and light details, collision meshes, and FBX format. The creator's listing says the sample is free for personal and commercial projects. It is a useful source for corridor walls, doors, floor and ceiling sections.
+Fab mirror:
+https://www.fab.com/listings/13267114-583c-4f3b-bfdf-1647e97f540d
+
+The creator offers a free 10-piece sample from a 37-piece PBR modular kit, with collision meshes, 2K textures, FBX/glTF and emissive/recolourable lights/screens, and states that the sample is free for personal and commercial projects. The page discloses AI-assisted procedural creation; decide whether that fits the project's art policy before importing.
 
 ## Optional — industrial modular outpost
 
 **Sci-Fi Modular Outpost: Settlement — Free Pack** — Fab:
 https://www.fab.com/listings/91fba78b-82b7-4096-a537-74d322171c40
 
-The free sample includes modular interior/exterior structures, platforms, stairs, railings, antennas and configurable materials. The creator describes the package as designed for Unreal Engine 5's Nanite and dynamic-lighting pipeline. Use selectively; test performance before bringing the full environment into the project.
+A free modular sample with interior/exterior structures, platforms, stairs, railings and configurable materials. Use selected pieces only and profile the target hardware before enabling Nanite or expensive dynamic lighting.
 
 ## Import and integration procedure
 
-1. Claim the chosen free item through its official listing and download it using the user's authorized account.
-2. Keep the downloaded original archive outside the Git repository until its license and contents have been reviewed.
-3. In Unreal Engine 5.4, create \`Content/BVAssets/Imported/<PackName>\` and import the FBX/glTF/GLB files and textures there. Preserve the creator's folder structure and attribution/license file.
-4. Open the source demo/example map first and confirm scale, collision, materials and lighting before using any mesh in BLACK VAULT.
-5. Build a small test room with one wall segment, one door, one floor and one light. Verify player scale and collision, then replace a whole blockout room at a time.
-6. Keep gameplay code (doors, lift, consoles and player) separate from imported asset folders. Do not rename source assets until references are stable.
-7. Do not commit downloaded asset archives or redistribute original content through GitHub. Commit only original integration code and project-specific configuration where permitted.
+1. Download only the first-slice assets needed: rock/cliff kit, one corridor kit and (after checking its license) the bunker package.
+2. Keep original archives outside the Git repository; do not commit or redistribute creator archives.
+3. In Unreal Engine 5.4, create \`Content/BVAssets/Imported/<PackName>\` and import the FBX/glTF/GLB files and textures there. Preserve creator folders and license/attribution files.
+4. Open the package's own demo scene first. Confirm real-world scale, collision, normals, LODs and materials before using any mesh in BLACK VAULT.
+5. Build a test scene with one cliff, one ground surface, one corridor module, one door and one light. Check collision and frame time, then replace one greybox room at a time.
+6. Keep gameplay code (player, door, lift, consoles) separate from imported asset folders. Avoid renaming source assets until references are stable.
+7. Use 2K textures, generated LODs, instancing and static/baked lighting for the low-end profile. Reserve the highest quality tier for capable hardware.
+8. Do not rip or redistribute GTA/Rockstar assets. GTA V is a quality/design reference, not an asset source.
 
 ## Current status
 
-No external meshes, textures or demo maps from these packages have been downloaded or imported into this repository. The existing branch still uses temporary Unreal Engine BasicShapes. This shortlist is a verified acquisition plan, not a claim that production assets are already present.
+No external meshes, textures or demo maps from these packages have been downloaded or imported into this repository. All current architecture and props still use temporary Unreal Engine BasicShapes. This shortlist is a verified acquisition plan, not a claim that production assets are already present.

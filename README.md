@@ -6,10 +6,10 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 
 - Unreal Engine 5.4 C++ project and first-person player.
 - WASD and arrow-key movement, mouse look, sprint, E interaction, crosshair and interaction prompt.
-- Three-level underground greybox with a 6m central corridor, secure wings and function-zoned rooms.
-- Enclosed three-sided elevator cabin with moving roof/walls, cabin light, three floor stops at 6m intervals and landing safety gates.
+- Three-level underground greybox with a 6m central corridor, 6m floor-to-floor height, secure wings and function-zoned rooms.
+- Near full-shaft cargo elevator cabin with moving roof/walls, cabin light, three 6m-spaced floor stops and landing safety gates.
 - Proximity-opening sliding doors with manual E override; global security lockdown.
-- Facility power toggle controls lights, automatic door sensors and elevator cabin light.
+- Facility power toggle controls lights, automatic door sensors and elevator power.
 - Command-room monitor wall can be shown/hidden.
 - Decorative missile display props can be shown/hidden.
 
@@ -19,18 +19,17 @@ This is not GTA V, not photorealistic and not a finished playable release. Most 
 
 ## Free production-asset leads
 
-The repo includes an import shortlist and procedure:
-- [ASSET_IMPORT_GUIDE.md](ASSET_IMPORT_GUIDE.md)
-- [ASSET_PLAN.md](ASSET_PLAN.md)
+- [ASSET_IMPORT_GUIDE.md](ASSET_IMPORT_GUIDE.md): CC0 desert rocks, free bunker/corridor leads and import steps.
+- [ASSET_PLAN.md](ASSET_PLAN.md): art direction, licensing and performance tiers.
 
-The free Fab bunker and corridor packages are not imported yet; the assets must first be claimed/downloaded from their official listings and then added to the project under the appropriate license.
+The external packs are not yet imported; the original files must be downloaded from the official sources and checked against their licenses.
 
 ## Build and validation
 
-Run \`python Tools/validate_facility_layout.py\` for the offline layout-dimension check. This does not replace an Unreal build.
+Run \`python Tools/validate_facility_layout.py\` for the offline dimension check. This does not replace an Unreal build.
 On Windows with Unreal Engine 5.4 and Visual Studio C++ tools installed, run \`Tools/build_ue54.ps1\` (or pass \`-EngineRoot 'D:\Epic Games\UE_5.4'\`) to compile the editor target.
 
-**This environment does not have Unreal Editor or UnrealBuildTool available.** Therefore no C++ compile or in-editor Play test has been completed. The current GitHub Actions workflow deploys the legacy browser site from \`main\`; it does not compile Unreal. Railway does not run this native Unreal project.
+**This environment does not have Unreal Editor or UnrealBuildTool available.** Therefore no C++ compile or in-editor Play test has been completed. GitHub Actions deploys only the legacy browser site from \`main\`; it does not compile Unreal. Railway does not run this native Unreal project.
 
 ## Open in Unreal
 
@@ -40,8 +39,8 @@ On Windows with Unreal Engine 5.4 and Visual Studio C++ tools installed, run \`T
 4. Generate project files if prompted, compile, then press Play.
 5. Controls: WASD / arrows to move, mouse to look, Shift to sprint, E to interact.
 
-The previously reported Ryzen 5 3500U / integrated Vega laptop and near-full C: drive may limit editor performance and installation space. Install UE and keep Derived Data Cache/project data on D: where possible; do not expect GTA-level graphics or smooth Nanite/Lumen on that hardware without measurement.
+The previously reported Ryzen 5 3500U / integrated Vega laptop and near-full C: drive may limit editor performance and installation space. Install UE and keep Derived Data Cache/project data on D: where possible; start with the low-cost profile and do not expect GTA-level graphics or smooth Nanite/Lumen on that hardware without measurement.
 
 ## Deployment
 
-Railway currently serves the legacy browser prototype on \`main\`. The native Unreal game must be compiled and packaged through Unreal on Windows.
+Railway serves the legacy browser prototype on \`main\`. The native Unreal game must be compiled and packaged through Unreal on Windows.
