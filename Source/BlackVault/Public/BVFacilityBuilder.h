@@ -40,6 +40,7 @@ private:
     UStaticMeshComponent* AddMissilePart(UStaticMesh* Mesh, const FVector& Location,
         const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator);
     void BuildFacilityShell();
+    void BuildRoomInteriors();
     void BuildMissileBay();
     void SpawnControl(EBVControlType Type, const TCHAR* Label, const FVector& Location,
         int32 ElevatorFloor = INDEX_NONE);

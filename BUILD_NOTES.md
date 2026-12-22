@@ -1,30 +1,35 @@
 # BLACK VAULT - rebuild checkpoint
 
-The C++ greybox defines three underground levels, a shared elevator shaft, a three-sided elevator cabin with a moving roof and walls, landing safety gates, automatic sliding-door prototypes, a central circulation spine, west-side operations and missile-display rooms, labelled command monitors, and operator consoles.
+The C++ blockout now defines a three-level underground plan with a 6m-wide central spine, separate north/south rooms on both wings, cross-wing security doors, a shared elevator shaft, and a three-sided lift cabin with moving walls/roof and cabin lighting.
 
-Interactive systems currently represented in code:
+Room zoning:
+- Level 0: west/south missile-display bay and east/south logistics/maintenance bay.
+- Level 1: west/north command room with four labelled surveillance screens and four control consoles.
+- Level 2: east/north research room and east/south crew-support room.
+- All levels: central access spine, west/east secure doors, and elevator lobby with floor-specific call station.
+
+Interactive systems represented in code:
 - Facility lighting: power on/off.
 - Command-centre monitor panels and labels: show/hide.
-- Security lockdown: lock/unlock sliding doors and elevator gates.
-- Decorative missile display visibility: show/hide.
-- Elevator: each landing console requests its own floor; the cabin panel requests the next floor.
-- Lift landing safety: each gate remains safety-locked unless the lift is stopped at that level.
+- Security lockdown: lock/unlock access doors and elevator landing gates.
+- Decorative missile display: show/hide.
+- Elevator: landing consoles request their own floor; cabin button requests the next floor.
+- Lift landing safety: each gate remains locked unless the lift is stopped at that level.
 
 ## Still placeholder / not finished
 
-- All architecture, cabin panels, screens, and missile display meshes are temporary BasicShapes.
-- Door/cabin panels are opaque placeholder meshes, not real glass/metal materials.
-- Monitor labels are signage only; no live security camera rendering exists.
-- Missile objects are decorative props only and cannot launch.
-- The concealed desert mountain entrance, final room layouts/furnishings, drivable vehicle, animation, ambience, and polished art pass are not implemented.
-- The Unreal project has not been compiled or tested in Unreal Editor from this environment.
+All room architecture, equipment, cabin panels, screens, and missile-display meshes use Unreal Engine BasicShapes. Door/cabin panels are opaque placeholders. Monitor labels are signage only; no live camera rendering exists. Missile objects are decorative props only and cannot launch. The concealed mountain entrance, detailed final furnishing, drivable vehicle, animation, ambience, realistic material pass, and final art are not implemented.
+
+The current source changes are committed to GitHub, but have not been compiled or played in Unreal Editor from this environment.
 
 ## Required editor validation
 
 1. Generate project files using Unreal Engine 5.4 and compile the BlackVaultEditor target.
-2. Check the Output Log for missing module, component, or asset errors.
+2. Inspect the Output Log for missing module, component, or asset errors.
 3. Press Play; verify movement, mouse look, and player spawn.
-4. Approach doors and verify proximity opening; test the lockdown override.
-5. Request the lift at each landing. Confirm only the current floor gate opens.
-6. Ride to the other levels and use the in-cabin next-floor panel; verify the character moves with the platform and the cabin clears each landing.
-7. Replace all temporary meshes/materials with licensed production assets before calling the facility visually complete.
+4. Check that the main corridor and all four room entrances have clear openings.
+5. Approach doors and verify proximity opening; test the global lockdown override.
+6. Use the lift from each floor. Confirm only the current floor gate opens.
+7. Ride to levels 1 and 2; verify the player follows the platform and cabin clears each landing.
+8. Visit the command room, toggle each console, and verify the displayed state.
+9. Replace greybox meshes with appropriately licensed production assets before calling the facility visually complete.
