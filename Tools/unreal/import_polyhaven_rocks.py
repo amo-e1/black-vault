@@ -42,9 +42,18 @@ def import_one_asset(asset_id):
     except Exception:
         unreal.log_warning("Using editor default FBX mesh type for {}.".format(asset_id))
 
+    # Produce one predictable StaticMesh per FBX so C++ can load a stable object path.
+    options.set_editor_property("override_full_name", True)
+    static_mesh_data = options.get_editor_property("static_mesh_import_data")
+    static_mesh_data.set_editor_property("combine_meshes", True)
+    static_mesh_data.set_editor_property("auto_generate_collision", True)
+    static_mesh_data.set_editor_property("generate_lightmap_u_vs", True)
+    options.set_editor_property("static_mesh_import_data", static_mesh_data)
+
     task = unreal.AssetImportTask()
     task.set_editor_property("filename", fbx_path)
     task.set_editor_property("destination_path", destination)
+    task.set_editor_property("destination_name", asset_id)
     task.set_editor_property("automated", True)
     task.set_editor_property("replace_existing", True)
     task.set_editor_property("save", True)
@@ -64,7 +73,15 @@ def import_one_asset(asset_id):
     if not static_mesh_paths:
         raise RuntimeError("FBX import for {} returned no StaticMesh assets: {}".format(asset_id, imported_paths))
 
-    unreal.log("Imported {} into {}:".format(asset_id, destination))
+    expected_path = destination + "/" + asset_id + "." + asset_id
+    if expected_path not in static_mesh_paths:
+        raise RuntimeError(
+            "Expected deterministic mesh path {} but Unreal imported: {}".format(
+                expected_path, static_mesh_paths
+            )
+        )
+
+    unreal.log("Imported {} into {} as {}:".format(asset_id, destination, expected_path))
     for object_path in imported_paths:
         unreal.log("  " + str(object_path))
     return static_mesh_paths
