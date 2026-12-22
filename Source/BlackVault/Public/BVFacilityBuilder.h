@@ -35,6 +35,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<USceneCaptureComponent2D>> CctvCameras;
     UPROPERTY() TArray<TObjectPtr<UTextureRenderTarget2D>> CctvTargets;
     UPROPERTY() TObjectPtr<UMaterialInterface> MonitorMaterial;
+    UPROPERTY() TObjectPtr<UMaterialInterface> ConcreteMaterial;
     float CctvCaptureAccumulator = 0.0f;
     float AlarmFlashAccumulator = 0.0f;
     bool bAlarmFlashPhase = false;

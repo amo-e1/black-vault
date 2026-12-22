@@ -35,6 +35,7 @@ elevator_path = ROOT / "Source/BlackVault/Private/BVElevator.cpp"
 door_path = ROOT / "Source/BlackVault/Private/BVSlidingDoor.cpp"
 console_path = ROOT / "Source/BlackVault/Private/BVControlConsole.cpp"
 cctv_material_script = ROOT / "Tools/unreal/create_cctv_material.py"
+facility_material_script = ROOT / "Tools/unreal/create_facility_materials.py"
 vehicle_bay_header = ROOT / "Source/BlackVault/Public/BVVehicleBay.h"
 vehicle_bay_cpp = ROOT / "Source/BlackVault/Private/BVVehicleBay.cpp"
 vehicle_controller_cpp = ROOT / "Source/BlackVault/Private/BVPlayerController.cpp"
@@ -43,7 +44,7 @@ input_path = ROOT / "Config/DefaultInput.ini"
 default_game_path = ROOT / "Config/DefaultGame.ini"
 asset_guide = ROOT / "ASSET_IMPORT_GUIDE.md"
 
-for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, asset_guide, vehicle_bay_header, vehicle_bay_cpp, vehicle_controller_cpp, hud_path, input_path, default_game_path):
+for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, facility_material_script, asset_guide, vehicle_bay_header, vehicle_bay_cpp, vehicle_controller_cpp, hud_path, input_path, default_game_path):
     if not source_path.is_file():
         raise AssertionError(f"Missing required source file: {source_path}")
 
@@ -52,6 +53,7 @@ elevator = elevator_path.read_text(encoding="utf-8")
 door = door_path.read_text(encoding="utf-8")
 console = console_path.read_text(encoding="utf-8")
 cctv_script = cctv_material_script.read_text(encoding="utf-8")
+facility_materials = facility_material_script.read_text(encoding="utf-8")
 asset_notes = asset_guide.read_text(encoding="utf-8")
 vehicle_header = vehicle_bay_header.read_text(encoding="utf-8")
 vehicle_cpp = vehicle_bay_cpp.read_text(encoding="utf-8")
@@ -97,6 +99,13 @@ require(builder, "FVector(-850, 800, FloorHeight + 240)", "operations camera")
 require(builder, "FVector(-1800, -820, 220)", "display bay camera placed at bay end")
 require(cctv_script, "FeedTexture", "CCTV material parameter")
 require(cctv_script, "MP_EMISSIVE_COLOR", "CCTV material emissive output")
+require(facility_materials, "M_BV_Concrete", "concrete material asset")
+require(facility_materials, "M_BV_DarkMetal", "dark metal material asset")
+require(facility_materials, "M_BV_Glass", "translucent glass material asset")
+require(facility_materials, "M_BV_ScreenGlow", "emissive screen material asset")
+require(door, "LeftGlassPanel->SetMaterial(0, GlassMaterial.Object)", "door glazing material assignment")
+require(console, "ScreenFace->SetMaterial(0, ScreenMaterial.Object)", "console screen material assignment")
+require(builder, "if (ConcreteMaterial) Part->SetMaterial(0, ConcreteMaterial)", "concrete applied to generated architecture")
 require(asset_notes, "Vehicle Variety Pack", "vehicle pack acquisition guide")
 require(asset_notes, "Free For Life", "vehicle pack free-for-life listing")
 require(builder, "ABVVehicleBay::StaticClass()", "vehicle bay spawned in facility")

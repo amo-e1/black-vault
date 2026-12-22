@@ -29,6 +29,8 @@ ABVFacilityBuilder::ABVFacilityBuilder()
 
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> CCTVMaterial(TEXT("/Game/BVAssets/Materials/M_BV_CCTV.M_BV_CCTV"));
     if (CCTVMaterial.Succeeded()) MonitorMaterial = CCTVMaterial.Object;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Concrete(TEXT("/Game/BVAssets/Materials/M_BV_Concrete.M_BV_Concrete"));
+    if (Concrete.Succeeded()) ConcreteMaterial = Concrete.Object;
 }
 
 void ABVFacilityBuilder::BeginPlay()
@@ -86,6 +88,7 @@ UStaticMeshComponent* ABVFacilityBuilder::AddBlock(const FVector& Location, cons
     UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this);
     AddInstanceComponent(Part);
     Part->SetStaticMesh(CubeMesh);
+    if (ConcreteMaterial) Part->SetMaterial(0, ConcreteMaterial);
     Part->SetupAttachment(SceneRoot);
     Part->SetRelativeLocation(Location);
     Part->SetRelativeRotation(Rotation);

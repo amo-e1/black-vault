@@ -11,6 +11,7 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 - Proximity-opening sliding doors with manual E override; global security lockdown.
 - Facility power, backup generator, ventilation fans, emergency lights and flashing alarm controls.
 - Command-room monitor wall uses four live low-resolution SceneCapture feeds and can be switched on/off.
+- Optional original material set: matte concrete, dark industrial metal, translucent tinted glass and emissive screen surfaces. Run `Tools/unreal/create_facility_materials.py` in Unreal Editor to create and apply them on the next launch.
 - Decorative missile display props can be shown/hidden.
 - Vehicle bay with configurable vehicle-Pawn entry and F-key exit flow (requires importing and linking a vehicle Blueprint).
 
@@ -23,7 +24,7 @@ This is not GTA V, not photorealistic and not a finished playable release. Most 
 - [ASSET_IMPORT_GUIDE.md](ASSET_IMPORT_GUIDE.md): CC0 desert rocks, free bunker/corridor leads and import steps.
 - [ASSET_PLAN.md](ASSET_PLAN.md): art direction, licensing and performance tiers.
 
-The external packs are not yet imported; the original files must be downloaded from the official sources and checked against their licenses. The four command-room monitors have live SceneCapture components in code. Run `Tools/unreal/create_cctv_material.py` in Unreal Editor after enabling the Python Editor Script Plugin to generate the emissive material used by live monitor feeds.
+The external packs are not yet imported; the original files must be downloaded from the official sources and checked against their licenses. The four command-room monitors have live SceneCapture components in code. Run `Tools/unreal/create_cctv_material.py` and `Tools/unreal/create_facility_materials.py` in Unreal Editor after enabling the Python Editor Script Plugin to generate the live CCTV and facility materials.
 
 ## Build and validation
 

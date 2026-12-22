@@ -3,6 +3,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Materials/MaterialInterface.h"
 
 ABVControlConsole::ABVControlConsole()
 {
@@ -11,6 +12,8 @@ ABVControlConsole::ABVControlConsole()
     SetRootComponent(SceneRoot);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     UStaticMesh* Mesh = Cube.Succeeded() ? Cube.Object : nullptr;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> MetalMaterial(TEXT("/Game/BVAssets/Materials/M_BV_DarkMetal.M_BV_DarkMetal"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> ScreenMaterial(TEXT("/Game/BVAssets/Materials/M_BV_ScreenGlow.M_BV_ScreenGlow"));
 
     ConsolePedestal = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ConsolePedestal"));
     ConsolePedestal->SetupAttachment(SceneRoot);
@@ -54,6 +57,16 @@ ABVControlConsole::ABVControlConsole()
     DisplayText->SetWorldSize(11.0f);
     DisplayText->SetTextRenderColor(FColor(70, 225, 255));
     DisplayText->SetText(FText::FromString(TEXT("BLACK VAULT")));
+
+    if (MetalMaterial.Succeeded())
+    {
+        ConsolePedestal->SetMaterial(0, MetalMaterial.Object);
+        ConsoleBody->SetMaterial(0, MetalMaterial.Object);
+        ScreenSupport->SetMaterial(0, MetalMaterial.Object);
+        ConfirmButton->SetMaterial(0, MetalMaterial.Object);
+    }
+    if (ScreenMaterial.Succeeded())
+        ScreenFace->SetMaterial(0, ScreenMaterial.Object);
 }
 
 void ABVControlConsole::Configure(ABVFacilityBuilder* InFacility, EBVControlType InType,

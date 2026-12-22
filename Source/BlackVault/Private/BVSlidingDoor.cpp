@@ -3,6 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInterface.h"
 
 ABVSlidingDoor::ABVSlidingDoor()
 {
@@ -12,6 +13,8 @@ ABVSlidingDoor::ABVSlidingDoor()
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     UStaticMesh* Mesh = Cube.Succeeded() ? Cube.Object : nullptr;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> GlassMaterial(TEXT("/Game/BVAssets/Materials/M_BV_Glass.M_BV_Glass"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> MetalMaterial(TEXT("/Game/BVAssets/Materials/M_BV_DarkMetal.M_BV_DarkMetal"));
 
     auto MakePart = [this, Mesh](const TCHAR* Name, const FVector& Location, const FVector& Scale, bool bBlock)
     {
@@ -30,6 +33,18 @@ ABVSlidingDoor::ABVSlidingDoor()
     HeaderFrame = MakePart(TEXT("HeaderFrame"), FVector(0, 0, 250), FVector(0.12f, 4.0f, 0.08f), false);
     LeftFrame = MakePart(TEXT("LeftFrame"), FVector(0, -200, 125), FVector(0.12f, 0.08f, 2.5f), false);
     RightFrame = MakePart(TEXT("RightFrame"), FVector(0, 200, 125), FVector(0.12f, 0.08f, 2.5f), false);
+
+    if (GlassMaterial.Succeeded())
+    {
+        LeftGlassPanel->SetMaterial(0, GlassMaterial.Object);
+        RightGlassPanel->SetMaterial(0, GlassMaterial.Object);
+    }
+    if (MetalMaterial.Succeeded())
+    {
+        HeaderFrame->SetMaterial(0, MetalMaterial.Object);
+        LeftFrame->SetMaterial(0, MetalMaterial.Object);
+        RightFrame->SetMaterial(0, MetalMaterial.Object);
+    }
 }
 
 void ABVSlidingDoor::BeginPlay()
