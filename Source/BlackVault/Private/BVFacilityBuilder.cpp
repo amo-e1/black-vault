@@ -263,7 +263,7 @@ void ABVFacilityBuilder::BuildFacilityShell()
     AddMonitor(FVector(-1060.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 04 / BAY"));
 
     MainElevator = GetWorld()->SpawnActor<ABVElevator>(
-        ABVElevator::StaticClass(), FVector(1390, 0, 0), FRotator::ZeroRotator);
+        ABVElevator::StaticClass(), FVector(1380, 0, 0), FRotator::ZeroRotator);
     if (MainElevator)
     {
         for (int32 Level = 0; Level < 3; ++Level)

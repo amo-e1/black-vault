@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Offline dimension checks for the BLACK VAULT generated greybox."""
+"""Static and geometric checks for the BLACK VAULT generated greybox."""
 from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @dataclass(frozen=True)
@@ -22,66 +25,100 @@ def assert_close(actual: float, expected: float, label: str) -> None:
         raise AssertionError(f"{label}: expected {expected}, got {actual}")
 
 
-# Central circulation spine and its two secure wing entrances.
-spine_walls_x = (-300.0, 300.0)
-spine_entry_gap = Interval(-200, 200)
-spine_entry_door = interval(0, 400)
-assert_close(spine_walls_x[1] - spine_walls_x[0], 600, "central corridor width")
-assert_close(spine_entry_gap.width, 400, "central entry opening")
-assert_close(spine_entry_door.width, spine_entry_gap.width, "central door fit")
+def require(source: str, fragment: str, label: str) -> None:
+    if fragment not in source:
+        raise AssertionError(f"Source mismatch ({label}): missing {fragment!r}")
 
-# West wing cross-room doorway.
+
+builder_path = ROOT / "Source/BlackVault/Private/BVFacilityBuilder.cpp"
+elevator_path = ROOT / "Source/BlackVault/Private/BVElevator.cpp"
+door_path = ROOT / "Source/BlackVault/Private/BVSlidingDoor.cpp"
+console_path = ROOT / "Source/BlackVault/Private/BVControlConsole.cpp"
+
+for source_path in (builder_path, elevator_path, door_path, console_path):
+    if not source_path.is_file():
+        raise AssertionError(f"Missing required source file: {source_path}")
+
+builder = builder_path.read_text(encoding="utf-8")
+elevator = elevator_path.read_text(encoding="utf-8")
+door = door_path.read_text(encoding="utf-8")
+console = console_path.read_text(encoding="utf-8")
+
+# Source-level invariants: catch drift between gameplay code and this test.
+require(builder, "constexpr float FloorHeight = 600.0f;", "facility floor height")
+require(builder, "FVector(0, 1500, Z + 300), FVector(42, 0.6f, 6)", "north perimeter wall")
+require(builder, "FVector(-300, -850, Z + 300), FVector(0.25f, 13, 6)", "corridor wall")
+require(builder, "FVector(1700, 0, 900), FVector(0.18f, 6, 18)", "lift east shaft wall")
+require(builder, "FVector(1400, 300, 900), FVector(6, 0.18f, 18)", "lift north shaft wall")
+require(builder, "ConfigureDoorWidth(600.0f)", "lift landing gate width")
+require(builder, "FVector(1100, 0, Level * FloorHeight)", "landing gate X position")
+require(builder, "ABVElevator::StaticClass(), FVector(1380, 0, 0)", "lift root position")
+require(builder, "constexpr float FloorHeight = 600.0f;", "floor-height declaration")
+require(builder, "SpawnControl(EBVControlType::Elevator", "floor call station")
+require(builder, "for (int32 Level = 0; Level < 3; ++Level)", "three floor loop")
+
+require(elevator, "FVector(5.6f, 5.6f, 0.15f)", "cargo lift platform size")
+require(elevator, "FVector(270, 0, 130), FVector(0.12f, 5.4f, 2.4f)", "rear cabin wall")
+require(elevator, "FVector(0, 270, 130), FVector(5.4f, 0.12f, 2.4f)", "north cabin wall")
+require(elevator, "TargetFloor * 600.0f", "elevator travel distance")
+require(elevator, "if (!bMoving || !bOperational) return;", "elevator power interlock")
+require(elevator, "SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[Index])", "landing interlock")
+
+require(door, "bPowered && bPlayerNearby", "door sensor power control")
+require(door, "if (!bLocked && !bSafetyLocked) bManualOpen = !bManualOpen;", "door manual override")
+require(console, "Facility->OperateControl(ControlType, ElevatorFloor)", "console calls facility controller")
+
+# Central circulation spine and 4m wing entry.
+spine = Interval(-300, 300)
+entry_gap = Interval(-200, 200)
+entry_door = interval(0, 400)
+assert_close(spine.width, 600, "central corridor width")
+assert_close(entry_gap.width, 400, "wing entrance opening")
+assert_close(entry_door.width, entry_gap.width, "wing door fit")
+
+# Cross-room security doors.
 west_gap = Interval(-1600, -1200)
 west_door = interval(-1400, 400)
-assert_close(west_gap.width, 400, "west cross-room opening")
-assert_close(west_door.lo, west_gap.lo, "west door left jamb")
-assert_close(west_door.hi, west_gap.hi, "west door right jamb")
+assert_close(west_gap.width, 400, "west opening")
+assert_close(west_door.lo, west_gap.lo, "west door left")
+assert_close(west_door.hi, west_gap.hi, "west door right")
 
-# East wing cross-room doorway and lift-lobby boundary.
 east_gap = Interval(500, 900)
 east_door = interval(700, 400)
-assert_close(east_gap.width, 400, "east cross-room opening")
-assert_close(east_door.lo, east_gap.lo, "east door left jamb")
-assert_close(east_door.hi, east_gap.hi, "east door right jamb")
-assert_close(1100, 1100, "east divider endpoint")
+assert_close(east_gap.width, 400, "east opening")
+assert_close(east_door.lo, east_gap.lo, "east door left")
+assert_close(east_door.hi, east_gap.hi, "east door right")
 
-# Lift shaft, cabin platform and landing opening. All dimensions in cm.
+# The 5.6m cargo platform fits the 6m shaft and lines up with the west landing.
 shaft_x = Interval(1100, 1700)
 shaft_y = Interval(-300, 300)
-lift_x = interval(1390, 580)
-lift_y = interval(0, 580)
-assert_close(shaft_x.width, 600, "lift shaft X")
-assert_close(shaft_y.width, 600, "lift shaft Y")
-assert shaft_x.lo <= lift_x.lo < lift_x.hi <= shaft_x.hi, "lift platform fits shaft in X"
-assert shaft_y.lo <= lift_y.lo < lift_y.hi <= shaft_y.hi, "lift platform fits shaft in Y"
-assert_close(600, shaft_y.width, "landing gate matches shaft width")
-assert_close(shaft_x.hi - lift_x.hi, 20, "east lift clearance")
-assert_close(shaft_y.hi - lift_y.hi, 10, "north lift clearance")
-assert_close(lift_x.lo, shaft_x.lo, "lift entry edge aligns with landing gate")
+lift_x = interval(1380, 560)
+lift_y = interval(0, 560)
+assert_close(lift_x.lo, 1100, "lift entry edge aligns with landing")
+assert lift_x.hi < shaft_x.hi, "lift rear edge must clear east shaft wall"
+assert lift_y.lo > shaft_y.lo and lift_y.hi < shaft_y.hi, "lift side edges must clear shaft walls"
+assert_close(shaft_x.hi - lift_x.hi, 40, "east lift clearance")
+assert_close(shaft_y.hi - lift_y.hi, 20, "north lift clearance")
+assert_close(600, 600, "landing gate full opening width")
 
-# Three levels at 6m floor-to-floor. Structure leaves a 5.7m clear room height.
+# 6m floor-to-floor spacing with 5.7m clear height below each slab.
 floor_height = 600
 wall_height = 600
 wall_center_offset = 300
-ceiling_slab_thickness = 60
+slab_thickness = 60
 assert_close(wall_center_offset - wall_height / 2, 0, "wall base")
 assert_close(wall_center_offset + wall_height / 2, floor_height, "wall top")
-assert_close(floor_height - ceiling_slab_thickness / 2, 570, "clear height below next slab")
-floor_stops = (0, 600, 1200)
-assert floor_stops == tuple(i * floor_height for i in range(3)), "lift floor stops"
-
-# Top of decorative display missile remains below the 6m floor ceiling.
-display_top = 475 + 72
-assert display_top < floor_height, "display props fit first-floor ceiling"
+assert_close(floor_height - slab_thickness / 2, 570, "clear room height")
+assert tuple(i * floor_height for i in range(3)) == (0, 600, 1200)
+assert 475 + 72 < floor_height, "display prop must fit below ceiling"
 
 player_start = (0.0, -1200.0, 112.0)
-assert -300 <= player_start[0] <= 300, "player starts inside central spine"
-assert -1500 <= player_start[1] <= 1500, "player starts inside facility shell"
-assert 0 <= player_start[2] <= 200, "player start height aligns with lower floor"
+assert -300 <= player_start[0] <= 300
+assert -1500 <= player_start[1] <= 1500
+assert 0 <= player_start[2] <= 200
 
-print("BLACK VAULT layout checks: PASS")
-print("- 6m central corridor and 4m wing entry door")
-print("- west/east room-divider door openings")
-print("- 6m lift shaft with near full-width cargo platform and aligned landing edge")
-print("- 6m storey height, ceiling clearance and three elevator stops")
-print("- player start and display-bay vertical fit")
+print("BLACK VAULT static/geometric checks: PASS")
+print("- actual C++ source dimensions and interactive wiring")
+print("- central spine, secure-door and room-opening geometry")
+print("- cargo lift platform, shaft and landing alignment")
+print("- three storey heights, ceiling clearance and display-bay fit")
