@@ -87,6 +87,27 @@ require(console_header, "Alarm", "alarm control enum")
 require(facility_header, "ABVFacilityBuilder : public AActor", "facility builder header class")
 require(facility_header, "BuildUtilitySystems", "facility utility system declarations")
 
+
+terrain_header_path = ROOT / "Source/BlackVault/Public/BVDesertTerrain.h"
+terrain_cpp_path = ROOT / "Source/BlackVault/Private/BVDesertTerrain.cpp"
+terrain_header = terrain_header_path.read_text(encoding="utf-8")
+terrain_cpp = terrain_cpp_path.read_text(encoding="utf-8")
+build_cs = (ROOT / "Source/BlackVault/BlackVault.Build.cs").read_text(encoding="utf-8")
+project_config = (ROOT / "BlackVault.uproject").read_text(encoding="utf-8")
+require(terrain_header, "ABVDesertTerrain : public AActor", "procedural terrain actor")
+require(terrain_header, "static float SampleHeight(float WorldX, float WorldY)", "shared terrain height sampler")
+require(terrain_cpp, "CreateMeshSection_LinearColor", "procedural terrain mesh creation")
+require(terrain_cpp, "bUseComplexAsSimpleCollision = true", "walkable terrain collision")
+require(terrain_cpp, "GridX = 121", "terrain X resolution")
+require(terrain_cpp, "GridY = 101", "terrain Y resolution")
+require(terrain_cpp, "CellSize = 90.0f", "low-cost terrain cell size")
+require(terrain_cpp, "SideRidge = 1750.0f", "paired mountain side ridges")
+require(terrain_cpp, "TerrainBlend", "flat access route blends into terrain")
+require(builder, "ABVDesertTerrain::StaticClass()", "procedural terrain spawned by entrance builder")
+require(builder, "ExteriorTerrain->SetGroundMaterial(DesertGroundMaterial)", "terrain uses desert material")
+require(build_cs, '"ProceduralMeshComponent"', "procedural mesh module dependency")
+require(project_config, '"Name": "ProceduralMeshComponent", "Enabled": true', "procedural mesh plugin enabled")
+
 # Source-level invariants: catch drift between gameplay code and this test.
 require(builder, "constexpr float FloorHeight = 600.0f;", "facility floor height")
 require(builder, "FVector(0, 1500, Z + 270), FVector(42, 0.6f, 5.4f)", "north perimeter wall")
@@ -314,33 +335,51 @@ require(builder, "OuterGate->SetBlastDoorAppearance()", "outer door is opaque he
 require(builder, "FVector(2100, -900, Z + 270), FVector(0.6f, 12, 5.4f)", "south return on lower east wall")
 require(builder, "FVector(2100, 900, Z + 270), FVector(0.6f, 12, 5.4f)", "north return on lower east wall")
 require(builder, "if (Level == 0)", "only lower floor opens to mountain tunnel")
-require(builder, "FVector(8500, 0, -30), FVector(52.0f, 80.0f, 0.6f)", "exterior desert apron")
+require(builder, "ABVDesertTerrain::StaticClass()", "exterior uses generated terrain instead of a flat apron")
 require(builder, "FVector(8450, 0, 1), FVector(53.0f, 5.0f, 0.02f)", "gravel access road")
 require(builder, "CAM 01 / MOUNTAIN GATE", "external approach CCTV feed")
 require(builder, "LoadObject<UStaticMesh>(nullptr, AssetPath)", "rock meshes load optionally")
 require(builder, "Rock->SetCullDistance(18000.0f)", "far exterior rocks are distance culled")
 require(builder, "Rock->SetCanEverAffectNavigation(false)", "decorative rocks do not alter navigation")
-require(builder, "FVector(5700, 1200, -40)", "left cliff is positioned near the blast gate")
-require(builder, "FVector(5700, -1200, -40)", "right cliff is positioned near the blast gate")
+require(builder, "SampleHeight(5700, 1200)", "left cliff is seated on sampled mountain terrain")
+require(builder, "SampleHeight(5700, -1200)", "right cliff is seated on sampled mountain terrain")
 require(game_mode, "FVector(10200.0f, 0.0f, 112.0f)", "player start outside the mountain")
 require(game_mode, "FRotator(0.0f, 180.0f, 0.0f)", "player faces inward from the desert")
 
 tunnel_start = 2100.0
 outer_gate = 5900.0
 tunnel_length = outer_gate - tunnel_start
-apron = interval(8500.0, 5200.0)
+terrain_x = Interval(2500.0, 13300.0)
+terrain_y = Interval(-4500.0, 4500.0)
 outside_start = (10200.0, 0.0, 112.0)
 assert_close(tunnel_length, 3800.0, "mountain tunnel length")
 road = interval(8450.0, 5300.0)
 assert road.lo <= outer_gate <= road.hi, "road must reach outer gate"
 assert road.lo <= outside_start[0] <= road.hi, "road must reach outside spawn"
 assert_close(600.0, 600.0, "mountain gate and tunnel width")
-assert apron.lo <= outside_start[0] <= apron.hi, "player start must be on the exterior apron"
+assert terrain_x.lo <= outside_start[0] <= terrain_x.hi, "terrain must cover player start"
+assert terrain_y.lo <= -4000.0 and terrain_y.hi >= 4000.0, "terrain must cover full apron width"
 assert_close(outside_start[1], 0.0, "outside player start centered on tunnel")
 assert outside_start[2] > 96.0, "player capsule starts above exterior ground"
+
+
+# Mirror the C++ smooth route mask: y=0 stays level from the inner portal to the spawn.
+def smoothstep(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3.0 - 2.0 * t)
+
+def terrain_blend(world_x, world_y):
+    route_x = 1.0 - smoothstep(4600.0, 6400.0, abs(world_x - 6600.0))
+    route_y = smoothstep(350.0, 1050.0, abs(world_y))
+    return 1.0 - max(0.0, min(1.0, route_x)) * (1.0 - route_y)
+
+for route_x in (2100.0, 5900.0, 8450.0, 10200.0):
+    assert_close(terrain_blend(route_x, 0.0), 0.0, f"flat route blend at x={route_x}")
+assert terrain_blend(5900.0, 2200.0) == 1.0, "mountain shoulders must retain full relief"
 
 print("BLACK VAULT static/geometric checks: PASS")
 print("- actual C++ source dimensions and interactive wiring")
 print("- central spine, secure-door and room-opening geometry")
 print("- cargo lift platform, shaft and landing alignment")
 print("- three storey heights, ceiling clearance and display-bay fit")
+print("- procedural mountain profile, walkable surface and flat entrance corridor")

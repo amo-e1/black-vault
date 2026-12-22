@@ -14,6 +14,7 @@ class UMaterialInterface;
 class UDirectionalLightComponent;
 class USkyLightComponent;
 class ABVVehicleBay;
+class ABVDesertTerrain;
 
 UCLASS()
 class BLACKVAULT_API ABVFacilityBuilder : public AActor
@@ -42,6 +43,7 @@ private:
     UPROPERTY() TObjectPtr<UMaterialInterface> GravelRoadMaterial;
     UPROPERTY() TObjectPtr<UDirectionalLightComponent> ExteriorSun;
     UPROPERTY() TObjectPtr<USkyLightComponent> ExteriorSky;
+    UPROPERTY() TObjectPtr<ABVDesertTerrain> ExteriorTerrain;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> ExteriorRockComponents;
     float CctvCaptureAccumulator = 0.0f;
     float AlarmFlashAccumulator = 0.0f;

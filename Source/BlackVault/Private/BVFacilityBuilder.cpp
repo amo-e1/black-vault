@@ -4,6 +4,7 @@
 #include "BVControlConsole.h"
 #include "BVVehicleBay.h"
 #include "BVAccessCard.h"
+#include "BVDesertTerrain.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -500,10 +501,11 @@ void ABVFacilityBuilder::BuildMountainApproach()
         SecurityDoors.Add(OuterGate);
     }
 
-    UStaticMeshComponent* DesertApron = AddBlock(
-        FVector(8500, 0, -30), FVector(52.0f, 80.0f, 0.6f), FRotator::ZeroRotator, true);
-    if (DesertApron && DesertGroundMaterial)
-        DesertApron->SetMaterial(0, DesertGroundMaterial);
+    // One low-cost procedural mesh replaces the old flat apron and supplies walkable terrain.
+    ExteriorTerrain = GetWorld()->SpawnActor<ABVDesertTerrain>(
+        ABVDesertTerrain::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+    if (ExteriorTerrain)
+        ExteriorTerrain->SetGroundMaterial(DesertGroundMaterial);
 
     // Dark gravel service road connects the spawn apron to the outer blast gate.
     UStaticMeshComponent* AccessRoad = AddBlock(
@@ -614,13 +616,13 @@ void ABVFacilityBuilder::BuildMountainApproach()
 
     // Optional Poly Haven rocks: tunnel remains functional if they have not yet been imported.
     AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_cliff_01/namaqualand_cliff_01.namaqualand_cliff_01"),
-        FVector(5700, 1200, -40), FRotator(0, 22, 0), FVector(1.25f));
+        FVector(5700, 1200, ABVDesertTerrain::SampleHeight(5700, 1200) - 60.0f), FRotator(0, 22, 0), FVector(1.25f));
     AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_cliff_02/namaqualand_cliff_02.namaqualand_cliff_02"),
-        FVector(5700, -1200, -40), FRotator(0, 198, 0), FVector(0.75f));
+        FVector(5700, -1200, ABVDesertTerrain::SampleHeight(5700, -1200) - 60.0f), FRotator(0, 198, 0), FVector(0.75f));
     AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_boulder_03/namaqualand_boulder_03.namaqualand_boulder_03"),
-        FVector(6250, 650, -20), FRotator(0, 35, 0), FVector(1.8f));
+        FVector(6250, 650, ABVDesertTerrain::SampleHeight(6250, 650) - 20.0f), FRotator(0, 35, 0), FVector(1.8f));
     AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_boulder_03/namaqualand_boulder_03.namaqualand_boulder_03"),
-        FVector(6250, -650, -20), FRotator(0, -35, 0), FVector(1.8f));
+        FVector(6250, -650, ABVDesertTerrain::SampleHeight(6250, -650) - 20.0f), FRotator(0, -35, 0), FVector(1.8f));
 }
 
 void ABVFacilityBuilder::BuildFacilityShell()
