@@ -81,7 +81,7 @@ void ABVPlayerCharacter::Interact()
     }
     if (ABVElevator* Elevator = Cast<ABVElevator>(Hit.GetActor()))
     {
-        Elevator->CallElevator();
+        Elevator->Interact(Hit.GetComponent());
         return;
     }
     if (ABVVehicleBay* VehicleBay = Cast<ABVVehicleBay>(Hit.GetActor()))

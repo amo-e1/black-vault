@@ -2,6 +2,7 @@
 #include "BVSlidingDoor.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -53,6 +54,39 @@ ABVElevator::ABVElevator()
         CabinCallPanel->SetMobility(EComponentMobility::Movable);
         CabinCallPanel->SetRelativeScale3D(FVector(0.38f, 0.06f, 0.52f));
         CabinCallPanel->SetCollisionProfileName(TEXT("BlockAll"));
+
+        static ConstructorHelpers::FObjectFinder<UMaterialInterface> ButtonMaterial(
+            TEXT("/Game/BVAssets/Materials/M_BV_ScreenGlow.M_BV_ScreenGlow"));
+
+        auto AddFloorButton = [this, CubeAsset, &ButtonMaterial](
+            const TCHAR* ButtonName, const TCHAR* LabelName,
+            const FVector& ButtonLocation, const TCHAR* LabelText)
+        {
+            UStaticMeshComponent* Button = CreateDefaultSubobject<UStaticMeshComponent>(ButtonName);
+            Button->SetupAttachment(SceneRoot);
+            Button->SetStaticMesh(CubeAsset);
+            Button->SetMobility(EComponentMobility::Movable);
+            Button->SetRelativeLocation(ButtonLocation);
+            Button->SetRelativeScale3D(FVector(0.08f, 0.08f, 0.08f));
+            Button->SetCollisionProfileName(TEXT("BlockAll"));
+            if (ButtonMaterial.Succeeded()) Button->SetMaterial(0, ButtonMaterial.Object);
+            FloorButtons.Add(Button);
+
+            UTextRenderComponent* Label = CreateDefaultSubobject<UTextRenderComponent>(LabelName);
+            Label->SetupAttachment(SceneRoot);
+            Label->SetRelativeRotation(FRotator(-90, 0, 0));
+            Label->SetWorldSize(7.0f);
+            Label->SetTextRenderColor(FColor(110, 235, 255));
+            Label->SetText(FText::FromString(LabelText));
+            FloorButtonLabels.Add(Label);
+        };
+
+        AddFloorButton(TEXT("GroundFloorButton"), TEXT("GroundFloorLabel"),
+            FVector(100, -252, 135), TEXT("G"));
+        AddFloorButton(TEXT("FirstFloorButton"), TEXT("FirstFloorLabel"),
+            FVector(100, -252, 120), TEXT("01"));
+        AddFloorButton(TEXT("SecondFloorButton"), TEXT("SecondFloorLabel"),
+            FVector(100, -252, 105), TEXT("02"));
     }
 
     CabinLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("CabinCeilingLight"));
@@ -109,7 +143,29 @@ void ABVElevator::Tick(float DeltaSeconds)
     if (CabinCallPanel)
         CabinCallPanel->SetRelativeLocation(FVector(100, -258, LiftZ + 120));
     if (CabinCallText)
-        CabinCallText->SetRelativeLocation(FVector(100, -254, LiftZ + 125));
+    {
+        CabinCallText->SetRelativeLocation(FVector(100, -250, LiftZ + 165));
+        if (CurrentFloor != LastDisplayedFloor || bMoving != bLastDisplayedMoving)
+        {
+            const TCHAR* FloorName = CurrentFloor == 0 ? TEXT("G") :
+                (CurrentFloor == 1 ? TEXT("01") : TEXT("02"));
+            const FString Status = bMoving
+                ? FString::Printf(TEXT("MOVING FROM %s"), FloorName)
+                : FString::Printf(TEXT("FLOOR %s / SELECT DESTINATION"), FloorName);
+            CabinCallText->SetText(FText::FromString(Status));
+            LastDisplayedFloor = CurrentFloor;
+            bLastDisplayedMoving = bMoving;
+        }
+    }
+    for (int32 Index = 0; Index < FloorButtons.Num(); ++Index)
+    {
+        if (FloorButtons[Index])
+            FloorButtons[Index]->SetRelativeLocation(
+                FVector(100, -252, LiftZ + 135.0f - Index * 15.0f));
+        if (FloorButtonLabels.IsValidIndex(Index) && FloorButtonLabels[Index])
+            FloorButtonLabels[Index]->SetRelativeLocation(
+                FVector(128, -248, LiftZ + 135.0f - Index * 15.0f));
+    }
     if (CabinLight)
         CabinLight->SetRelativeLocation(FVector(0, 0, LiftZ + 225));
 
@@ -140,6 +196,22 @@ void ABVElevator::Tick(float DeltaSeconds)
         CurrentFloor = TargetFloor;
         bMoving = false;
     }
+}
+
+void ABVElevator::Interact(UPrimitiveComponent* HitComponent)
+{
+    if (HitComponent)
+    {
+        for (int32 Index = 0; Index < FloorButtons.Num(); ++Index)
+        {
+            if (FloorButtons[Index] == HitComponent)
+            {
+                CallElevator(Index);
+                return;
+            }
+        }
+    }
+    CallElevator();
 }
 
 void ABVElevator::SetCabinPowerEnabled(bool bEnabled)

@@ -8,6 +8,7 @@ class USceneComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 class UPointLightComponent;
+class UPrimitiveComponent;
 
 UCLASS()
 class BLACKVAULT_API ABVElevator : public AActor
@@ -17,6 +18,7 @@ public:
     ABVElevator();
     virtual void Tick(float DeltaSeconds) override;
     void CallElevator(int32 RequestedFloor = INDEX_NONE);
+    void Interact(UPrimitiveComponent* HitComponent);
     void SetCabinPowerEnabled(bool bEnabled);
     bool IsOperational() const { return bOperational; }
     void RegisterLandingDoor(ABVSlidingDoor* Door, int32 FloorIndex);
@@ -27,6 +29,8 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> LiftPlatform;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> CabinCallPanel;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UTextRenderComponent> CabinCallText;
+    UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> FloorButtons;
+    UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UTextRenderComponent>> FloorButtonLabels;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UPointLightComponent> CabinLight;
     UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> CabinParts;
     UPROPERTY() TArray<TObjectPtr<ABVSlidingDoor>> LandingDoors;
@@ -36,4 +40,6 @@ private:
     int32 TargetFloor = 0;
     bool bMoving = false;
     bool bOperational = true;
+    int32 LastDisplayedFloor = INDEX_NONE;
+    bool bLastDisplayedMoving = false;
 };
