@@ -4,7 +4,7 @@ The operations room has four server cabinets with front panels; research has ins
 
 Interactive systems represented in code:
 - Facility lighting and elevator-cabin light: power on/off.
-- Backup generator: independent indicator state and emergency corridor lights in the facility and mountain access tunnel when main power is down. Server-rack and research-equipment screens/indicators stay on the critical backup circuit.
+- Backup generator: independent indicator state and emergency corridor lights in the facility and mountain access tunnel when main power is down. Server-rack and research-equipment screens/indicators stay on the critical backup circuit when its independent breaker is enabled; a utility-room console can isolate that circuit.
 - Ventilation fans: rotate while either main or generator power is available.
 - Facility alarm: flashing red beacons while powered.
 - Door proximity sensors: disabled when facility power is off; manual E interaction remains as a backup.

@@ -66,7 +66,9 @@ private:
     bool bGeneratorOn = false;
     bool bVentilationOn = true;
     bool bAlarmActive = false;
+    bool bCriticalEquipmentOn = true;
     bool HasFacilityPower() const { return bPowerOn || bGeneratorOn; }
+    bool HasCriticalEquipmentPower() const { return HasFacilityPower() && bCriticalEquipmentOn; }
     UStaticMeshComponent* AddBlock(const FVector& Location, const FVector& Scale,
         const FRotator& Rotation = FRotator::ZeroRotator, bool bCollision = true);
     UPointLightComponent* AddFacilityLight(const FVector& Location, float Intensity, float Radius);

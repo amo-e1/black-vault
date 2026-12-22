@@ -276,6 +276,12 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         for (UPointLightComponent* Beacon : AlarmBeacons)
             if (Beacon) Beacon->SetVisibility(bAlarmActive && HasFacilityPower(), true);
         return bAlarmActive ? TEXT("FACILITY ALARM: ACTIVE") : TEXT("FACILITY ALARM: CLEARED");
+    case EBVControlType::CriticalEquipment:
+        bCriticalEquipmentOn = !bCriticalEquipmentOn;
+        RefreshCriticalEquipmentPower();
+        return bCriticalEquipmentOn
+            ? TEXT("CRITICAL EQUIPMENT BUS: ENABLED")
+            : TEXT("CRITICAL EQUIPMENT BUS: DISABLED");
     case EBVControlType::Elevator:
         if (!MainElevator || !MainElevator->IsOperational()) return TEXT("ELEVATOR POWER OFF");
         MainElevator->CallElevator(ElevatorFloor);
@@ -402,7 +408,7 @@ void ABVFacilityBuilder::BuildUtilitySystems()
 
 void ABVFacilityBuilder::RefreshCriticalEquipmentPower()
 {
-    const bool bAvailable = HasFacilityPower();
+    const bool bAvailable = HasCriticalEquipmentPower();
     for (UStaticMeshComponent* Display : CriticalEquipmentDisplays)
         if (Display) Display->SetVisibility(bAvailable, true);
     for (UPointLightComponent* Indicator : CriticalEquipmentIndicators)
@@ -899,6 +905,7 @@ void ABVFacilityBuilder::BuildFacilityShell()
     SpawnControl(EBVControlType::Generator, TEXT("BACKUP GENERATOR"), FVector(900, -1250, 1200));
     SpawnControl(EBVControlType::Ventilation, TEXT("VENTILATION SYSTEM"), FVector(1200, -1250, 1200));
     SpawnControl(EBVControlType::Alarm, TEXT("FACILITY ALARM"), FVector(1500, -1250, 1200));
+    SpawnControl(EBVControlType::CriticalEquipment, TEXT("CRITICAL EQUIPMENT BUS"), FVector(1800, -1250, 1200));
     SpawnControl(EBVControlType::Power, TEXT("FACILITY POWER"), FVector(-1780, 1280, FloorHeight + 75.0f));
     SpawnControl(EBVControlType::Displays, TEXT("MONITOR WALL"), FVector(-1540, 1280, FloorHeight + 75.0f));
     SpawnControl(EBVControlType::Security, TEXT("SECURITY LOCKDOWN"), FVector(-1300, 1280, FloorHeight + 75.0f));

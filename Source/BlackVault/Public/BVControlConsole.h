@@ -19,7 +19,8 @@ enum class EBVControlType : uint8
     Elevator,
     Generator,
     Ventilation,
-    Alarm
+    Alarm,
+    CriticalEquipment
 };
 
 UCLASS()
