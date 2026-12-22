@@ -482,6 +482,12 @@ void ABVFacilityBuilder::BuildMountainApproach()
     if (DesertApron && DesertGroundMaterial)
         DesertApron->SetMaterial(0, DesertGroundMaterial);
 
+    // Dark gravel service road connects the spawn apron to the outer blast gate.
+    UStaticMeshComponent* AccessRoad = AddBlock(
+        FVector(8500, 0, 6), FVector(50.0f, 5.0f, 0.12f), FRotator::ZeroRotator, true);
+    if (AccessRoad && GravelRoadMaterial)
+        AccessRoad->SetMaterial(0, GravelRoadMaterial);
+
     ExteriorSun = NewObject<UDirectionalLightComponent>(this);
     AddInstanceComponent(ExteriorSun);
     ExteriorSun->SetupAttachment(SceneRoot);

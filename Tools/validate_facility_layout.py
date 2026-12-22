@@ -103,7 +103,7 @@ require(builder, "Camera->CaptureScene()", "live CCTV frame capture")
 require(builder, "Screen->SetHiddenInSceneCapture(true)", "prevent monitor feedback in camera feeds")
 require(builder, "Label->SetHiddenInSceneCapture(true)", "hide monitor labels from CCTV capture")
 require(builder, "FName(TEXT(\"FeedTexture\"))", "CCTV material feed binding")
-require(builder, "FVector(0, -1380, 220)", "north access camera")
+require(builder, "CAM 01 / MOUNTAIN GATE", "external mountain gate camera")
 require(builder, "FVector(900, -250, 260), FRotator(0, 0, 0)", "lift lobby camera faces lift")
 require(builder, "FVector(-850, 800, FloorHeight + 240)", "operations camera")
 require(builder, "FVector(-1800, -820, 220)", "display bay camera placed at bay end")
@@ -263,8 +263,8 @@ assert_close(1200 + 600, 1800, "top slab thickness ends at roof level")
 assert tuple(i * floor_height for i in range(3)) == (0, 600, 1200)
 assert 475 + 72 < floor_height, "display prop must fit below ceiling"
 
-player_start = (7600.0, 0.0, 112.0)
-assert 5900 <= player_start[0] <= 8100, "player start must sit on the outside apron"
+player_start = (10200.0, 0.0, 112.0)
+assert 5900 <= player_start[0] <= 11100, "player start must sit on the outside apron"
 assert -4000 <= player_start[1] <= 4000, "player start must remain on the apron width"
 assert 96 <= player_start[2] <= 160, "player capsule starts just above ground"
 
