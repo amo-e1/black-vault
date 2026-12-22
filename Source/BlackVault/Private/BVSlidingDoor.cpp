@@ -25,11 +25,11 @@ ABVSlidingDoor::ABVSlidingDoor()
         return Part;
     };
 
-    LeftGlassPanel = MakePart(TEXT("LeftGlassPanel"), FVector(0, -100, 120), FVector(0.045f, 2.0f, 1.2f), true);
-    RightGlassPanel = MakePart(TEXT("RightGlassPanel"), FVector(0, 100, 120), FVector(0.045f, 2.0f, 1.2f), true);
+    LeftGlassPanel = MakePart(TEXT("LeftGlassPanel"), FVector(0, -100, 120), FVector(0.045f, 2.0f, 2.4f), true);
+    RightGlassPanel = MakePart(TEXT("RightGlassPanel"), FVector(0, 100, 120), FVector(0.045f, 2.0f, 2.4f), true);
     HeaderFrame = MakePart(TEXT("HeaderFrame"), FVector(0, 0, 250), FVector(0.12f, 4.0f, 0.08f), false);
-    LeftFrame = MakePart(TEXT("LeftFrame"), FVector(0, -200, 125), FVector(0.12f, 0.08f, 1.25f), false);
-    RightFrame = MakePart(TEXT("RightFrame"), FVector(0, 200, 125), FVector(0.12f, 0.08f, 1.25f), false);
+    LeftFrame = MakePart(TEXT("LeftFrame"), FVector(0, -200, 125), FVector(0.12f, 0.08f, 2.5f), false);
+    RightFrame = MakePart(TEXT("RightFrame"), FVector(0, 200, 125), FVector(0.12f, 0.08f, 2.5f), false);
 }
 
 void ABVSlidingDoor::BeginPlay()
@@ -51,8 +51,8 @@ void ABVSlidingDoor::ConfigureDoorWidth(float WidthCm)
 
     LeftGlassPanel->SetRelativeLocation(LeftClosed);
     RightGlassPanel->SetRelativeLocation(RightClosed);
-    LeftGlassPanel->SetRelativeScale3D(FVector(0.045f, PanelScale, 1.2f));
-    RightGlassPanel->SetRelativeScale3D(FVector(0.045f, PanelScale, 1.2f));
+    LeftGlassPanel->SetRelativeScale3D(FVector(0.045f, PanelScale, 2.4f));
+    RightGlassPanel->SetRelativeScale3D(FVector(0.045f, PanelScale, 2.4f));
     HeaderFrame->SetRelativeScale3D(FVector(0.12f, SafeWidth / 100.0f, 0.08f));
     LeftFrame->SetRelativeLocation(FVector(0, -SafeWidth * 0.5f, 125));
     RightFrame->SetRelativeLocation(FVector(0, SafeWidth * 0.5f, 125));

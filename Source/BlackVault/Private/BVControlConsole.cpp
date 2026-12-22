@@ -29,7 +29,7 @@ ABVControlConsole::ABVControlConsole()
     ConfirmButton = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ConfirmButton"));
     ConfirmButton->SetupAttachment(SceneRoot);
     if (Mesh) ConfirmButton->SetStaticMesh(Mesh);
-    ConfirmButton->SetRelativeLocation(FVector(0, -43, 48));
+    ConfirmButton->SetRelativeLocation(FVector(0, -43, 78));
     ConfirmButton->SetRelativeScale3D(FVector(0.12f, 0.025f, 0.06f));
     ConfirmButton->SetCollisionProfileName(TEXT("NoCollision"));
 

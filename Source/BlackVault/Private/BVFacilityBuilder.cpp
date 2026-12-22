@@ -173,7 +173,7 @@ void ABVFacilityBuilder::BuildRoomInteriors()
     AddBlock(FVector(1000, -1180, 100), FVector(0.75f, 1.1f, 0.75f));
 
     // Level 1 west/north: command desk beneath the four surveillance display positions.
-    AddBlock(FVector(-1420, 1120, FloorHeight + 15.0f), FVector(8.0f, 1.15f, 0.22f));
+    AddBlock(FVector(-1420, 1120, FloorHeight + 37.5f), FVector(8.0f, 1.15f, 0.75f));
     for (int32 I = 0; I < 4; ++I)
     {
         const float X = -1840.0f + I * 280.0f;
@@ -204,27 +204,27 @@ void ABVFacilityBuilder::BuildFacilityShell()
         AddBlock(FVector(1400, 900, Z - 30), FVector(6, 12, 0.6f));
         AddBlock(FVector(1400, -900, Z - 30), FVector(6, 12, 0.6f));
 
-        AddBlock(FVector(0, 1500, Z + 300), FVector(42, 0.6f, 6));
+        AddBlock(FVector(0, 1500, Z + 270), FVector(42, 0.6f, 5.4f));
         AddBlock(FVector(0, -1500, Z + 300), FVector(42, 0.6f, 6));
-        AddBlock(FVector(2100, 0, Z + 300), FVector(0.6f, 30, 6));
+        AddBlock(FVector(2100, 0, Z + 270), FVector(0.6f, 30, 5.4f));
         AddBlock(FVector(-2100, 0, Z + 300), FVector(0.6f, 30, 6));
 
         // Central corridor is 6m wide, with a 4m glazed entry into each wing.
-        AddBlock(FVector(-300, -850, Z + 300), FVector(0.25f, 13, 6));
+        AddBlock(FVector(-300, -850, Z + 270), FVector(0.25f, 13, 5.4f));
         AddBlock(FVector(-300, 850, Z + 300), FVector(0.25f, 13, 6));
         AddBlock(FVector(300, -850, Z + 300), FVector(0.25f, 13, 6));
         AddBlock(FVector(300, 850, Z + 300), FVector(0.25f, 13, 6));
 
         // West wing is split into two separate rooms with a cross-corridor door.
-        AddBlock(FVector(-1850, 0, Z + 300), FVector(5.0f, 0.18f, 6));
-        AddBlock(FVector(-750, 0, Z + 300), FVector(9.0f, 0.18f, 6));
+        AddBlock(FVector(-1850, 0, Z + 270), FVector(5.0f, 0.18f, 5.4f));
+        AddBlock(FVector(-750, 0, Z + 270), FVector(9.0f, 0.18f, 5.4f));
 
         // East wing separates into north/south rooms; the lift lobby stays open beyond X=1100.
-        AddBlock(FVector(400, 0, Z + 300), FVector(1.0f, 0.18f, 6));
-        AddBlock(FVector(1000, 0, Z + 300), FVector(2.0f, 0.18f, 6));
+        AddBlock(FVector(400, 0, Z + 270), FVector(1.0f, 0.18f, 5.4f));
+        AddBlock(FVector(1000, 0, Z + 270), FVector(2.0f, 0.18f, 5.4f));
 
         for (int32 I = -3; I <= 3; ++I)
-            AddBlock(FVector(I * 550.0f, 0, Z + 540), FVector(0.10f, 29.0f, 0.18f), FRotator::ZeroRotator, false);
+            AddBlock(FVector(I * 550.0f, 0, Z + 530), FVector(0.10f, 29.0f, 0.18f), FRotator::ZeroRotator, false);
 
         AddFacilityLight(FVector(0, -950, Z + 420), 3200.0f, 1000.0f);
         AddFacilityLight(FVector(0, 250, Z + 420), 3000.0f, 1000.0f);

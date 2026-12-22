@@ -46,8 +46,8 @@ console = console_path.read_text(encoding="utf-8")
 
 # Source-level invariants: catch drift between gameplay code and this test.
 require(builder, "constexpr float FloorHeight = 600.0f;", "facility floor height")
-require(builder, "FVector(0, 1500, Z + 300), FVector(42, 0.6f, 6)", "north perimeter wall")
-require(builder, "FVector(-300, -850, Z + 300), FVector(0.25f, 13, 6)", "corridor wall")
+require(builder, "FVector(0, 1500, Z + 270), FVector(42, 0.6f, 5.4f)", "north perimeter wall")
+require(builder, "FVector(-300, -850, Z + 270), FVector(0.25f, 13, 5.4f)", "corridor wall")
 require(builder, "FVector(1700, 0, 900), FVector(0.18f, 6, 18)", "lift east shaft wall")
 require(builder, "FVector(1400, 300, 900), FVector(6, 0.18f, 18)", "lift north shaft wall")
 require(builder, "ConfigureDoorWidth(600.0f)", "lift landing gate width")
@@ -65,6 +65,7 @@ require(elevator, "if (!bMoving || !bOperational) return;", "elevator power inte
 require(elevator, "SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[Index])", "landing interlock")
 
 require(door, "bPowered && bPlayerNearby", "door sensor power control")
+require(door, "FVector(0.045f, PanelScale, 2.4f)", "full-height sliding glass panel")
 require(door, "if (!bLocked && !bSafetyLocked) bManualOpen = !bManualOpen;", "door manual override")
 require(console, "Facility->OperateControl(ControlType, ElevatorFloor)", "console calls facility controller")
 
@@ -101,14 +102,14 @@ assert_close(shaft_x.hi - lift_x.hi, 40, "east lift clearance")
 assert_close(shaft_y.hi - lift_y.hi, 20, "north lift clearance")
 assert_close(600, 600, "landing gate full opening width")
 
-# 6m floor-to-floor spacing with 5.7m clear height below each slab.
+# 6m floor-to-floor spacing: the next slab underside is 5.4m above the lower floor.
 floor_height = 600
-wall_height = 600
-wall_center_offset = 300
+wall_height = 540
+wall_center_offset = 270
 slab_thickness = 60
 assert_close(wall_center_offset - wall_height / 2, 0, "wall base")
-assert_close(wall_center_offset + wall_height / 2, floor_height, "wall top")
-assert_close(floor_height - slab_thickness / 2, 570, "clear room height")
+assert_close(wall_center_offset + wall_height / 2, floor_height - slab_thickness, "wall top meets slab underside")
+assert_close(floor_height - slab_thickness, 540, "clear room height")
 assert tuple(i * floor_height for i in range(3)) == (0, 600, 1200)
 assert 475 + 72 < floor_height, "display prop must fit below ceiling"
 
