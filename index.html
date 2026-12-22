@@ -61,9 +61,10 @@ function makeRoom(name,side,z,kind='standard'){
  box(outer,2,z,.35,4,d,mats.wall);box(cx,2,z-d/2,w,4,.35,mats.wall);box(cx,2,z+d/2,w,4,.35,mats.wall);
  // Inner wall split around a centered 3m doorway
  box(inner,2,z-3.65,.35,4,2.7,mats.wall);box(inner,2,z+3.65,.35,4,2.7,mats.wall);box(inner,3.55,z,.35,.9,4.6,mats.wall);
- const door=box(inner,1.65,z, .22,3.3,3,mats.gold,false);doors.push({mesh:door,open:false});
+ const door=box(inner,1.65,z,.22,3.3,4.5,mats.gold,false);doors.push({mesh:door,open:false});
  label(name,cx,3.35,z-d/2+.22,side===1?Math.PI:0);
  lamp(cx,z);
+ if(kind==='standard'){box(cx-3,.95,z-2.4,3.2,.22,1.2,mats.dark,false);box(cx+3,1.25,z+2.4,1.1,2.5,1.1,mats.dark,false);box(cx-3,1.8,z-3.02,2.2,1.05,.08,mats.black,false);}
  if(kind==='control'){for(let i=0;i<3;i++){box(cx-3+i*3,1.6,z-3,2.5,1.2,.25,mats.black,false);box(cx-3+i*3,1.7,z-2.84,2.2,.9,.04,new THREE.MeshStandardMaterial({color:[0x16394a,0x234d52,0x2b3c58][i],emissive:0x102b3a}),false)}}
  if(kind==='garage'){const car=makeCar(cx,z);interactables.push({x:cx,z:z,r:7,text:'سيارة المنشأة — اضغط E للقيادة',act:()=>enterCar(car)});}
  if(kind==='medical'){box(cx,1,z,4,.5,2,new THREE.MeshStandardMaterial({color:0xd7dadd}),false);box(cx,2.2,z,4,.12,2,mats.light,false)}
