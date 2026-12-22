@@ -247,6 +247,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
             if (Diffuser) Diffuser->SetVisibility(bPowerOn, true);
         for (UPointLightComponent* Light : BackupLights)
             if (Light) Light->SetVisibility(!bPowerOn && bGeneratorOn, true);
+        for (UStaticMeshComponent* Lens : BackupLightLenses)
+            if (Lens) Lens->SetVisibility(!bPowerOn && bGeneratorOn, true);
         for (UStaticMeshComponent* Screen : MonitorPanels)
             if (Screen) Screen->SetVisibility(HasFacilityPower() && bDisplaysOn, true);
         for (UTextRenderComponent* Label : MonitorLabels)
@@ -287,6 +289,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
             if (Light) Light->SetVisibility(bGeneratorOn, true);
         for (UPointLightComponent* Light : BackupLights)
             if (Light) Light->SetVisibility(!bPowerOn && bGeneratorOn, true);
+        for (UStaticMeshComponent* Lens : BackupLightLenses)
+            if (Lens) Lens->SetVisibility(!bPowerOn && bGeneratorOn, true);
         for (UStaticMeshComponent* Screen : MonitorPanels)
             if (Screen) Screen->SetVisibility(HasFacilityPower() && bDisplaysOn, true);
         for (UTextRenderComponent* Label : MonitorLabels)
@@ -677,6 +681,47 @@ void ABVFacilityBuilder::BuildMountainApproach()
         const float X = 2450.0f + Index * 750.0f;
         AddFacilityLight(FVector(X, 0, 455), 2800.0f, 720.0f);
         AddCeilingFixture(FVector(X, 0, 515), 170.0f, 85.0f);
+    }
+
+    // Independent low-level emergency luminaires along the tunnel, powered by the backup generator.
+    for (int32 Index = 0; Index < 3; ++Index)
+    {
+        const float X = 2800.0f + Index * 1400.0f;
+        const float SideY = (Index % 2 == 0) ? -255.0f : 255.0f;
+
+        UPointLightComponent* EmergencyLamp = NewObject<UPointLightComponent>(this);
+        AddInstanceComponent(EmergencyLamp);
+        EmergencyLamp->SetupAttachment(SceneRoot);
+        EmergencyLamp->SetMobility(EComponentMobility::Movable);
+        EmergencyLamp->SetRelativeLocation(FVector(X, SideY * 0.78f, 215.0f));
+        EmergencyLamp->SetLightColor(FLinearColor(1.0f, 0.42f, 0.10f));
+        EmergencyLamp->SetIntensity(680.0f);
+        EmergencyLamp->SetAttenuationRadius(440.0f);
+        EmergencyLamp->SetCastShadows(false);
+        EmergencyLamp->SetVisibility(!bPowerOn && bGeneratorOn, true);
+        EmergencyLamp->RegisterComponent();
+        BackupLights.Add(EmergencyLamp);
+
+        UStaticMeshComponent* EmergencyLens = AddBlock(
+            FVector(X, SideY, 245.0f), FVector(0.08f, 0.20f, 0.24f),
+            FRotator(0, SideY > 0 ? 180.0f : 0.0f, 0), false);
+        if (EmergencyLens)
+        {
+            UMaterialInterface* Glow = LoadObject<UMaterialInterface>(
+                nullptr, TEXT("/Game/BVAssets/Materials/M_BV_ScreenGlow.M_BV_ScreenGlow"));
+            if (Glow)
+            {
+                UMaterialInstanceDynamic* LensMaterial = UMaterialInstanceDynamic::Create(Glow, EmergencyLens);
+                if (LensMaterial)
+                {
+                    LensMaterial->SetVectorParameterValue(
+                        FName(TEXT("GlowTint")), FLinearColor(1.6f, 0.38f, 0.045f));
+                    EmergencyLens->SetMaterial(0, LensMaterial);
+                }
+            }
+            EmergencyLens->SetVisibility(!bPowerOn && bGeneratorOn, true);
+            BackupLightLenses.Add(EmergencyLens);
+        }
     }
 
     ABVSlidingDoor* InnerGate = GetWorld()->SpawnActor<ABVSlidingDoor>(

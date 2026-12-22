@@ -32,6 +32,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FacilityLights;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> CeilingDiffusers;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> BackupLights;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BackupLightLenses;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> GeneratorIndicators;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> AlarmBeacons;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> VentilationRotors;
