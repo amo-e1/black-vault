@@ -31,15 +31,18 @@ window.vaultStarted=false;
 window.showVaultError=(msg)=>{const p=document.getElementById('boot-error');document.getElementById('boot-error-text').textContent=String(msg||'خطأ غير معروف');p.style.display='grid';};
 window.addEventListener('error',e=>{window.showVaultError(e.message||'تعذر تحميل ملفات اللعبة');});
 window.addEventListener('unhandledrejection',e=>{window.showVaultError(e.reason?.message||e.reason||'فشل تحميل محرك اللعبة');});
-window.startVault=()=>{window.vaultStarted=true;document.getElementById('overlay').style.display='none';document.getElementById('hud').style.display='block';document.dispatchEvent(new Event('vault-start'));};
+window.startVault=()=>{if(!window.__vaultReady){window.__vaultPendingStart=true;document.querySelector('#overlay .sub').textContent='يتم تجهيز محرك اللعبة… انتظر لحظات';return;}window.vaultStarted=true;document.getElementById('overlay').style.display='none';document.getElementById('hud').style.display='block';document.dispatchEvent(new Event('vault-start'));};
 setTimeout(()=>{if(!window.__vaultReady)window.showVaultError('محرك اللعبة لم يبدأ. تحقق من اتصال الإنترنت أو حظر ملفات jsDelivr، ثم أعد المحاولة.');},12000);
 </script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-window.__vaultReady=true;
+let THREE;
+try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');}
+catch(firstError){try{THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js');}
+catch(secondError){window.showVaultError('تعذر تحميل محرك الرسوم من المصدرين. تحقق من اتصال الإنترنت أو إعدادات حظر المحتوى.');throw secondError;}}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9a7651);scene.fog=new THREE.Fog(0x9a7651,55,230);
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.domElement.style.position='fixed';renderer.domElement.style.inset='0';renderer.domElement.style.zIndex='1';document.body.appendChild(renderer.domElement);
+window.__vaultReady=true;if(window.__vaultPendingStart)window.startVault();
 scene.add(new THREE.HemisphereLight(0xc9d9e8,0x34302a,2.0));
 const sun=new THREE.DirectionalLight(0xffd5a0,3.2);sun.position.set(-35,55,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const mats={floor:new THREE.MeshStandardMaterial({color:0x555b60,roughness:.82}),wall:new THREE.MeshStandardMaterial({color:0x737b82,roughness:.75}),dark:new THREE.MeshStandardMaterial({color:0x252c33,metalness:.55,roughness:.45}),gold:new THREE.MeshStandardMaterial({color:0xb89a59,metalness:.65,roughness:.3}),glass:new THREE.MeshPhysicalMaterial({color:0x6c9aab,metalness:.2,roughness:.12,transparent:true,opacity:.35}),light:new THREE.MeshStandardMaterial({color:0xffd99a,emissive:0xffc56d,emissiveIntensity:2}),black:new THREE.MeshStandardMaterial({color:0x111820,roughness:.4})};
