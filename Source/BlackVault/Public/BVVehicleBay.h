@@ -11,7 +11,7 @@ class USceneComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 
-UCLASS()
+UCLASS(Config=Game)
 class BLACKVAULT_API ABVVehicleBay : public AActor
 {
     GENERATED_BODY()

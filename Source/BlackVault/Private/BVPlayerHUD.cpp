@@ -3,6 +3,7 @@
 #include "BVSlidingDoor.h"
 #include "BVElevator.h"
 #include "BVVehicleBay.h"
+#include "BVPlayerCharacter.h"
 #include "BVVehicleBay.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -18,6 +19,17 @@ void ABVPlayerHUD::DrawHUD()
     const float CenterY = Canvas->ClipY * 0.5f;
     if (GEngine && GEngine->GetSmallFont())
         Canvas->DrawText(GEngine->GetSmallFont(), TEXT("+"), CenterX - 4.0f, CenterY - 8.0f);
+
+    if (APawn* CurrentPawn = PlayerOwner->GetPawn())
+    {
+        if (!CurrentPawn->IsA(ABVPlayerCharacter::StaticClass()))
+        {
+            if (GEngine && GEngine->GetMediumFont())
+                Canvas->DrawText(GEngine->GetMediumFont(), TEXT("F  EXIT VEHICLE"),
+                    CenterX - 75.0f, Canvas->ClipY * 0.82f);
+            return;
+        }
+    }
 
     FVector ViewLocation;
     FRotator ViewRotation;
