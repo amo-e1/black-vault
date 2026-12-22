@@ -21,7 +21,9 @@ public:
     void Interact();
 private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> SceneRoot;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ConsolePedestal;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ConsoleBody;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ScreenSupport;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ScreenFace;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ConfirmButton;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UTextRenderComponent> DisplayText;

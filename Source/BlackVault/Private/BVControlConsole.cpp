@@ -12,30 +12,44 @@ ABVControlConsole::ABVControlConsole()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     UStaticMesh* Mesh = Cube.Succeeded() ? Cube.Object : nullptr;
 
+    ConsolePedestal = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ConsolePedestal"));
+    ConsolePedestal->SetupAttachment(SceneRoot);
+    if (Mesh) ConsolePedestal->SetStaticMesh(Mesh);
+    ConsolePedestal->SetRelativeLocation(FVector(0, 0, 13));
+    ConsolePedestal->SetRelativeScale3D(FVector(0.34f, 0.42f, 0.26f));
+    ConsolePedestal->SetCollisionProfileName(TEXT("BlockAll"));
+
     ConsoleBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ConsoleBody"));
     ConsoleBody->SetupAttachment(SceneRoot);
     if (Mesh) ConsoleBody->SetStaticMesh(Mesh);
     ConsoleBody->SetRelativeLocation(FVector(0, 0, 55));
-    ConsoleBody->SetRelativeScale3D(FVector(0.48f, 0.42f, 0.55f));
+    ConsoleBody->SetRelativeScale3D(FVector(0.48f, 0.70f, 0.55f));
     ConsoleBody->SetCollisionProfileName(TEXT("BlockAll"));
+
+    ScreenSupport = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ScreenSupport"));
+    ScreenSupport->SetupAttachment(SceneRoot);
+    if (Mesh) ScreenSupport->SetStaticMesh(Mesh);
+    ScreenSupport->SetRelativeLocation(FVector(0, -33, 96));
+    ScreenSupport->SetRelativeScale3D(FVector(0.10f, 0.05f, 0.30f));
+    ScreenSupport->SetCollisionProfileName(TEXT("NoCollision"));
 
     ScreenFace = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ScreenFace"));
     ScreenFace->SetupAttachment(SceneRoot);
     if (Mesh) ScreenFace->SetStaticMesh(Mesh);
     ScreenFace->SetRelativeLocation(FVector(0, -39, 112));
-    ScreenFace->SetRelativeScale3D(FVector(0.40f, 0.035f, 0.27f));
+    ScreenFace->SetRelativeScale3D(FVector(0.40f, 0.035f, 0.32f));
     ScreenFace->SetCollisionProfileName(TEXT("BlockAll"));
 
     ConfirmButton = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ConfirmButton"));
     ConfirmButton->SetupAttachment(SceneRoot);
     if (Mesh) ConfirmButton->SetStaticMesh(Mesh);
-    ConfirmButton->SetRelativeLocation(FVector(0, -43, 78));
+    ConfirmButton->SetRelativeLocation(FVector(0, -36, 78));
     ConfirmButton->SetRelativeScale3D(FVector(0.12f, 0.025f, 0.06f));
     ConfirmButton->SetCollisionProfileName(TEXT("NoCollision"));
 
     DisplayText = CreateDefaultSubobject<UTextRenderComponent>(TEXT("DisplayText"));
     DisplayText->SetupAttachment(SceneRoot);
-    DisplayText->SetRelativeLocation(FVector(0, -42, 112));
+    DisplayText->SetRelativeLocation(FVector(0, -41, 112));
     DisplayText->SetRelativeRotation(FRotator(90, 0, 0));
     DisplayText->SetWorldSize(11.0f);
     DisplayText->SetTextRenderColor(FColor(70, 225, 255));
