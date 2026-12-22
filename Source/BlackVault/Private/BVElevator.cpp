@@ -51,7 +51,7 @@ ABVElevator::ABVElevator()
         CabinCallPanel->SetupAttachment(SceneRoot);
         CabinCallPanel->SetStaticMesh(CubeAsset);
         CabinCallPanel->SetMobility(EComponentMobility::Movable);
-        CabinCallPanel->SetRelativeScale3D(FVector(0.06f, 0.38f, 0.52f));
+        CabinCallPanel->SetRelativeScale3D(FVector(0.38f, 0.06f, 0.52f));
         CabinCallPanel->SetCollisionProfileName(TEXT("BlockAll"));
     }
 
@@ -65,7 +65,7 @@ ABVElevator::ABVElevator()
 
     CabinCallText = CreateDefaultSubobject<UTextRenderComponent>(TEXT("CabinCallText"));
     CabinCallText->SetupAttachment(SceneRoot);
-    CabinCallText->SetRelativeRotation(FRotator(90, 0, 0));
+    CabinCallText->SetRelativeRotation(FRotator(-90, 0, 0));
     CabinCallText->SetWorldSize(10.0f);
     CabinCallText->SetTextRenderColor(FColor(65, 225, 255));
     CabinCallText->SetText(FText::FromString(TEXT("NEXT LEVEL - E")));
@@ -107,9 +107,9 @@ void ABVElevator::Tick(float DeltaSeconds)
     }
 
     if (CabinCallPanel)
-        CabinCallPanel->SetRelativeLocation(FVector(180, -150, LiftZ + 120));
+        CabinCallPanel->SetRelativeLocation(FVector(100, -198, LiftZ + 120));
     if (CabinCallText)
-        CabinCallText->SetRelativeLocation(FVector(178, -153, LiftZ + 125));
+        CabinCallText->SetRelativeLocation(FVector(100, -194, LiftZ + 125));
     if (CabinLight)
         CabinLight->SetRelativeLocation(FVector(0, 0, LiftZ + 225));
 
