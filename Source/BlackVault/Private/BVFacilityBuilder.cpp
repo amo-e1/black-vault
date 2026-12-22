@@ -482,7 +482,7 @@ void ABVFacilityBuilder::BuildRoomInteriors()
         Text->SetRelativeRotation(FRotator(90, bFacePositiveY ? 180.0f : 0.0f, 0));
         Text->SetWorldSize(9.0f);
         Text->SetTextRenderColor(FColor(75, 220, 255));
-        Text->SetText(FText::FromString(Caption));
+        Text->SetText(FText::FromString(FString(Caption)));
         Text->SetHorizontalAlignment(EHTA_Center);
         Text->SetVerticalAlignment(EVRTA_TextCenter);
         Text->RegisterComponent();
