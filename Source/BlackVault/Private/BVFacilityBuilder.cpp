@@ -171,29 +171,29 @@ void ABVFacilityBuilder::BuildRoomInteriors()
     AddBlock(FVector(1000, -1180, 100), FVector(0.75f, 1.1f, 0.75f));
 
     // Level 1 west/north: command desk beneath the four surveillance display positions.
-    AddBlock(FVector(-1420, 1120, 1015), FVector(8.0f, 1.15f, 0.22f));
+    AddBlock(FVector(-1420, 1120, FloorHeight + 15.0f), FVector(8.0f, 1.15f, 0.22f));
     for (int32 I = 0; I < 4; ++I)
     {
         const float X = -1840.0f + I * 280.0f;
-        AddBlock(FVector(X, 1040, 1160), FVector(0.65f, 0.18f, 0.38f), FRotator::ZeroRotator, false);
+        AddBlock(FVector(X, 1040, FloorHeight + 160.0f), FVector(0.65f, 0.18f, 0.38f), FRotator::ZeroRotator, false);
     }
 
     // Level 2 east/north: research benches and equipment cabinets.
-    AddBlock(FVector(1450, 880, 2070), FVector(5.8f, 1.15f, 0.28f));
-    AddBlock(FVector(1850, 1120, 2070), FVector(0.9f, 0.65f, 1.4f));
-    AddBlock(FVector(1100, 1120, 2070), FVector(0.9f, 0.65f, 1.4f));
-    AddBlock(FVector(1450, 1220, 2120), FVector(2.8f, 0.35f, 0.85f));
+    AddBlock(FVector(1450, 880, 2 * FloorHeight + 70.0f), FVector(5.8f, 1.15f, 0.28f));
+    AddBlock(FVector(1850, 1120, 2 * FloorHeight + 70.0f), FVector(0.9f, 0.65f, 1.4f));
+    AddBlock(FVector(1100, 1120, 2 * FloorHeight + 70.0f), FVector(0.9f, 0.65f, 1.4f));
+    AddBlock(FVector(1450, 1220, 2 * FloorHeight + 120.0f), FVector(2.8f, 0.35f, 0.85f));
 
     // Level 2 east/south: crew-support room blockout.
-    AddBlock(FVector(1450, -850, 2065), FVector(4.8f, 1.05f, 0.24f));
-    AddBlock(FVector(1050, -1120, 2110), FVector(1.5f, 0.85f, 0.55f));
-    AddBlock(FVector(1780, -1120, 2110), FVector(1.5f, 0.85f, 0.55f));
-    AddBlock(FVector(1450, -1220, 2110), FVector(1.0f, 0.8f, 0.55f));
+    AddBlock(FVector(1450, -850, 2 * FloorHeight + 65.0f), FVector(4.8f, 1.05f, 0.24f));
+    AddBlock(FVector(1050, -1120, 2 * FloorHeight + 110.0f), FVector(1.5f, 0.85f, 0.55f));
+    AddBlock(FVector(1780, -1120, 2 * FloorHeight + 110.0f), FVector(1.5f, 0.85f, 0.55f));
+    AddBlock(FVector(1450, -1220, 2 * FloorHeight + 110.0f), FVector(1.0f, 0.8f, 0.55f));
 }
 
 void ABVFacilityBuilder::BuildFacilityShell()
 {
-    constexpr float FloorHeight = 1000.0f;
+    constexpr float FloorHeight = 600.0f;
     for (int32 Level = 0; Level < 3; ++Level)
     {
         const float Z = Level * FloorHeight;
@@ -202,32 +202,32 @@ void ABVFacilityBuilder::BuildFacilityShell()
         AddBlock(FVector(1400, 900, Z - 30), FVector(6, 12, 0.6f));
         AddBlock(FVector(1400, -900, Z - 30), FVector(6, 12, 0.6f));
 
-        AddBlock(FVector(0, 1500, Z + 500), FVector(42, 0.6f, 10));
-        AddBlock(FVector(0, -1500, Z + 500), FVector(42, 0.6f, 10));
-        AddBlock(FVector(2100, 0, Z + 500), FVector(0.6f, 30, 10));
-        AddBlock(FVector(-2100, 0, Z + 500), FVector(0.6f, 30, 10));
+        AddBlock(FVector(0, 1500, Z + 300), FVector(42, 0.6f, 6));
+        AddBlock(FVector(0, -1500, Z + 300), FVector(42, 0.6f, 6));
+        AddBlock(FVector(2100, 0, Z + 300), FVector(0.6f, 30, 6));
+        AddBlock(FVector(-2100, 0, Z + 300), FVector(0.6f, 30, 6));
 
         // Central corridor is 6m wide, with a 4m glazed entry into each wing.
-        AddBlock(FVector(-300, -850, Z + 500), FVector(0.25f, 13, 10));
-        AddBlock(FVector(-300, 850, Z + 500), FVector(0.25f, 13, 10));
-        AddBlock(FVector(300, -850, Z + 500), FVector(0.25f, 13, 10));
-        AddBlock(FVector(300, 850, Z + 500), FVector(0.25f, 13, 10));
+        AddBlock(FVector(-300, -850, Z + 300), FVector(0.25f, 13, 6));
+        AddBlock(FVector(-300, 850, Z + 300), FVector(0.25f, 13, 6));
+        AddBlock(FVector(300, -850, Z + 300), FVector(0.25f, 13, 6));
+        AddBlock(FVector(300, 850, Z + 300), FVector(0.25f, 13, 6));
 
         // West wing is split into two separate rooms with a cross-corridor door.
-        AddBlock(FVector(-1850, 0, Z + 500), FVector(5.0f, 0.18f, 10));
-        AddBlock(FVector(-750, 0, Z + 500), FVector(9.0f, 0.18f, 10));
+        AddBlock(FVector(-1850, 0, Z + 300), FVector(5.0f, 0.18f, 6));
+        AddBlock(FVector(-750, 0, Z + 300), FVector(9.0f, 0.18f, 6));
 
         // East wing separates into north/south rooms; the lift lobby stays open beyond X=1100.
-        AddBlock(FVector(400, 0, Z + 500), FVector(1.0f, 0.18f, 10));
-        AddBlock(FVector(1000, 0, Z + 500), FVector(2.0f, 0.18f, 10));
+        AddBlock(FVector(400, 0, Z + 300), FVector(1.0f, 0.18f, 6));
+        AddBlock(FVector(1000, 0, Z + 300), FVector(2.0f, 0.18f, 6));
 
         for (int32 I = -3; I <= 3; ++I)
-            AddBlock(FVector(I * 550.0f, 0, Z + 940), FVector(0.10f, 29.0f, 0.18f), FRotator::ZeroRotator, false);
+            AddBlock(FVector(I * 550.0f, 0, Z + 540), FVector(0.10f, 29.0f, 0.18f), FRotator::ZeroRotator, false);
 
-        AddFacilityLight(FVector(0, -950, Z + 850), 3200.0f, 1000.0f);
-        AddFacilityLight(FVector(0, 250, Z + 850), 3000.0f, 1000.0f);
-        AddFacilityLight(FVector(-1400, 850, Z + 850), 2600.0f, 850.0f);
-        AddFacilityLight(FVector(1400, -850, Z + 850), 2400.0f, 750.0f);
+        AddFacilityLight(FVector(0, -950, Z + 420), 3200.0f, 1000.0f);
+        AddFacilityLight(FVector(0, 250, Z + 420), 3000.0f, 1000.0f);
+        AddFacilityLight(FVector(-1400, 850, Z + 420), 2600.0f, 850.0f);
+        AddFacilityLight(FVector(1400, -850, Z + 420), 2400.0f, 750.0f);
 
         if (ABVSlidingDoor* WestEntry = GetWorld()->SpawnActor<ABVSlidingDoor>(
             ABVSlidingDoor::StaticClass(), FVector(-300, 0, Z), FRotator::ZeroRotator))
@@ -250,15 +250,15 @@ void ABVFacilityBuilder::BuildFacilityShell()
     }
 
     // The lift shaft is a continuous 6m x 6m volume with an open west-facing landing.
-    AddBlock(FVector(1700, 0, 1500), FVector(0.18f, 6, 30));
-    AddBlock(FVector(1400, 300, 1500), FVector(6, 0.18f, 30));
-    AddBlock(FVector(1400, -300, 1500), FVector(6, 0.18f, 30));
-    AddBlock(FVector(0, 0, 3030), FVector(42, 30, 0.6f));
+    AddBlock(FVector(1700, 0, 900), FVector(0.18f, 6, 18));
+    AddBlock(FVector(1400, 300, 900), FVector(6, 0.18f, 18));
+    AddBlock(FVector(1400, -300, 900), FVector(6, 0.18f, 18));
+    AddBlock(FVector(0, 0, 1830), FVector(42, 30, 0.6f));
 
-    AddMonitor(FVector(-1750.0f, 1465.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 01 / NORTH"));
-    AddMonitor(FVector(-1520.0f, 1465.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 02 / LIFT"));
-    AddMonitor(FVector(-1290.0f, 1465.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 03 / OPS"));
-    AddMonitor(FVector(-1060.0f, 1465.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 04 / BAY"));
+    AddMonitor(FVector(-1750.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 01 / NORTH"));
+    AddMonitor(FVector(-1520.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 02 / LIFT"));
+    AddMonitor(FVector(-1290.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 03 / OPS"));
+    AddMonitor(FVector(-1060.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 04 / BAY"));
 
     MainElevator = GetWorld()->SpawnActor<ABVElevator>(
         ABVElevator::StaticClass(), FVector(1400, 0, 0), FRotator::ZeroRotator);

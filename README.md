@@ -7,7 +7,7 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 - Unreal Engine 5.4 C++ project and first-person player.
 - WASD and arrow-key movement, mouse look, sprint, E interaction, crosshair and interaction prompt.
 - Three-level underground greybox with a 6m central corridor, secure wings and function-zoned rooms.
-- Enclosed three-sided elevator cabin with moving roof/walls, cabin light, three floor stops and landing safety gates.
+- Enclosed three-sided elevator cabin with moving roof/walls, cabin light, three floor stops at 6m intervals and landing safety gates.
 - Proximity-opening sliding doors with manual E override; global security lockdown.
 - Facility power toggle controls lights, automatic door sensors and elevator cabin light.
 - Command-room monitor wall can be shown/hidden.

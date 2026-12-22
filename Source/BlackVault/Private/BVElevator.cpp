@@ -129,7 +129,7 @@ void ABVElevator::Tick(float DeltaSeconds)
     }
 
     if (!bMoving) return;
-    const FVector Target(0, 0, TargetFloor * 1000.0f);
+    const FVector Target(0, 0, TargetFloor * 600.0f);
     const FVector Next = FMath::VInterpConstantTo(
         LiftPlatform->GetRelativeLocation(), Target, DeltaSeconds, 260.0f);
     LiftPlatform->SetRelativeLocation(Next);
