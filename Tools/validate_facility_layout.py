@@ -52,6 +52,8 @@ require(builder, "FVector(1700, 0, 900), FVector(0.18f, 6, 18)", "lift east shaf
 require(builder, "FVector(0, 0, 1770), FVector(42, 30, 0.6f)", "upper roof slab")
 require(builder, "FVector(400, 0, Z + 270), FVector(2.0f, 0.18f, 5.4f)", "east divider first segment")
 require(builder, "FVector(-1780, 1280, FloorHeight + 75.0f)", "console base sits on control desk")
+require(builder, "bPowerOn && bDisplaysOn", "monitor wall respects main facility power")
+require(builder, "MainElevator->SetCabinPowerEnabled(bPowerOn)", "main power interlock reaches elevator")
 require(builder, "FVector(-1420, 1280, FloorHeight + 37.5f)", "command desk moved near monitor wall")
 require(builder, "FVector(X, 1200, FloorHeight + 50.0f)", "operator seat height")
 require(builder, "FVector(1400, 300, 900), FVector(6, 0.18f, 18)", "lift north shaft wall")

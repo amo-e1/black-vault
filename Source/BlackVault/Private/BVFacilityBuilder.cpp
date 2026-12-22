@@ -118,6 +118,10 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         bPowerOn = !bPowerOn;
         for (UPointLightComponent* Light : FacilityLights)
             if (Light) Light->SetVisibility(bPowerOn, true);
+        for (UStaticMeshComponent* Screen : MonitorPanels)
+            if (Screen) Screen->SetVisibility(bPowerOn && bDisplaysOn, true);
+        for (UTextRenderComponent* Label : MonitorLabels)
+            if (Label) Label->SetVisibility(bPowerOn && bDisplaysOn, true);
         for (ABVSlidingDoor* Door : SecurityDoors)
             if (Door) Door->SetPowered(bPowerOn);
         if (MainElevator) MainElevator->SetCabinPowerEnabled(bPowerOn);
@@ -125,9 +129,9 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
     case EBVControlType::Displays:
         bDisplaysOn = !bDisplaysOn;
         for (UStaticMeshComponent* Screen : MonitorPanels)
-            if (Screen) Screen->SetVisibility(bDisplaysOn, true);
+            if (Screen) Screen->SetVisibility(bPowerOn && bDisplaysOn, true);
         for (UTextRenderComponent* Label : MonitorLabels)
-            if (Label) Label->SetVisibility(bDisplaysOn, true);
+            if (Label) Label->SetVisibility(bPowerOn && bDisplaysOn, true);
         return bDisplaysOn ? TEXT("MONITOR WALL: ONLINE") : TEXT("MONITOR WALL: STANDBY");
     case EBVControlType::Security:
         bSecurityLocked = !bSecurityLocked;
