@@ -128,7 +128,7 @@ void ABVElevator::Tick(float DeltaSeconds)
             Player->GetCharacterMovement()->SetBase(LiftPlatform, NAME_None, false);
     }
 
-    if (!bMoving) return;
+    if (!bMoving || !bOperational) return;
     const FVector Target(0, 0, TargetFloor * 600.0f);
     const FVector Next = FMath::VInterpConstantTo(
         LiftPlatform->GetRelativeLocation(), Target, DeltaSeconds, 260.0f);
@@ -144,12 +144,13 @@ void ABVElevator::Tick(float DeltaSeconds)
 
 void ABVElevator::SetCabinPowerEnabled(bool bEnabled)
 {
+    bOperational = bEnabled;
     if (CabinLight) CabinLight->SetVisibility(bEnabled, true);
 }
 
 void ABVElevator::CallElevator(int32 RequestedFloor)
 {
-    if (bMoving || !LiftPlatform) return;
+    if (!bOperational || bMoving || !LiftPlatform) return;
     TargetFloor = RequestedFloor == INDEX_NONE
         ? (CurrentFloor + 1) % 3
         : FMath::Clamp(RequestedFloor, 0, 2);

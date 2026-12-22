@@ -18,6 +18,7 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     void CallElevator(int32 RequestedFloor = INDEX_NONE);
     void SetCabinPowerEnabled(bool bEnabled);
+    bool IsOperational() const { return bOperational; }
     void RegisterLandingDoor(ABVSlidingDoor* Door, int32 FloorIndex);
 protected:
     virtual void BeginPlay() override;
@@ -34,4 +35,5 @@ private:
     int32 CurrentFloor = 0;
     int32 TargetFloor = 0;
     bool bMoving = false;
+    bool bOperational = true;
 };

@@ -140,7 +140,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
             if (Part) Part->SetVisibility(bMissileBayOpen, true);
         return bMissileBayOpen ? TEXT("MISSILE DISPLAY: VISIBLE") : TEXT("MISSILE DISPLAY: HIDDEN");
     case EBVControlType::Elevator:
-        if (MainElevator) MainElevator->CallElevator(ElevatorFloor);
+        if (!MainElevator || !MainElevator->IsOperational()) return TEXT("ELEVATOR POWER OFF");
+        MainElevator->CallElevator(ElevatorFloor);
         return TEXT("ELEVATOR REQUEST SENT");
     }
     return TEXT("UNKNOWN CONTROL");
@@ -164,6 +165,7 @@ void ABVFacilityBuilder::BuildMissileBay()
 
 void ABVFacilityBuilder::BuildRoomInteriors()
 {
+    constexpr float FloorHeight = 600.0f;
     // Level 0 east/south: a logistics and maintenance bay blockout.
     AddBlock(FVector(1450, -900, 95), FVector(4.8f, 1.35f, 0.38f));
     AddBlock(FVector(1850, -1180, 115), FVector(1.25f, 0.6f, 1.15f));
