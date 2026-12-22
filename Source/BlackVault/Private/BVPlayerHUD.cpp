@@ -41,14 +41,20 @@ void ABVPlayerHUD::DrawHUD()
     const bool bHit = GetWorld()->LineTraceSingleByChannel(
         Hit, ViewLocation, TraceEnd, ECC_Visibility, Params);
 
+    const bool bIsAccessCard = bHit && Cast<ABVAccessCard>(Hit.GetActor()) != nullptr;
     const bool bCanInteract = bHit && (
         Cast<ABVControlConsole>(Hit.GetActor()) ||
         Cast<ABVSlidingDoor>(Hit.GetActor()) ||
         Cast<ABVElevator>(Hit.GetActor()) ||
         Cast<ABVVehicleBay>(Hit.GetActor()) ||
-        Cast<ABVAccessCard>(Hit.GetActor()));
+        bIsAccessCard);
 
     if (bCanInteract && GEngine && GEngine->GetMediumFont())
-        Canvas->DrawText(GEngine->GetMediumFont(), TEXT("E  INTERACT"),
-            CenterX - 60.0f, Canvas->ClipY * 0.82f);
+    {
+        const TCHAR* Prompt = bIsAccessCard
+            ? TEXT("E  PICK UP SECURITY KEYCARD")
+            : TEXT("E  INTERACT");
+        Canvas->DrawText(GEngine->GetMediumFont(), Prompt,
+            CenterX - 95.0f, Canvas->ClipY * 0.82f);
+    }
 }

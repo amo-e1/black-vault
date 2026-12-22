@@ -46,7 +46,7 @@ input_path = ROOT / "Config/DefaultInput.ini"
 default_game_path = ROOT / "Config/DefaultGame.ini"
 asset_guide = ROOT / "ASSET_IMPORT_GUIDE.md"
 
-for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, facility_material_script, polyhaven_downloader, polyhaven_importer, asset_guide, vehicle_bay_header, vehicle_bay_cpp, vehicle_controller_cpp, hud_path, input_path, default_game_path):
+for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, facility_material_script, polyhaven_downloader, polyhaven_importer, asset_guide, vehicle_bay_header, vehicle_bay_cpp, player_header_path, player_cpp_path, access_card_header_path, access_card_cpp_path, vehicle_controller_cpp, hud_path, input_path, default_game_path):
     if not source_path.is_file():
         raise AssertionError(f"Missing required source file: {source_path}")
 
@@ -60,6 +60,14 @@ polyhaven_download = polyhaven_downloader.read_text(encoding="utf-8")
 polyhaven_import = polyhaven_importer.read_text(encoding="utf-8")
 asset_notes = asset_guide.read_text(encoding="utf-8")
 vehicle_header = vehicle_bay_header.read_text(encoding="utf-8")
+player_header_path = ROOT / "Source/BlackVault/Public/BVPlayerCharacter.h"
+player_cpp_path = ROOT / "Source/BlackVault/Private/BVPlayerCharacter.cpp"
+access_card_header_path = ROOT / "Source/BlackVault/Public/BVAccessCard.h"
+access_card_cpp_path = ROOT / "Source/BlackVault/Private/BVAccessCard.cpp"
+playerh = player_header_path.read_text(encoding="utf-8")
+playercpp = player_cpp_path.read_text(encoding="utf-8")
+accesscardh = access_card_header_path.read_text(encoding="utf-8")
+accesscardcpp = access_card_cpp_path.read_text(encoding="utf-8")
 vehicle_cpp = vehicle_bay_cpp.read_text(encoding="utf-8")
 vehicle_controller = vehicle_controller_cpp.read_text(encoding="utf-8")
 hud = hud_path.read_text(encoding="utf-8")
@@ -161,7 +169,17 @@ require(elevator, "SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[
 
 require(door, "bPowered && bPlayerNearby", "door sensor power control")
 require(door, "FVector(0.045f, PanelScale, 2.4f)", "full-height sliding glass panel")
-require(door, "if (!bLocked && !bSafetyLocked) bManualOpen = !bManualOpen;", "door manual override")
+require(door, "bRequiresKeycard && !bKeycardAuthorized", "restricted door requires authorization")
+require(door, "ACCESS DENIED / KEYCARD REQUIRED", "restricted door denies missing keycard")
+require(door, "bManualOpen = !bManualOpen;", "manual door override remains available")
+require(door, "bAccessAllowed && !bLocked && !bSafetyLocked", "restricted doors remain secure during proximity checks")
+require(playerh, "bool HasSecurityCard() const", "player stores keycard state")
+require(playercpp, "GrantSecurityCard()", "keycard pickup grants access")
+require(playercpp, "Door->TryToggleDoor(this)", "door receives player keycard state")
+require(facility, "WestCross->SetRequiresKeycard(true)", "level 2 west door is keycard restricted")
+require(facility, "ABVAccessCard::StaticClass()", "access card is placed in entry corridor")
+require(accesscardcpp, "CardBody", "access card has a physical mesh")
+require(hud, "E  PICK UP SECURITY KEYCARD", "HUD gives card pickup instructions")
 require(console, "Facility->OperateControl(ControlType, ElevatorFloor)", "console calls facility controller")
 require(builder, "BACKUP GENERATOR: RUNNING", "backup generator switch")
 require(builder, "VENTILATION: RUNNING", "ventilation switch")
