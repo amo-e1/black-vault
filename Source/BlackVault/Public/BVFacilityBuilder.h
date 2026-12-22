@@ -4,6 +4,7 @@
 #include "BVControlConsole.h"
 #include "BVFacilityBuilder.generated.h"
 
+class USceneComponent;
 class UPointLightComponent;
 class UStaticMeshComponent;
 class UStaticMesh;

@@ -237,6 +237,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         bSecurityLocked = !bSecurityLocked;
         for (ABVSlidingDoor* Door : SecurityDoors)
             if (Door) Door->SetLocked(bSecurityLocked);
+        if (MissileBayDoor)
+            MissileBayDoor->SetLocked(bSecurityLocked || !bMissileBayOpen);
         return bSecurityLocked ? TEXT("SECURITY LOCKDOWN: ACTIVE") : TEXT("SECURITY LOCKDOWN: RELEASED");
     case EBVControlType::MissileBay:
         bMissileBayOpen = !bMissileBayOpen;
@@ -244,7 +246,7 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
             if (Part) Part->SetVisibility(bMissileBayOpen, true);
         if (MissileBayDoor)
         {
-            MissileBayDoor->SetLocked(!bMissileBayOpen);
+            MissileBayDoor->SetLocked(bSecurityLocked || !bMissileBayOpen);
             MissileBayDoor->SetDoorStatus(
                 bMissileBayOpen ? TEXT("MISSILE BAY / ACCESS GRANTED") : TEXT("MISSILE BAY / SEALED"));
         }

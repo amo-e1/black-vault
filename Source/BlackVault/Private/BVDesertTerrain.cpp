@@ -110,6 +110,15 @@ void ABVDesertTerrain::BuildTerrain()
     {
         for (int32 X = 0; X < GridX - 1; ++X)
         {
+            const float CellWorldX = StartX + (X + 0.5f) * CellSize;
+            const float CellWorldY = StartY + (Y + 0.5f) * CellSize;
+
+            // Leave a real opening beneath the tunnel; its concrete floor owns this space.
+            const bool bInsideTunnel = CellWorldX >= 2100.0f && CellWorldX <= 5900.0f
+                && FMath::Abs(CellWorldY) <= 330.0f;
+            if (bInsideTunnel)
+                continue;
+
             const int32 A = Y * GridX + X;
             const int32 B = A + 1;
             const int32 C = A + GridX;

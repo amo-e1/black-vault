@@ -4,6 +4,8 @@
 #include "GameFramework/Character.h"
 #include "BVPlayerCharacter.generated.h"
 
+class UInputComponent;
+
 UCLASS()
 class BLACKVAULT_API ABVPlayerCharacter : public ACharacter
 {

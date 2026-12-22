@@ -4,6 +4,8 @@
 #include "BVSlidingDoor.generated.h"
 
 class ACharacter;
+class USceneComponent;
+class UStaticMeshComponent;
 class UTextRenderComponent;
 
 UCLASS()
