@@ -16,6 +16,7 @@ public:
     void ToggleDoor();
     void TryToggleDoor(ACharacter* Character);
     void SetRequiresKeycard(bool bRequired);
+    void SetBlastDoorAppearance();
     void SetLocked(bool bNewLocked);
     void SetSafetyLocked(bool bNewLocked);
     void SetPowered(bool bNewPowered);

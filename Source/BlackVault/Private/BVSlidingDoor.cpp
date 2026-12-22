@@ -139,6 +139,23 @@ void ABVSlidingDoor::TryToggleDoor(ACharacter* Character)
         SetDoorStatus(bManualOpen ? TEXT("MANUAL OPEN") : TEXT("AUTOMATIC ACCESS"));
 }
 
+void ABVSlidingDoor::SetBlastDoorAppearance()
+{
+    UMaterialInterface* BlastMetal = LoadObject<UMaterialInterface>(
+        nullptr, TEXT("/Game/BVAssets/Materials/M_BV_DarkMetal.M_BV_DarkMetal"));
+    if (BlastMetal)
+    {
+        LeftGlassPanel->SetMaterial(0, BlastMetal);
+        RightGlassPanel->SetMaterial(0, BlastMetal);
+        HeaderFrame->SetMaterial(0, BlastMetal);
+        LeftFrame->SetMaterial(0, BlastMetal);
+        RightFrame->SetMaterial(0, BlastMetal);
+    }
+    LeftGlassPanel->SetRelativeScale3D(FVector(0.12f, 3.0f, 2.4f));
+    RightGlassPanel->SetRelativeScale3D(FVector(0.12f, 3.0f, 2.4f));
+    SetDoorStatus(TEXT("MOUNTAIN BLAST GATE / SEALED"));
+}
+
 void ABVSlidingDoor::SetRequiresKeycard(bool bRequired)
 {
     bRequiresKeycard = bRequired;

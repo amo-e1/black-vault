@@ -10,6 +10,8 @@
 #include "Components/TextRenderComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/SceneComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/SkyLightComponent.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -32,12 +34,15 @@ ABVFacilityBuilder::ABVFacilityBuilder()
     if (CCTVMaterial.Succeeded()) MonitorMaterial = CCTVMaterial.Object;
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Concrete(TEXT("/Game/BVAssets/Materials/M_BV_Concrete.M_BV_Concrete"));
     if (Concrete.Succeeded()) ConcreteMaterial = Concrete.Object;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Desert(TEXT("/Game/BVAssets/Materials/M_BV_DesertGround.M_BV_DesertGround"));
+    if (Desert.Succeeded()) DesertGroundMaterial = Desert.Object;
 }
 
 void ABVFacilityBuilder::BeginPlay()
 {
     Super::BeginPlay();
     BuildFacilityShell();
+    BuildMountainApproach();
 }
 
 void ABVFacilityBuilder::Tick(float DeltaSeconds)
@@ -411,6 +416,99 @@ void ABVFacilityBuilder::BuildRoomInteriors()
     AddBlock(FVector(1450, -1220, FloorHeight + 110.0f), FVector(1.0f, 0.8f, 0.55f));
 }
 
+void ABVFacilityBuilder::AddExteriorRock(const TCHAR* AssetPath, const FVector& Location,
+    const FRotator& Rotation, const FVector& Scale)
+{
+    UStaticMesh* RockMesh = LoadObject<UStaticMesh>(nullptr, AssetPath);
+    if (!RockMesh)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("BLACK VAULT: optional exterior rock not imported: %s"), AssetPath);
+        return;
+    }
+    UStaticMeshComponent* Rock = NewObject<UStaticMeshComponent>(this);
+    AddInstanceComponent(Rock);
+    Rock->SetStaticMesh(RockMesh);
+    Rock->SetupAttachment(SceneRoot);
+    Rock->SetRelativeLocation(Location);
+    Rock->SetRelativeRotation(Rotation);
+    Rock->SetRelativeScale3D(Scale);
+    Rock->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    Rock->SetCollisionProfileName(TEXT("BlockAll"));
+    Rock->SetCastShadow(true);
+    Rock->RegisterComponent();
+    ExteriorRockComponents.Add(Rock);
+}
+
+void ABVFacilityBuilder::BuildMountainApproach()
+{
+    constexpr float TunnelStartX = 2100.0f;
+    constexpr float OuterGateX = 5900.0f;
+    constexpr float TunnelLength = OuterGateX - TunnelStartX;
+    constexpr float TunnelCenterX = (TunnelStartX + OuterGateX) * 0.5f;
+
+    // Covered pedestrian/service tunnel, 6m wide and 5.4m clear.
+    AddBlock(FVector(TunnelCenterX, 0, -30), FVector(TunnelLength / 100.0f, 6.0f, 0.6f));
+    AddBlock(FVector(TunnelCenterX, 300, 270), FVector(TunnelLength / 100.0f, 0.6f, 5.4f));
+    AddBlock(FVector(TunnelCenterX, -300, 270), FVector(TunnelLength / 100.0f, 0.6f, 5.4f));
+    AddBlock(FVector(TunnelCenterX, 0, 570), FVector(TunnelLength / 100.0f, 6.0f, 0.6f));
+
+    for (int32 Index = 0; Index < 5; ++Index)
+    {
+        const float X = 2450.0f + Index * 750.0f;
+        AddFacilityLight(FVector(X, 0, 455), 2800.0f, 720.0f);
+        AddBlock(FVector(X, 0, 520), FVector(0.9f, 1.7f, 0.08f), FRotator::ZeroRotator, false);
+    }
+
+    if (ABVSlidingDoor* InnerGate = GetWorld()->SpawnActor<ABVSlidingDoor>(
+        ABVSlidingDoor::StaticClass(), FVector(TunnelStartX, 0, 0), FRotator::ZeroRotator))
+    {
+        InnerGate->ConfigureDoorWidth(600.0f);
+        SecurityDoors.Add(InnerGate);
+    }
+    if (ABVSlidingDoor* OuterGate = GetWorld()->SpawnActor<ABVSlidingDoor>(
+        ABVSlidingDoor::StaticClass(), FVector(OuterGateX, 0, 0), FRotator::ZeroRotator))
+    {
+        OuterGate->ConfigureDoorWidth(600.0f);
+        OuterGate->SetBlastDoorAppearance();
+        SecurityDoors.Add(OuterGate);
+    }
+
+    UStaticMeshComponent* DesertApron = AddBlock(
+        FVector(7000, 0, -30), FVector(22.0f, 80.0f, 0.6f), FRotator::ZeroRotator, true);
+    if (DesertApron && DesertGroundMaterial)
+        DesertApron->SetMaterial(0, DesertGroundMaterial);
+
+    ExteriorSun = NewObject<UDirectionalLightComponent>(this);
+    AddInstanceComponent(ExteriorSun);
+    ExteriorSun->SetupAttachment(SceneRoot);
+    ExteriorSun->SetMobility(EComponentMobility::Movable);
+    ExteriorSun->SetRelativeRotation(FRotator(-32.0f, -28.0f, 0.0f));
+    ExteriorSun->SetIntensity(85000.0f);
+    ExteriorSun->SetLightColor(FLinearColor(1.0f, 0.84f, 0.68f));
+    ExteriorSun->SetCastShadows(true);
+    ExteriorSun->RegisterComponent();
+
+    ExteriorSky = NewObject<USkyLightComponent>(this);
+    AddInstanceComponent(ExteriorSky);
+    ExteriorSky->SetupAttachment(SceneRoot);
+    ExteriorSky->SetMobility(EComponentMobility::Movable);
+    ExteriorSky->SetSourceType(ESkyLightSourceType::SLS_CapturedScene);
+    ExteriorSky->SetIntensity(0.65f);
+    ExteriorSky->SetCastShadows(false);
+    ExteriorSky->RegisterComponent();
+    ExteriorSky->RecaptureSky();
+
+    // Optional Poly Haven rocks: tunnel remains functional if they have not yet been imported.
+    AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_cliff_01/namaqualand_cliff_01.namaqualand_cliff_01"),
+        FVector(5750, 1420, 0), FRotator(0, 22, 0), FVector(1.45f));
+    AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_cliff_02/namaqualand_cliff_02.namaqualand_cliff_02"),
+        FVector(5750, -1420, 0), FRotator(0, 198, 0), FVector(1.45f));
+    AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_boulder_03/namaqualand_boulder_03.namaqualand_boulder_03"),
+        FVector(6500, 820, 0), FRotator(0, 35, 0), FVector(2.2f));
+    AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_boulder_03/namaqualand_boulder_03.namaqualand_boulder_03"),
+        FVector(6500, -820, 0), FRotator(0, -35, 0), FVector(2.2f));
+}
+
 void ABVFacilityBuilder::BuildFacilityShell()
 {
     constexpr float FloorHeight = 600.0f;
@@ -424,7 +522,16 @@ void ABVFacilityBuilder::BuildFacilityShell()
 
         AddBlock(FVector(0, 1500, Z + 270), FVector(42, 0.6f, 5.4f));
         AddBlock(FVector(0, -1500, Z + 270), FVector(42, 0.6f, 5.4f));
-        AddBlock(FVector(2100, 0, Z + 270), FVector(0.6f, 30, 5.4f));
+        if (Level == 0)
+        {
+            // A 6m opening only through the lower east wall.
+            AddBlock(FVector(2100, -900, Z + 270), FVector(0.6f, 12, 5.4f));
+            AddBlock(FVector(2100, 900, Z + 270), FVector(0.6f, 12, 5.4f));
+        }
+        else
+        {
+            AddBlock(FVector(2100, 0, Z + 270), FVector(0.6f, 30, 5.4f));
+        }
         AddBlock(FVector(-2100, 0, Z + 270), FVector(0.6f, 30, 5.4f));
 
         // Central corridor is 6m wide, with a 4m glazed entry into each wing.

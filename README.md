@@ -7,6 +7,7 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 - Unreal Engine 5.4 C++ project and first-person player.
 - WASD and arrow-key movement, mouse look, sprint, E interaction, crosshair and interaction prompt.
 - Three-level underground greybox with a 6m central corridor, 6m floor-to-floor spacing (5.4m clear height), secure wings and function-zoned rooms.
+- Exterior mountain approach with a 38m covered service tunnel, inner gate, metal outer blast gate, desert apron, optional CC0 cliff meshes and an outside player start.
 - Near full-shaft cargo elevator cabin with moving roof/walls, cabin light, three 6m-spaced floor stops and landing safety gates.
 - Proximity-opening sliding doors with manual E override; global security lockdown.
 - Collectible security keycard in the lower intake corridor; a restricted Level 2 west-side door rejects access until the card is collected.
@@ -18,7 +19,7 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 
 ## Current visual/gameplay limits
 
-This is not GTA V, not photorealistic and not a finished playable release. Most architecture, doors, consoles, screens, cabin and display models still use temporary Unreal BasicShapes. Door/cabin panels are opaque; CCTV feeds require the editor-generated M_BV_CCTV material; missile objects are static display props only. The vehicle bay is interactive, but no car asset is imported yet. A concealed mountain entrance, imported vehicle asset, production-grade props/materials, animation and sound are not yet implemented. The free-for-life Vehicle Variety Pack is documented as the planned vehicle source but has not been added to the project. The garage now has a vehicle bay and generic enter/exit possession code. After importing a vehicle Pawn Blueprint, set `VehiclePawnClass` under `[/Script/BlackVault.BVVehicleBay]` in `Config/DefaultGame.ini`; press E at the bay to enter and F to exit. Exit checks for a floor and clear capsule space at four positions around the vehicle; if all are blocked, the player stays in the vehicle.
+This is not GTA V, not photorealistic and not a finished playable release. Most architecture, doors, consoles, screens, cabin and display models still use temporary Unreal BasicShapes. Door/cabin panels are opaque; CCTV feeds require the editor-generated M_BV_CCTV material; missile objects are static display props only. The vehicle bay is interactive, but no car asset is imported yet. The entrance and tunnel are generated in code; optional rock meshes appear only after the Poly Haven download/import steps. The exterior is still a flat-apron blockout, not a sculpted landscape. An imported vehicle, final props, animation and sound remain unfinished. The free-for-life Vehicle Variety Pack is documented as the planned vehicle source but has not been added to the project. The garage now has a vehicle bay and generic enter/exit possession code. After importing a vehicle Pawn Blueprint, set `VehiclePawnClass` under `[/Script/BlackVault.BVVehicleBay]` in `Config/DefaultGame.ini`; press E at the bay to enter and F to exit. Exit checks for a floor and clear capsule space at four positions around the vehicle; if all are blocked, the player stays in the vehicle.
 
 ## Free production-asset leads
 

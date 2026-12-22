@@ -11,6 +11,8 @@ class UTextRenderComponent;
 class USceneCaptureComponent2D;
 class UTextureRenderTarget2D;
 class UMaterialInterface;
+class UDirectionalLightComponent;
+class USkyLightComponent;
 class ABVVehicleBay;
 
 UCLASS()
@@ -36,6 +38,10 @@ private:
     UPROPERTY() TArray<TObjectPtr<UTextureRenderTarget2D>> CctvTargets;
     UPROPERTY() TObjectPtr<UMaterialInterface> MonitorMaterial;
     UPROPERTY() TObjectPtr<UMaterialInterface> ConcreteMaterial;
+    UPROPERTY() TObjectPtr<UMaterialInterface> DesertGroundMaterial;
+    UPROPERTY() TObjectPtr<UDirectionalLightComponent> ExteriorSun;
+    UPROPERTY() TObjectPtr<USkyLightComponent> ExteriorSky;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> ExteriorRockComponents;
     float CctvCaptureAccumulator = 0.0f;
     float AlarmFlashAccumulator = 0.0f;
     bool bAlarmFlashPhase = false;
@@ -63,6 +69,9 @@ private:
     UStaticMeshComponent* AddMissilePart(UStaticMesh* Mesh, const FVector& Location,
         const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator);
     void BuildFacilityShell();
+    void BuildMountainApproach();
+    void AddExteriorRock(const TCHAR* AssetPath, const FVector& Location,
+        const FRotator& Rotation, const FVector& Scale);
     void BuildRoomInteriors();
     void BuildMissileBay();
     void BuildUtilitySystems();
