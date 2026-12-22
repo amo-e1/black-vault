@@ -140,7 +140,8 @@ require(facility_materials, "add_pbr_ground_maps", "build ground materials from 
 require(facility_materials, "SAMPLERTYPE_COLOR", "Unreal 5.4 color texture sampler enum")
 require(facility_materials, "SAMPLERTYPE_NORMAL", "Unreal 5.4 normal texture sampler enum")
 require(facility_materials, "SAMPLERTYPE_GRAYSCALE", "Unreal 5.4 grayscale texture sampler enum")
-require(facility_materials, "unreal.MaterialSamplerType.COLOR", "legacy sampler enum must not remain")
+if "MaterialSamplerType.COLOR," in facility_materials or "MaterialSamplerType.NORMAL," in facility_materials or "MaterialSamplerType.GRAYSCALE," in facility_materials:
+    raise AssertionError("Legacy sampler enum spelling found; use SAMPLERTYPE_* constants for UE 5.4.")
 require(facility_materials, "MP_NORMAL", "connect ground normal map")
 require(facility_materials, "MP_AMBIENT_OCCLUSION", "connect ground ambient occlusion")
 require(polyhaven_download, "ExternalAssets", "download source outside Unreal Content")
