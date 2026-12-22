@@ -19,6 +19,9 @@ void ABVPlayerHUD::DrawHUD()
     const float CenterY = Canvas->ClipY * 0.5f;
 
     if (GEngine && GEngine->GetSmallFont())
+        Canvas->DrawText(GEngine->GetSmallFont(), TEXT("WASD MOVE   SHIFT SPRINT   CTRL CROUCH   E INTERACT"),
+            24.0f, Canvas->ClipY - 24.0f);
+    if (GEngine && GEngine->GetSmallFont())
         Canvas->DrawText(GEngine->GetSmallFont(), TEXT("ENVIRONMENT ASSETS: POLY HAVEN (CC0)"),
             Canvas->ClipX - 285.0f, Canvas->ClipY - 24.0f);
     if (GEngine && GEngine->GetSmallFont())
