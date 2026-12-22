@@ -488,6 +488,86 @@ void ABVFacilityBuilder::BuildMountainApproach()
     if (AccessRoad && GravelRoadMaterial)
         AccessRoad->SetMaterial(0, GravelRoadMaterial);
 
+    // Low concrete edge strips define the service lane without intruding into the clear drive width.
+    UStaticMeshComponent* SouthCurb = AddBlock(
+        FVector(8450, -512, 8), FVector(53.0f, 0.12f, 0.08f), FRotator::ZeroRotator, true);
+    UStaticMeshComponent* NorthCurb = AddBlock(
+        FVector(8450, 512, 8), FVector(53.0f, 0.12f, 0.08f), FRotator::ZeroRotator, true);
+    if (SouthCurb && ConcreteMaterial) SouthCurb->SetMaterial(0, ConcreteMaterial);
+    if (NorthCurb && ConcreteMaterial) NorthCurb->SetMaterial(0, ConcreteMaterial);
+
+    UMaterialInterface* ReflectorMaterial = LoadObject<UMaterialInterface>(
+        nullptr, TEXT("/Game/BVAssets/Materials/M_BV_ScreenGlow.M_BV_ScreenGlow"));
+
+    // Reflective low bollards sit beyond the road kerbs, not in the vehicle swept path.
+    for (int32 Index = 0; Index < 6; ++Index)
+    {
+        const float X = 6500.0f + Index * 900.0f;
+        for (const float Side : { -1.0f, 1.0f })
+        {
+            const FVector BollardLocation(X, Side * 610.0f, 22.5f);
+            UStaticMeshComponent* Bollard = NewObject<UStaticMeshComponent>(this);
+            AddInstanceComponent(Bollard);
+            Bollard->SetStaticMesh(CylinderMesh);
+            Bollard->SetupAttachment(SceneRoot);
+            Bollard->SetRelativeLocation(BollardLocation);
+            Bollard->SetRelativeScale3D(FVector(0.12f, 0.12f, 0.45f));
+            Bollard->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Bollard->SetCollisionProfileName(TEXT("NoCollision"));
+            Bollard->SetCanEverAffectNavigation(false);
+            Bollard->RegisterComponent();
+
+            UStaticMeshComponent* Reflector = NewObject<UStaticMeshComponent>(this);
+            AddInstanceComponent(Reflector);
+            Reflector->SetStaticMesh(CubeMesh);
+            Reflector->SetupAttachment(SceneRoot);
+            Reflector->SetRelativeLocation(BollardLocation + FVector(0, 0, 20));
+            Reflector->SetRelativeScale3D(FVector(0.13f, 0.13f, 0.035f));
+            Reflector->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Reflector->SetCollisionProfileName(TEXT("NoCollision"));
+            if (ReflectorMaterial) Reflector->SetMaterial(0, ReflectorMaterial);
+            Reflector->RegisterComponent();
+        }
+    }
+
+    // Two visible CCTV housings inside the tunnel, mounted high on the wall side.
+    auto AddTunnelCamera = [this, ReflectorMaterial](const FVector& Location)
+    {
+        UStaticMeshComponent* Pole = NewObject<UStaticMeshComponent>(this);
+        AddInstanceComponent(Pole);
+        Pole->SetStaticMesh(CylinderMesh);
+        Pole->SetupAttachment(SceneRoot);
+        Pole->SetRelativeLocation(Location + FVector(0, 0, -150));
+        Pole->SetRelativeScale3D(FVector(0.10f, 0.10f, 3.0f));
+        Pole->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Pole->SetCollisionProfileName(TEXT("NoCollision"));
+        Pole->RegisterComponent();
+
+        UStaticMeshComponent* Housing = NewObject<UStaticMeshComponent>(this);
+        AddInstanceComponent(Housing);
+        Housing->SetStaticMesh(CubeMesh);
+        Housing->SetupAttachment(SceneRoot);
+        Housing->SetRelativeLocation(Location);
+        Housing->SetRelativeRotation(FRotator(0, 0, 0));
+        Housing->SetRelativeScale3D(FVector(0.28f, 0.18f, 0.12f));
+        Housing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Housing->SetCollisionProfileName(TEXT("NoCollision"));
+        Housing->RegisterComponent();
+
+        UStaticMeshComponent* Lens = NewObject<UStaticMeshComponent>(this);
+        AddInstanceComponent(Lens);
+        Lens->SetStaticMesh(CubeMesh);
+        Lens->SetupAttachment(SceneRoot);
+        Lens->SetRelativeLocation(Location + FVector(29, 0, 0));
+        Lens->SetRelativeScale3D(FVector(0.035f, 0.07f, 0.07f));
+        Lens->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Lens->SetCollisionProfileName(TEXT("NoCollision"));
+        if (ReflectorMaterial) Lens->SetMaterial(0, ReflectorMaterial);
+        Lens->RegisterComponent();
+    };
+    AddTunnelCamera(FVector(2450, -235, 330));
+    AddTunnelCamera(FVector(5350, 235, 330));
+
     ExteriorSun = NewObject<UDirectionalLightComponent>(this);
     AddInstanceComponent(ExteriorSun);
     ExteriorSun->SetupAttachment(SceneRoot);
