@@ -53,6 +53,22 @@ https://www.fab.com/listings/91fba78b-82b7-4096-a537-74d322171c40
 
 A free modular sample with interior/exterior structures, platforms, stairs, railings and configurable materials. Use selected pieces only and profile the target hardware before enabling Nanite or expensive dynamic lighting.
 
+## Automated CC0 rock download and Unreal import
+
+The repository includes two tools for three selected models:
+- `Tools/windows/download_polyhaven_rocks.ps1` downloads each FBX at 2K by default (with resolution fallback) and its listed texture dependencies.
+- `Tools/unreal/import_polyhaven_rocks.py` imports the downloaded FBX assets into `/Game/BVAssets/External/PolyHaven` through the Unreal Editor.
+
+From the repository root in Windows PowerShell 5.1:
+```powershell
+.\Tools\windows\download_polyhaven_rocks.ps1
+```
+Optional: `-Resolution 1k`, `-Resolution 4k` or `-Resolution 8k`. The downloader uses a project-specific User-Agent, retries downloads, preserves dependency paths and rejects unsafe relative paths. It writes a local Poly Haven credit manifest.
+
+Then open the UE 5.4 project, enable the Python Editor Script Plugin, and run `Tools/unreal/import_polyhaven_rocks.py` from the Python console or Execute Python Script. Review the imported meshes, scale, materials, collision and LODs before placing them in the world.
+
+The downloaded source files live under `Content/External/PolyHaven` and are excluded from Git. No external model binaries are committed by these tools. Keep Poly Haven credit in the game's credits and project notices.
+
 ## Import and integration procedure
 
 1. Download only the first-slice assets needed: rock/cliff kit, one corridor kit and (after checking its license) the bunker package.
@@ -66,4 +82,4 @@ A free modular sample with interior/exterior structures, platforms, stairs, rail
 
 ## Current status
 
-No external meshes, textures or demo maps from these packages have been downloaded or imported into this repository. All current architecture and props still use temporary Unreal Engine BasicShapes. This shortlist is a verified acquisition plan, not a claim that production assets are already present.
+No external meshes, textures or demo maps are included in this repository yet. The downloader/import scripts are ready but have not been run on the user's Windows machine; current architecture and props still use temporary Unreal Engine BasicShapes until these files are downloaded and imported.

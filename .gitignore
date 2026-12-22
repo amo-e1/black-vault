@@ -1,0 +1,14 @@
+# Unreal-generated files
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/.vs/
+/Build/
+/*.sln
+/*.slnx
+
+# Local source asset downloads (Poly Haven / Fab / Quixel)
+/Content/External/
+/Content/BVAssets/External/
+/Content/BVAssets/Imported/

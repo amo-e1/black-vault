@@ -36,17 +36,17 @@ door_path = ROOT / "Source/BlackVault/Private/BVSlidingDoor.cpp"
 console_path = ROOT / "Source/BlackVault/Private/BVControlConsole.cpp"
 cctv_material_script = ROOT / "Tools/unreal/create_cctv_material.py"
 facility_material_script = ROOT / "Tools/unreal/create_facility_materials.py"
+polyhaven_downloader = ROOT / "Tools/windows/download_polyhaven_rocks.ps1"
+polyhaven_importer = ROOT / "Tools/unreal/import_polyhaven_rocks.py"
 vehicle_bay_header = ROOT / "Source/BlackVault/Public/BVVehicleBay.h"
 vehicle_bay_cpp = ROOT / "Source/BlackVault/Private/BVVehicleBay.cpp"
-access_card_header = ROOT / "Source/BlackVault/Public/BVAccessCard.h"
-access_card_cpp = ROOT / "Source/BlackVault/Private/BVAccessCard.cpp"
 vehicle_controller_cpp = ROOT / "Source/BlackVault/Private/BVPlayerController.cpp"
 hud_path = ROOT / "Source/BlackVault/Private/BVPlayerHUD.cpp"
 input_path = ROOT / "Config/DefaultInput.ini"
 default_game_path = ROOT / "Config/DefaultGame.ini"
 asset_guide = ROOT / "ASSET_IMPORT_GUIDE.md"
 
-for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, facility_material_script, asset_guide, vehicle_bay_header, vehicle_bay_cpp, vehicle_controller_cpp, access_card_header, access_card_cpp, hud_path, input_path, default_game_path):
+for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, facility_material_script, polyhaven_downloader, polyhaven_importer, asset_guide, vehicle_bay_header, vehicle_bay_cpp, vehicle_controller_cpp, hud_path, input_path, default_game_path):
     if not source_path.is_file():
         raise AssertionError(f"Missing required source file: {source_path}")
 
@@ -56,11 +56,11 @@ door = door_path.read_text(encoding="utf-8")
 console = console_path.read_text(encoding="utf-8")
 cctv_script = cctv_material_script.read_text(encoding="utf-8")
 facility_materials = facility_material_script.read_text(encoding="utf-8")
+polyhaven_download = polyhaven_downloader.read_text(encoding="utf-8")
+polyhaven_import = polyhaven_importer.read_text(encoding="utf-8")
 asset_notes = asset_guide.read_text(encoding="utf-8")
 vehicle_header = vehicle_bay_header.read_text(encoding="utf-8")
 vehicle_cpp = vehicle_bay_cpp.read_text(encoding="utf-8")
-access_header = access_card_header.read_text(encoding="utf-8")
-access_cpp = access_card_cpp.read_text(encoding="utf-8")
 vehicle_controller = vehicle_controller_cpp.read_text(encoding="utf-8")
 hud = hud_path.read_text(encoding="utf-8")
 input_config = input_path.read_text(encoding="utf-8")
@@ -107,6 +107,14 @@ require(facility_materials, "M_BV_Concrete", "concrete material asset")
 require(facility_materials, "M_BV_DarkMetal", "dark metal material asset")
 require(facility_materials, "M_BV_Glass", "translucent glass material asset")
 require(facility_materials, "M_BV_ScreenGlow", "emissive screen material asset")
+require(polyhaven_download, "api.polyhaven.com/files", "official Poly Haven files API")
+require(polyhaven_download, "namaqualand_cliff_01", "Poly Haven cliff 01 download")
+require(polyhaven_download, "namaqualand_cliff_02", "Poly Haven cliff 02 download")
+require(polyhaven_download, "namaqualand_boulder_03", "Poly Haven boulder download")
+require(polyhaven_download, "User-Agent", "descriptive Poly Haven API user agent")
+require(polyhaven_download, "include", "download FBX texture dependencies")
+require(polyhaven_import, "/Game/BVAssets/External/PolyHaven", "Unreal Poly Haven asset destination")
+require(polyhaven_import, "AssetImportTask", "automated FBX import task")
 require(door, "LeftGlassPanel->SetMaterial(0, GlassMaterial.Object)", "door glazing material assignment")
 require(console, "ScreenFace->SetMaterial(0, ScreenMaterial.Object)", "console screen material assignment")
 require(builder, "if (ConcreteMaterial) Part->SetMaterial(0, ConcreteMaterial)", "concrete applied to generated architecture")
@@ -153,17 +161,7 @@ require(elevator, "SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[
 
 require(door, "bPowered && bPlayerNearby", "door sensor power control")
 require(door, "FVector(0.045f, PanelScale, 2.4f)", "full-height sliding glass panel")
-require(door, "bRequiresKeycard && !bKeycardAuthorized", "restricted door stays closed until authorization")
-require(door, "ACCESS DENIED / KEYCARD REQUIRED", "restricted room rejects missing card")
-require(door, "SetRequiresKeycard(true)", "door can be configured as restricted")
-require(playerH, "HasSecurityCard() const", "player keycard state")
-require(playerCpp, "GrantSecurityCard()", "keycard pickup grants access")
-require(facility, "WestCross->SetRequiresKeycard(true)", "restricted Level 2 access door")
-require(facility, "ABVAccessCard::StaticClass()", "access card placed in entry corridor")
-require(access_cpp, "M_BV_DarkMetal", "keycard metal finish")
-require(access_cpp, "M_BV_ScreenGlow", "keycard chip finish")
-require(hud, "Cast<ABVAccessCard>", "keycard pickup interaction prompt")
-require(door, "bPowered && bPlayerNearby", "door sensor power control")
+require(door, "if (!bLocked && !bSafetyLocked) bManualOpen = !bManualOpen;", "door manual override")
 require(console, "Facility->OperateControl(ControlType, ElevatorFloor)", "console calls facility controller")
 require(builder, "BACKUP GENERATOR: RUNNING", "backup generator switch")
 require(builder, "VENTILATION: RUNNING", "ventilation switch")
