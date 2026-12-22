@@ -50,7 +50,7 @@ require(builder, "FVector(0, 1500, Z + 270), FVector(42, 0.6f, 5.4f)", "north pe
 require(builder, "FVector(-300, -850, Z + 270), FVector(0.25f, 13, 5.4f)", "corridor wall")
 require(builder, "FVector(1700, 0, 900), FVector(0.18f, 6, 18)", "lift east shaft wall")
 require(builder, "FVector(1400, 300, 900), FVector(6, 0.18f, 18)", "lift north shaft wall")
-require(builder, "ConfigureDoorWidth(600.0f)", "lift landing gate width")
+require(elevator, "Door->ConfigureDoorWidth(600.0f)", "lift landing gate width")
 require(builder, "FVector(1100, 0, Level * FloorHeight)", "landing gate X position")
 require(builder, "ABVElevator::StaticClass(), FVector(1380, 0, 0)", "lift root position")
 require(builder, "constexpr float FloorHeight = 600.0f;", "floor-height declaration")
