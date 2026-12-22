@@ -93,6 +93,7 @@ UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, co
     if (!Screen) return nullptr;
 
     Screen->SetVisibility(bPowerOn && bDisplaysOn, true);
+    Screen->SetHiddenInSceneCapture(true);
     MonitorPanels.Add(Screen);
 
     UTextureRenderTarget2D* Target = NewObject<UTextureRenderTarget2D>(this);
@@ -135,6 +136,7 @@ UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, co
     Label->SetTextRenderColor(FColor(65, 220, 255));
     Label->SetText(FText::FromString(Caption));
     Label->SetVisibility(bPowerOn && bDisplaysOn, true);
+    Label->SetHiddenInSceneCapture(true);
     Label->RegisterComponent();
     MonitorLabels.Add(Label);
     return Screen;

@@ -60,6 +60,8 @@ require(builder, "bPowerOn && bDisplaysOn", "monitor wall respects main facility
 require(builder, "MainElevator->SetCabinPowerEnabled(bPowerOn)", "main power interlock reaches elevator")
 require(builder, "CctvCaptureAccumulator >= 0.25f", "CCTV update throttle")
 require(builder, "Camera->CaptureScene()", "live CCTV frame capture")
+require(builder, "Screen->SetHiddenInSceneCapture(true)", "prevent monitor feedback in camera feeds")
+require(builder, "Label->SetHiddenInSceneCapture(true)", "hide monitor labels from CCTV capture")
 require(builder, "FName(TEXT(\"FeedTexture\"))", "CCTV material feed binding")
 require(builder, "FVector(0, -1380, 220)", "north access camera")
 require(builder, "FVector(900, -250, 260)", "lift lobby camera")
