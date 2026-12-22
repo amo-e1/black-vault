@@ -53,7 +53,7 @@ ABVElevator::ABVElevator()
         CabinCallPanel->SetupAttachment(SceneRoot);
         CabinCallPanel->SetStaticMesh(CubeAsset);
         CabinCallPanel->SetMobility(EComponentMobility::Movable);
-        CabinCallPanel->SetRelativeScale3D(FVector(0.38f, 0.06f, 0.52f));
+        CabinCallPanel->SetRelativeScale3D(FVector(0.60f, 0.08f, 0.82f));
         CabinCallPanel->SetCollisionProfileName(TEXT("BlockAll"));
 
         static ConstructorHelpers::FObjectFinder<UMaterialInterface> ButtonMaterial(
@@ -68,7 +68,7 @@ ABVElevator::ABVElevator()
             Button->SetStaticMesh(CubeAsset);
             Button->SetMobility(EComponentMobility::Movable);
             Button->SetRelativeLocation(ButtonLocation);
-            Button->SetRelativeScale3D(FVector(0.08f, 0.08f, 0.08f));
+            Button->SetRelativeScale3D(FVector(0.075f, 0.07f, 0.075f));
             Button->SetCollisionProfileName(TEXT("BlockAll"));
             if (ButtonMaterial.Succeeded()) Button->SetMaterial(0, ButtonMaterial.Object);
             FloorButtons.Add(Button);
@@ -76,18 +76,18 @@ ABVElevator::ABVElevator()
             UTextRenderComponent* Label = CreateDefaultSubobject<UTextRenderComponent>(LabelName);
             Label->SetupAttachment(SceneRoot);
             Label->SetRelativeRotation(FRotator(-90, 0, 0));
-            Label->SetWorldSize(7.0f);
+            Label->SetWorldSize(9.0f);
             Label->SetTextRenderColor(FColor(110, 235, 255));
             Label->SetText(FText::FromString(LabelText));
             FloorButtonLabels.Add(Label);
         };
 
         AddFloorButton(TEXT("GroundFloorButton"), TEXT("GroundFloorLabel"),
-            FVector(100, -252, 135), TEXT("G"));
+            FVector(90, -250, 135), TEXT("G"));
         AddFloorButton(TEXT("FirstFloorButton"), TEXT("FirstFloorLabel"),
-            FVector(100, -252, 120), TEXT("01"));
+            FVector(90, -250, 120), TEXT("01"));
         AddFloorButton(TEXT("SecondFloorButton"), TEXT("SecondFloorLabel"),
-            FVector(100, -252, 105), TEXT("02"));
+            FVector(90, -250, 105), TEXT("02"));
     }
 
     CabinLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("CabinCeilingLight"));
@@ -164,10 +164,10 @@ void ABVElevator::Tick(float DeltaSeconds)
     {
         if (FloorButtons[Index])
             FloorButtons[Index]->SetRelativeLocation(
-                FVector(100, -252, LiftZ + 135.0f - Index * 15.0f));
+                FVector(90, -250, LiftZ + 135.0f - Index * 15.0f));
         if (FloorButtonLabels.IsValidIndex(Index) && FloorButtonLabels[Index])
             FloorButtonLabels[Index]->SetRelativeLocation(
-                FVector(128, -248, LiftZ + 135.0f - Index * 15.0f));
+                FVector(120, -246, LiftZ + 135.0f - Index * 15.0f));
     }
     if (CabinLight)
         CabinLight->SetRelativeLocation(FVector(0, 0, LiftZ + 225));
@@ -221,10 +221,23 @@ void ABVElevator::SetCabinPowerEnabled(bool bEnabled)
 {
     bOperational = bEnabled;
     if (CabinLight) CabinLight->SetVisibility(bEnabled, true);
-    if (CabinCallPanel) CabinCallPanel->SetVisibility(bEnabled, true);
-    if (CabinCallText) CabinCallText->SetVisibility(bEnabled, true);
+
+    if (CabinCallText)
+    {
+        CabinCallText->SetVisibility(true, true);
+        if (!bEnabled)
+            CabinCallText->SetText(FText::FromString(TEXT("ELEVATOR POWER OFF")));
+        else
+            LastDisplayedFloor = INDEX_NONE;
+    }
+
+    // Keep the physical panel visible; only the selector buttons and their labels lose power.
     for (UStaticMeshComponent* Button : FloorButtons)
-        if (Button) Button->SetVisibility(bEnabled, true);
+    {
+        if (!Button) continue;
+        Button->SetVisibility(bEnabled, true);
+        Button->SetCollisionEnabled(bEnabled ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+    }
     for (UTextRenderComponent* Label : FloorButtonLabels)
         if (Label) Label->SetVisibility(bEnabled, true);
 }
