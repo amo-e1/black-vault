@@ -298,7 +298,7 @@ outside_start = (10200.0, 0.0, 112.0)
 assert_close(tunnel_length, 3800.0, "mountain tunnel length")
 road = interval(8450.0, 5300.0)
 assert road.lo <= outer_gate <= road.hi, "road must reach outer gate"
-assert road.lo <= outside_start[0] <= road.hi, "road must reach outside spawn", "road must reach the outer gate"
+assert road.lo <= outside_start[0] <= road.hi, "road must reach outside spawn"
 assert_close(600.0, 600.0, "mountain gate and tunnel width")
 assert apron.lo <= outside_start[0] <= apron.hi, "player start must be on the exterior apron"
 assert_close(outside_start[1], 0.0, "outside player start centered on tunnel")
