@@ -168,7 +168,7 @@ void ABVFacilityBuilder::BuildRoomInteriors()
     AddBlock(FVector(1000, -1180, 100), FVector(0.75f, 1.1f, 0.75f));
 
     // Level 1 west/north: command desk beneath the four surveillance display positions.
-    AddBlock(FVector(-1420, 1120, 1070), FVector(8.0f, 1.15f, 0.22f));
+    AddBlock(FVector(-1420, 1120, 1015), FVector(8.0f, 1.15f, 0.22f));
     for (int32 I = 0; I < 4; ++I)
     {
         const float X = -1840.0f + I * 280.0f;
@@ -212,11 +212,11 @@ void ABVFacilityBuilder::BuildFacilityShell()
 
         // West wing is split into two separate rooms with a cross-corridor door.
         AddBlock(FVector(-1850, 0, Z + 500), FVector(5.0f, 0.18f, 10));
-        AddBlock(FVector(-750, 0, Z + 500), FVector(4.5f, 0.18f, 10));
+        AddBlock(FVector(-750, 0, Z + 500), FVector(9.0f, 0.18f, 10));
 
         // East wing separates into north/south rooms; the lift lobby stays open beyond X=1100.
         AddBlock(FVector(400, 0, Z + 500), FVector(1.0f, 0.18f, 10));
-        AddBlock(FVector(1000, 0, Z + 500), FVector(1.0f, 0.18f, 10));
+        AddBlock(FVector(1000, 0, Z + 500), FVector(2.0f, 0.18f, 10));
 
         for (int32 I = -3; I <= 3; ++I)
             AddBlock(FVector(I * 550.0f, 0, Z + 940), FVector(0.10f, 29.0f, 0.18f), FRotator::ZeroRotator, false);
@@ -277,10 +277,10 @@ void ABVFacilityBuilder::BuildFacilityShell()
     BuildRoomInteriors();
 
     // Main control room is on the upper operations level, beside its monitor wall.
-    SpawnControl(EBVControlType::Power, TEXT("FACILITY POWER"), FVector(-1840, 1120, FloorHeight));
-    SpawnControl(EBVControlType::Displays, TEXT("MONITOR WALL"), FVector(-1560, 1120, FloorHeight));
-    SpawnControl(EBVControlType::Security, TEXT("SECURITY LOCKDOWN"), FVector(-1280, 1120, FloorHeight));
-    SpawnControl(EBVControlType::MissileBay, TEXT("MISSILE DISPLAY BAY"), FVector(-1000, 1120, FloorHeight));
+    SpawnControl(EBVControlType::Power, TEXT("FACILITY POWER"), FVector(-1780, 1120, FloorHeight));
+    SpawnControl(EBVControlType::Displays, TEXT("MONITOR WALL"), FVector(-1540, 1120, FloorHeight));
+    SpawnControl(EBVControlType::Security, TEXT("SECURITY LOCKDOWN"), FVector(-1300, 1120, FloorHeight));
+    SpawnControl(EBVControlType::MissileBay, TEXT("MISSILE DISPLAY BAY"), FVector(-1060, 1120, FloorHeight));
 
     // A call station at each landing requests that exact level.
     for (int32 Level = 0; Level < 3; ++Level)
