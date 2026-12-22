@@ -25,7 +25,7 @@ button{font:inherit;border:1px solid #b99a57;background:linear-gradient(135deg,#
 <div id="overlay"><div class="panel"><h1>BLACK VAULT</h1><h2>المدينة السرية</h2><p class="sub">منشأة استراتيجية مخفية تحت الجبل. افتح المدخل، اعبر نقاط الأمن، واستكشف شبكة الممرات والغرف ومركز القيادة والمرآب.</p><p class="sub">W A S D للحركة · الماوس للنظر · E للتفاعل · Shift للجري · Esc للإيقاف</p><button id="start" type="button" onclick="window.startVault()">دخول المنشأة</button></div></div>
 <div id="hud"><div id="top"><div class="hudbox">BLACK VAULT <span style="color:#b99a57">/</span> نظام الاستكشاف</div><div class="hudbox" id="zone">الصحراء الخارجية</div></div><div id="cross"></div><div id="prompt" class="hudbox">اقترب من لوحة الدخول واضغط E</div><div id="help" class="hudbox">W A S D حركة<br>Shift ركض · E تفاعل<br>Esc إيقاف مؤقت</div><div id="toast" class="hudbox"></div><div id="map" class="hudbox">المستوى -1 · قطاع ألفا</div></div>
 <div id="pause"><div class="panel"><h2>إيقاف مؤقت</h2><p class="sub">اضغط متابعة للعودة إلى الاستكشاف.</p><button id="resume">متابعة</button><button id="restart">إعادة البداية</button></div></div>
-<script>window.startVault=()=>{document.getElementById('overlay').style.display='none';document.getElementById('hud').style.display='block';document.dispatchEvent(new Event('vault-start'));};</script>
+<script>window.vaultStarted=false;window.startVault=()=>{window.vaultStarted=true;document.getElementById('overlay').style.display='none';document.getElementById('hud').style.display='block';document.dispatchEvent(new Event('vault-start'));};</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9a7651);scene.fog=new THREE.Fog(0x9a7651,55,230);
@@ -118,11 +118,12 @@ let driving=false,activeCar=null,carSpeed=0;
 function enterCar(car){if(driving)return;driving=true;activeCar=car;player.car=car;camera.position.set(car.position.x,car.position.y+2.7,car.position.z+5);toast('أنت الآن تقود السيارة · WASD للتحكم · E للخروج')}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,2300)}
 let locked=false,playing=false,keys={};const overlay=document.getElementById('overlay'),hud=document.getElementById('hud'),pause=document.getElementById('pause');
-document.addEventListener('vault-start',()=>{playing=true;renderer.domElement.requestPointerLock?.();});
+document.addEventListener('vault-start',()=>{playing=true;pause.style.display='none';renderer.domElement.requestPointerLock?.();});
+if(window.vaultStarted){playing=true;hud.style.display='block';overlay.style.display='none';}
 renderer.domElement.addEventListener('click',()=>{if(playing&&!locked)renderer.domElement.requestPointerLock?.();});
 document.getElementById('resume').onclick=()=>renderer.domElement.requestPointerLock?.();
 document.getElementById('restart').onclick=()=>location.reload();
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;pause.style.display='none'});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;pause.style.display='none';});
 document.addEventListener('mousemove',e=>{if(!locked||driving)return;player.yaw-=e.movementX*.0022;player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-e.movementY*.0022))});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&playing)interact();if(e.code==='Escape'&&locked)document.exitPointerLock()});
 document.addEventListener('keyup',e=>keys[e.code]=false);
