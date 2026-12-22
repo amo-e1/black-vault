@@ -22,9 +22,23 @@ private:
     TObjectPtr<USceneComponent> SceneRoot;
 
     UPROPERTY(VisibleAnywhere)
-    TObjectPtr<UStaticMeshComponent> DoorPanel;
+    TObjectPtr<UStaticMeshComponent> LeftGlassPanel;
 
-    FVector ClosedLocation;
-    FVector OpenLocation;
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UStaticMeshComponent> RightGlassPanel;
+
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UStaticMeshComponent> HeaderFrame;
+
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UStaticMeshComponent> LeftFrame;
+
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UStaticMeshComponent> RightFrame;
+
+    FVector LeftClosed;
+    FVector RightClosed;
+    FVector LeftOpen;
+    FVector RightOpen;
     bool bIsOpen = false;
 };
