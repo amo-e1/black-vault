@@ -267,6 +267,8 @@ require(player, "bCanCrouch = true", "player movement enables crouching")
 require(player, "FVector(0.0f, 0.0f, 38.0f)", "first-person camera lowers during crouch")
 require(player, "FVector(0.0f, 0.0f, 64.0f)", "first-person camera restores standing eye height")
 require(elevator, "if (!bMoving || !bOperational) return;", "elevator power interlock")
+require(elevator, "GetMovementBase() == LiftPlatform", "player detaches when leaving elevator platform")
+require(elevator, "SetBase(nullptr, NAME_None, false)", "player does not remain attached after stepping off lift")
 require(elevator, "SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[Index])", "landing interlock")
 
 require(door, "bPowered && bPlayerNearby", "door sensor power control")

@@ -185,10 +185,19 @@ void ABVElevator::Tick(float DeltaSeconds)
         const float PlatformTop = PlatformLocation.Z + PlatformExtent.Z;
         const float SafeHalfWidthX = FMath::Max(0.0f, PlatformExtent.X - 50.0f);
         const float SafeHalfWidthY = FMath::Max(0.0f, PlatformExtent.Y - 50.0f);
-        if (FMath::Abs(PlayerBottom - PlatformTop) < 28.0f
+        const bool bStandingOnLift = FMath::Abs(PlayerBottom - PlatformTop) < 28.0f
             && FMath::Abs(PlayerLocation.X - PlatformLocation.X) < SafeHalfWidthX
-            && FMath::Abs(PlayerLocation.Y - PlatformLocation.Y) < SafeHalfWidthY)
+            && FMath::Abs(PlayerLocation.Y - PlatformLocation.Y) < SafeHalfWidthY;
+
+        if (bStandingOnLift)
+        {
             Player->GetCharacterMovement()->SetBase(LiftPlatform, NAME_None, false);
+        }
+        else if (Player->GetCharacterMovement()->GetMovementBase() == LiftPlatform)
+        {
+            // Do not keep the player attached after stepping off the moving platform.
+            Player->GetCharacterMovement()->SetBase(nullptr, NAME_None, false);
+        }
     }
 
     if (!bMoving || !bOperational) return;
