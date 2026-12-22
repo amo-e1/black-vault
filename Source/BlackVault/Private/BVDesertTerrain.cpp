@@ -90,7 +90,7 @@ void ABVDesertTerrain::BuildTerrain()
             const float WorldX = StartX + X * CellSize;
             const float WorldY = StartY + Y * CellSize;
             Vertices.Add(FVector(WorldX, WorldY, SampleHeight(WorldX, WorldY)));
-            UVs.Add(FVector2D(WorldX / 800.0f, WorldY / 800.0f));
+            UVs.Add(FVector2D(WorldX / 14000.0f, WorldY / 14000.0f));
         }
     }
 
