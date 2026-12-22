@@ -36,54 +36,76 @@ void ABVFacilityBuilder::AddBlock(const FVector& Location, const FVector& Scale,
 
 void ABVFacilityBuilder::BuildFacilityShell()
 {
-    // Overall footprint: approximately 84m x 60m, with a 10m clear ceiling.
-    AddBlock(FVector(0, 0, -30), FVector(42, 30, 0.6f));          // reinforced concrete slab
-    AddBlock(FVector(0, 1500, 500), FVector(42, 0.6f, 10));       // perimeter walls
+    // 84m x 60m secure underground footprint; dimensions are centimetres.
+    AddBlock(FVector(0, 0, -30), FVector(42, 30, 0.6f));
+    AddBlock(FVector(0, 1500, 500), FVector(42, 0.6f, 10));
     AddBlock(FVector(0, -1500, 500), FVector(42, 0.6f, 10));
     AddBlock(FVector(2100, 0, 500), FVector(0.6f, 30, 10));
     AddBlock(FVector(-2100, 0, 500), FVector(0.6f, 30, 10));
-    AddBlock(FVector(0, 0, 1030), FVector(42, 30, 0.6f));        // service ceiling
+    AddBlock(FVector(0, 0, 1030), FVector(42, 30, 0.6f));
 
-    // Main circulation spine; the central 6m corridor stays unobstructed.
+    // Main spine is 18m wide. Side walls separate the circulation route from secure wings.
     AddBlock(FVector(-900, 0, 500), FVector(0.25f, 15, 10));
     AddBlock(FVector(900, 0, 500), FVector(0.25f, 15, 10));
-    AddBlock(FVector(0, 760, 500), FVector(20, 0.25f, 10));
-    AddBlock(FVector(0, -760, 500), FVector(20, 0.25f, 10));
 
-    // Secure room modules along the north and south wings.
+    // Cross partitions deliberately leave four wide access openings into each wing.
+    const float PartitionX[] = {-1900, -1000, 1000, 1900};
+    for (float X : PartitionX)
+    {
+        AddBlock(FVector(X, 760, 500), FVector(2.0f, 0.25f, 10));
+        AddBlock(FVector(X, -760, 500), FVector(2.0f, 0.25f, 10));
+    }
+
     const float RoomX[] = {-1500, -500, 500, 1500};
     for (float X : RoomX)
     {
-        // North wing: command, surveillance, communications, server suite.
+        // North secure suite partitions: command, surveillance, communications, server room.
         AddBlock(FVector(X, 1120, 500), FVector(4.8f, 0.18f, 10));
         AddBlock(FVector(X - 250, 930, 500), FVector(0.18f, 1.9f, 10));
         AddBlock(FVector(X + 250, 930, 500), FVector(0.18f, 1.9f, 10));
 
-        // South wing: briefing, medical, workshop, vehicle support.
+        // South support suite partitions: briefing, medical, workshop and vehicle support.
         AddBlock(FVector(X, -1120, 500), FVector(4.8f, 0.18f, 10));
         AddBlock(FVector(X - 250, -930, 500), FVector(0.18f, 1.9f, 10));
         AddBlock(FVector(X + 250, -930, 500), FVector(0.18f, 1.9f, 10));
     }
 
-    // Architectural rhythm: recessed ceiling coffers and structural cross-beams.
+    // Heavy structural beams and a service ceiling grid.
     for (int32 I = -3; I <= 3; ++I)
     {
         const float X = I * 550.0f;
         AddBlock(FVector(X, 0, 980), FVector(0.10f, 29.0f, 0.18f));
     }
-
-    // Repeated service-light housings above the main spine.
     for (int32 I = -5; I <= 5; ++I)
     {
         const float Y = I * 250.0f;
         AddBlock(FVector(0, Y, 1000), FVector(0.10f, 0.9f, 0.035f));
     }
 
-    // Central security vestibule: two paired sliding glass door sets.
-    AddBlock(FVector(0, 360, 250), FVector(0.15f, 0.18f, 5));
-    AddBlock(FVector(-150, 360, 250), FVector(0.12f, 0.18f, 5));
-    AddBlock(FVector(0, -360, 250), FVector(0.15f, 0.18f, 5));
+    // Functional-looking light fixtures with real point-light illumination.
+    auto AddCeilingLight = [this](const FVector& Location, float Intensity, float Radius)
+    {
+        UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
+        Light->SetupAttachment(SceneRoot);
+        Light->SetRelativeLocation(Location);
+        Light->SetIntensity(Intensity);
+        Light->SetAttenuationRadius(Radius);
+        Light->SetLightColor(FLinearColor(0.76f, 0.84f, 1.0f));
+        Light->SetCastShadows(false);
+        Light->RegisterComponent();
+    };
 
+    for (int32 I = -5; I <= 5; ++I)
+    {
+        AddCeilingLight(FVector(0, I * 250.0f, 900), 2600.0f, 950.0f);
+    }
+    for (float X : RoomX)
+    {
+        AddCeilingLight(FVector(X, 1030, 880), 1800.0f, 650.0f);
+        AddCeilingLight(FVector(X, -1030, 880), 1800.0f, 650.0f);
+    }
+
+    // Two-stage security vestibule with independent paired glass panels.
     if (UWorld* World = GetWorld())
     {
         World->SpawnActor<ABVSlidingDoor>(ABVSlidingDoor::StaticClass(), FVector(0, 360, 0), FRotator::ZeroRotator);
