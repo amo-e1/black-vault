@@ -24,7 +24,9 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> LiftPlatform;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> CabinCallPanel;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UTextRenderComponent> CabinCallText;
+    UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> CabinParts;
     UPROPERTY() TArray<TObjectPtr<ABVSlidingDoor>> LandingDoors;
+    TArray<FVector> CabinPartOffsets;
     TArray<int32> LandingDoorFloors;
     int32 CurrentFloor = 0;
     int32 TargetFloor = 0;

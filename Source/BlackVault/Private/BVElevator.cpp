@@ -25,10 +25,30 @@ ABVElevator::ABVElevator()
         LiftPlatform->SetCollisionProfileName(TEXT("BlockAll"));
         LiftPlatform->SetCanEverAffectNavigation(false);
 
+        auto AddCabinPart = [this, Cube](const TCHAR* Name, const FVector& Offset, const FVector& Scale)
+        {
+            UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+            Part->SetupAttachment(SceneRoot);
+            Part->SetStaticMesh(Cube.Object);
+            Part->SetMobility(EComponentMobility::Movable);
+            Part->SetRelativeLocation(Offset);
+            Part->SetRelativeScale3D(Scale);
+            Part->SetCollisionProfileName(TEXT("BlockAll"));
+            CabinParts.Add(Part);
+            CabinPartOffsets.Add(Offset);
+        };
+
+        // Three-sided cabin and roof. The west side remains open to the landing gate.
+        AddCabinPart(TEXT("CabinRearWall"), FVector(210, 0, 130), FVector(0.12f, 4.2f, 2.4f));
+        AddCabinPart(TEXT("CabinNorthWall"), FVector(0, 210, 130), FVector(4.2f, 0.12f, 2.4f));
+        AddCabinPart(TEXT("CabinSouthWall"), FVector(0, -210, 130), FVector(4.2f, 0.12f, 2.4f));
+        AddCabinPart(TEXT("CabinCeiling"), FVector(0, 0, 255), FVector(4.2f, 4.2f, 0.12f));
+
         CabinCallPanel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CabinCallPanel"));
         CabinCallPanel->SetupAttachment(SceneRoot);
         CabinCallPanel->SetStaticMesh(Cube.Object);
-        CabinCallPanel->SetRelativeScale3D(FVector(0.38f, 0.06f, 0.52f));
+        CabinCallPanel->SetMobility(EComponentMobility::Movable);
+        CabinCallPanel->SetRelativeScale3D(FVector(0.06f, 0.38f, 0.52f));
         CabinCallPanel->SetCollisionProfileName(TEXT("BlockAll"));
     }
 
@@ -62,17 +82,24 @@ void ABVElevator::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (!LiftPlatform) return;
 
+    const float LiftZ = LiftPlatform->GetRelativeLocation().Z;
+
     for (int32 Index = 0; Index < LandingDoors.Num(); ++Index)
     {
         if (LandingDoors[Index])
             LandingDoors[Index]->SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[Index]);
     }
 
-    const float LiftZ = LiftPlatform->GetRelativeLocation().Z;
+    for (int32 Index = 0; Index < CabinParts.Num(); ++Index)
+    {
+        if (CabinParts[Index])
+            CabinParts[Index]->SetRelativeLocation(CabinPartOffsets[Index] + FVector(0, 0, LiftZ));
+    }
+
     if (CabinCallPanel)
-        CabinCallPanel->SetRelativeLocation(FVector(0, -215, LiftZ + 105));
+        CabinCallPanel->SetRelativeLocation(FVector(180, -150, LiftZ + 120));
     if (CabinCallText)
-        CabinCallText->SetRelativeLocation(FVector(0, -250, LiftZ + 105));
+        CabinCallText->SetRelativeLocation(FVector(178, -153, LiftZ + 125));
 
     if (ACharacter* Player = UGameplayStatics::GetPlayerCharacter(this, 0))
     {
