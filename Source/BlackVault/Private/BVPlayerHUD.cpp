@@ -46,6 +46,7 @@ void ABVPlayerHUD::DrawHUD()
         Hit, ViewLocation, TraceEnd, ECC_Visibility, Params);
 
     const bool bIsAccessCard = bHit && Cast<ABVAccessCard>(Hit.GetActor()) != nullptr;
+    const bool bIsElevator = bHit && Cast<ABVElevator>(Hit.GetActor()) != nullptr;
     const bool bCanInteract = bHit && (
         Cast<ABVControlConsole>(Hit.GetActor()) ||
         Cast<ABVSlidingDoor>(Hit.GetActor()) ||
@@ -57,7 +58,7 @@ void ABVPlayerHUD::DrawHUD()
     {
         const TCHAR* Prompt = bIsAccessCard
             ? TEXT("E  PICK UP SECURITY KEYCARD")
-            : TEXT("E  INTERACT");
+            : (bIsElevator ? TEXT("E  SELECT FLOOR") : TEXT("E  INTERACT"));
         Canvas->DrawText(GEngine->GetMediumFont(), Prompt,
             CenterX - 95.0f, Canvas->ClipY * 0.82f);
     }
