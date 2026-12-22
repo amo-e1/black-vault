@@ -117,14 +117,41 @@ bool ABVVehicleBay::ExitVehicle(APlayerController* Controller)
     ACharacter* Character = StoredCharacter;
     APawn* Vehicle = SpawnedVehicle;
 
-    const FVector ExitLocation = Vehicle->GetActorLocation()
-        + Vehicle->GetActorRightVector() * 280.0f
-        + FVector(0, 0, Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+    const float CapsuleHalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    const FVector VehicleLocation = Vehicle->GetActorLocation();
+    const FVector Right = Vehicle->GetActorRightVector();
+    const FVector Forward = Vehicle->GetActorForwardVector();
+    const FVector Candidates[] =
+    {
+        VehicleLocation + Right * 300.0f + FVector(0, 0, CapsuleHalfHeight),
+        VehicleLocation - Right * 300.0f + FVector(0, 0, CapsuleHalfHeight),
+        VehicleLocation + Forward * 360.0f + FVector(0, 0, CapsuleHalfHeight),
+        VehicleLocation - Forward * 360.0f + FVector(0, 0, CapsuleHalfHeight)
+    };
 
-    Character->SetActorLocation(ExitLocation, false, nullptr, ETeleportType::TeleportPhysics);
-    Character->SetActorRotation(FRotator(0, Vehicle->GetActorRotation().Yaw, 0));
     Character->SetActorHiddenInGame(false);
     Character->SetActorEnableCollision(true);
+    bool bFoundClearExit = false;
+    for (const FVector& Candidate : Candidates)
+    {
+        FHitResult SweepHit;
+        if (Character->SetActorLocation(Candidate, true, &SweepHit, ETeleportType::TeleportPhysics)
+            && !SweepHit.bBlockingHit)
+        {
+            bFoundClearExit = true;
+            break;
+        }
+    }
+
+    if (!bFoundClearExit)
+    {
+        Character->SetActorTransform(StoredCharacterTransform, false, nullptr, ETeleportType::TeleportPhysics);
+        Character->SetActorHiddenInGame(true);
+        Character->SetActorEnableCollision(false);
+        SetDisplay(TEXT("EXIT AREA BLOCKED - STORED POSITION RESTORED"));
+    }
+
+    Character->SetActorRotation(FRotator(0, Vehicle->GetActorRotation().Yaw, 0));
     Character->SetActorTickEnabled(true);
     Character->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 

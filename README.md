@@ -9,13 +9,14 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 - Three-level underground greybox with a 6m central corridor, 6m floor-to-floor spacing (5.4m clear height), secure wings and function-zoned rooms.
 - Near full-shaft cargo elevator cabin with moving roof/walls, cabin light, three 6m-spaced floor stops and landing safety gates.
 - Proximity-opening sliding doors with manual E override; global security lockdown.
-- Facility power toggle controls lights, automatic door sensors and elevator power.
+- Facility power, backup generator, ventilation fans, emergency lights and flashing alarm controls.
 - Command-room monitor wall uses four live low-resolution SceneCapture feeds and can be switched on/off.
 - Decorative missile display props can be shown/hidden.
+- Vehicle bay with configurable vehicle-Pawn entry and F-key exit flow (requires importing and linking a vehicle Blueprint).
 
 ## Current visual/gameplay limits
 
-This is not GTA V, not photorealistic and not a finished playable release. Most architecture, doors, consoles, screens, cabin and display models still use temporary Unreal BasicShapes. Door/cabin panels are opaque; CCTV feeds require the editor-generated M_BV_CCTV material; missile objects are static display props only. A concealed mountain entrance, real vehicle entry/exit integration, production-grade props/materials, animation and sound are not yet implemented. The free-for-life Vehicle Variety Pack is documented as the planned vehicle source but has not been added to the project. The garage now has a vehicle bay and generic enter/exit possession code. After importing a vehicle Pawn Blueprint, set its class path in `Config/DefaultGame.ini`; press E at the bay to enter and F to exit.
+This is not GTA V, not photorealistic and not a finished playable release. Most architecture, doors, consoles, screens, cabin and display models still use temporary Unreal BasicShapes. Door/cabin panels are opaque; CCTV feeds require the editor-generated M_BV_CCTV material; missile objects are static display props only. The vehicle bay is interactive, but no car asset is imported yet. A concealed mountain entrance, real vehicle entry/exit integration, production-grade props/materials, animation and sound are not yet implemented. The free-for-life Vehicle Variety Pack is documented as the planned vehicle source but has not been added to the project. The garage now has a vehicle bay and generic enter/exit possession code. After importing a vehicle Pawn Blueprint, set `VehiclePawnClass` under `[/Script/BlackVault.BVVehicleBay]` in `Config/DefaultGame.ini`; press E at the bay to enter and F to exit. Exit attempts four clear positions around the vehicle.
 
 ## Free production-asset leads
 
