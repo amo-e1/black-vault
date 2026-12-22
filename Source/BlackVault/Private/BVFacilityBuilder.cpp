@@ -75,7 +75,7 @@ void ABVFacilityBuilder::Tick(float DeltaSeconds)
             if (Beacon) Beacon->SetVisibility(false, true);
     }
 
-    if (!HasFacilityPower() || !bDisplaysOn || CctvCameras.Num() == 0) return;
+    if (!HasCriticalEquipmentPower() || !bDisplaysOn || CctvCameras.Num() == 0) return;
     CctvCaptureAccumulator += DeltaSeconds;
     if (CctvCaptureAccumulator >= 0.25f)
     {
@@ -260,10 +260,7 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         return bPowerOn ? TEXT("FACILITY POWER: ONLINE") : TEXT("FACILITY POWER: OFFLINE");
     case EBVControlType::Displays:
         bDisplaysOn = !bDisplaysOn;
-        for (UStaticMeshComponent* Screen : MonitorPanels)
-            if (Screen) Screen->SetVisibility(HasFacilityPower() && bDisplaysOn, true);
-        for (UTextRenderComponent* Label : MonitorLabels)
-            if (Label) Label->SetVisibility(HasFacilityPower() && bDisplaysOn, true);
+        RefreshCriticalEquipmentPower();
         return bDisplaysOn ? TEXT("MONITOR WALL: ONLINE") : TEXT("MONITOR WALL: STANDBY");
     case EBVControlType::Security:
         bSecurityLocked = !bSecurityLocked;
@@ -442,10 +439,17 @@ void ABVFacilityBuilder::BuildUtilitySystems()
 void ABVFacilityBuilder::RefreshCriticalEquipmentPower()
 {
     const bool bAvailable = HasCriticalEquipmentPower();
+
     for (UStaticMeshComponent* Display : CriticalEquipmentDisplays)
         if (Display) Display->SetVisibility(bAvailable, true);
     for (UPointLightComponent* Indicator : CriticalEquipmentIndicators)
         if (Indicator) Indicator->SetVisibility(bAvailable, true);
+
+    // The operations monitor wall and its CCTV capture pipeline share the critical bus.
+    for (UStaticMeshComponent* Screen : MonitorPanels)
+        if (Screen) Screen->SetVisibility(bAvailable && bDisplaysOn, true);
+    for (UTextRenderComponent* Label : MonitorLabels)
+        if (Label) Label->SetVisibility(bAvailable && bDisplaysOn, true);
 }
 
 void ABVFacilityBuilder::BuildMissileBay()
