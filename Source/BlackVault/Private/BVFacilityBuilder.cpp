@@ -2,6 +2,7 @@
 #include "BVSlidingDoor.h"
 #include "BVElevator.h"
 #include "BVControlConsole.h"
+#include "BVVehicleBay.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -348,6 +349,9 @@ void ABVFacilityBuilder::BuildFacilityShell()
 
     BuildMissileBay();
     BuildRoomInteriors();
+
+    VehicleBay = GetWorld()->SpawnActor<ABVVehicleBay>(
+        ABVVehicleBay::StaticClass(), FVector(1450, -850, 0), FRotator::ZeroRotator);
 
     // Main control room is on the upper operations level, beside its monitor wall.
     SpawnControl(EBVControlType::Power, TEXT("FACILITY POWER"), FVector(-1780, 1280, FloorHeight + 75.0f));

@@ -2,6 +2,7 @@
 #include "BVSlidingDoor.h"
 #include "BVElevator.h"
 #include "BVControlConsole.h"
+#include "BVVehicleBay.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -64,7 +65,12 @@ void ABVPlayerCharacter::Interact()
         return;
     }
     if (ABVElevator* Elevator = Cast<ABVElevator>(Hit.GetActor()))
+    {
         Elevator->CallElevator();
+        return;
+    }
+    if (ABVVehicleBay* VehicleBay = Cast<ABVVehicleBay>(Hit.GetActor()))
+        VehicleBay->Interact(this);
 }
 
 void ABVPlayerCharacter::StartSprint() { GetCharacterMovement()->MaxWalkSpeed = 590.0f; }

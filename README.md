@@ -15,14 +15,14 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 
 ## Current visual/gameplay limits
 
-This is not GTA V, not photorealistic and not a finished playable release. Most architecture, doors, consoles, screens, cabin and display models still use temporary Unreal BasicShapes. Door/cabin panels are opaque; monitors are labelled placeholders, not live camera feeds; missile objects are static display props only. A concealed mountain entrance, real vehicle entry/exit integration, production-grade props/materials, animation and sound are not yet implemented. The free-for-life Vehicle Variety Pack is documented as the planned vehicle source but has not been added to the project.
+This is not GTA V, not photorealistic and not a finished playable release. Most architecture, doors, consoles, screens, cabin and display models still use temporary Unreal BasicShapes. Door/cabin panels are opaque; CCTV feeds require the editor-generated M_BV_CCTV material; missile objects are static display props only. A concealed mountain entrance, real vehicle entry/exit integration, production-grade props/materials, animation and sound are not yet implemented. The free-for-life Vehicle Variety Pack is documented as the planned vehicle source but has not been added to the project. The garage now has a vehicle bay and generic enter/exit possession code. After importing a vehicle Pawn Blueprint, set its class path in `Config/DefaultGame.ini`; press E at the bay to enter and F to exit.
 
 ## Free production-asset leads
 
 - [ASSET_IMPORT_GUIDE.md](ASSET_IMPORT_GUIDE.md): CC0 desert rocks, free bunker/corridor leads and import steps.
 - [ASSET_PLAN.md](ASSET_PLAN.md): art direction, licensing and performance tiers.
 
-The external packs are not yet imported; the original files must be downloaded from the official sources and checked against their licenses. The four command-room monitors now have live SceneCapture components in code; run `Tools/unreal/create_cctv_material.py` in Unreal Editor to create the emissive material required to display the camera feeds. Run `Tools/unreal/create_cctv_material.py` in Unreal Editor after enabling the Python Editor Script Plugin to generate the emissive material used by live monitor feeds.
+The external packs are not yet imported; the original files must be downloaded from the official sources and checked against their licenses. The four command-room monitors have live SceneCapture components in code. Run `Tools/unreal/create_cctv_material.py` in Unreal Editor after enabling the Python Editor Script Plugin to generate the emissive material used by live monitor feeds.
 
 ## Build and validation
 
@@ -37,7 +37,7 @@ On Windows with Unreal Engine 5.4 and Visual Studio C++ tools installed, run \`T
 2. Clone the repository and check out \`ue5-rebuild\`.
 3. Open \`BlackVault.uproject\` in Unreal Engine 5.4.
 4. Generate project files if prompted, compile, then press Play.
-5. Controls: WASD / arrows to move, mouse to look, Shift to sprint, E to interact.
+5. Controls: WASD / arrows to move, mouse to look, Shift to sprint, E to interact, F to exit a vehicle.
 
 The previously reported Ryzen 5 3500U / integrated Vega laptop and near-full C: drive may limit editor performance and installation space. Install UE and keep Derived Data Cache/project data on D: where possible; start with the low-cost profile and do not expect GTA-level graphics or smooth Nanite/Lumen on that hardware without measurement.
 

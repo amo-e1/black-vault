@@ -11,6 +11,7 @@ class UTextRenderComponent;
 class USceneCaptureComponent2D;
 class UTextureRenderTarget2D;
 class UMaterialInterface;
+class ABVVehicleBay;
 
 UCLASS()
 class BLACKVAULT_API ABVFacilityBuilder : public AActor
@@ -34,6 +35,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MissileProps;
     UPROPERTY() TArray<TObjectPtr<class ABVSlidingDoor>> SecurityDoors;
     UPROPERTY() TObjectPtr<class ABVElevator> MainElevator;
+    UPROPERTY() TObjectPtr<ABVVehicleBay> VehicleBay;
     UPROPERTY() TObjectPtr<UStaticMesh> CubeMesh = nullptr;
     UPROPERTY() TObjectPtr<UStaticMesh> CylinderMesh = nullptr;
     UPROPERTY() TObjectPtr<UStaticMesh> ConeMesh = nullptr;
