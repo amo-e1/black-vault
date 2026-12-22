@@ -49,6 +49,10 @@ require(builder, "constexpr float FloorHeight = 600.0f;", "facility floor height
 require(builder, "FVector(0, 1500, Z + 270), FVector(42, 0.6f, 5.4f)", "north perimeter wall")
 require(builder, "FVector(-300, -850, Z + 270), FVector(0.25f, 13, 5.4f)", "corridor wall")
 require(builder, "FVector(1700, 0, 900), FVector(0.18f, 6, 18)", "lift east shaft wall")
+require(builder, "FVector(0, 0, 1770), FVector(42, 30, 0.6f)", "upper roof slab")
+require(builder, "FVector(400, 0, Z + 270), FVector(2.0f, 0.18f, 5.4f)", "east divider first segment")
+require(builder, "FVector(-1780, 1120, FloorHeight + 75.0f)", "console base sits on control desk")
+require(builder, "FVector(X, 1040, FloorHeight + 50.0f)", "operator seat height")
 require(builder, "FVector(1400, 300, 900), FVector(6, 0.18f, 18)", "lift north shaft wall")
 require(elevator, "Door->ConfigureDoorWidth(600.0f)", "lift landing gate width")
 require(builder, "FVector(1100, 0, Level * FloorHeight)", "landing gate X position")
@@ -111,6 +115,8 @@ slab_thickness = 60
 assert_close(wall_center_offset - wall_height / 2, 0, "wall base")
 assert_close(wall_center_offset + wall_height / 2, floor_height - slab_thickness, "wall top meets slab underside")
 assert_close(floor_height - slab_thickness, 540, "clear room height")
+assert_close(1200 + 570, 1770, "top slab underside meets third-floor wall top")
+assert_close(1200 + 600, 1800, "top slab thickness ends at roof level")
 assert tuple(i * floor_height for i in range(3)) == (0, 600, 1200)
 assert 475 + 72 < floor_height, "display prop must fit below ceiling"
 
