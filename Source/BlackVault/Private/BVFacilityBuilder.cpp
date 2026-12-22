@@ -225,6 +225,7 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         for (ABVSlidingDoor* Door : SecurityDoors)
             if (Door) Door->SetPowered(HasFacilityPower());
         if (MainElevator) MainElevator->SetCabinPowerEnabled(HasFacilityPower());
+        RefreshCriticalEquipmentPower();
         return bPowerOn ? TEXT("FACILITY POWER: ONLINE") : TEXT("FACILITY POWER: OFFLINE");
     case EBVControlType::Displays:
         bDisplaysOn = !bDisplaysOn;
@@ -264,6 +265,7 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         for (ABVSlidingDoor* Door : SecurityDoors)
             if (Door) Door->SetPowered(HasFacilityPower());
         if (MainElevator) MainElevator->SetCabinPowerEnabled(HasFacilityPower());
+        RefreshCriticalEquipmentPower();
         return bGeneratorOn ? TEXT("BACKUP GENERATOR: RUNNING") : TEXT("BACKUP GENERATOR: STANDBY");
     case EBVControlType::Ventilation:
         bVentilationOn = !bVentilationOn;
@@ -398,6 +400,15 @@ void ABVFacilityBuilder::BuildUtilitySystems()
     }
 }
 
+void ABVFacilityBuilder::RefreshCriticalEquipmentPower()
+{
+    const bool bAvailable = HasFacilityPower();
+    for (UStaticMeshComponent* Display : CriticalEquipmentDisplays)
+        if (Display) Display->SetVisibility(bAvailable, true);
+    for (UPointLightComponent* Indicator : CriticalEquipmentIndicators)
+        if (Indicator) Indicator->SetVisibility(bAvailable, true);
+}
+
 void ABVFacilityBuilder::BuildMissileBay()
 {
     const float BaseX = -1450.0f;
@@ -469,6 +480,7 @@ void ABVFacilityBuilder::BuildRoomInteriors()
             FVector(-1928, RackY, FloorHeight + 140), FVector(0.035f, 0.54f, 0.72f),
             FRotator::ZeroRotator, false);
         ApplyGlow(RackFace);
+        if (RackFace) CriticalEquipmentDisplays.Add(RackFace);
 
         for (int32 Shelf = 0; Shelf < 3; ++Shelf)
         {
@@ -480,7 +492,10 @@ void ABVFacilityBuilder::BuildRoomInteriors()
 
         if (UPointLightComponent* RackIndicator = AddFacilityLight(
             FVector(-1915, RackY - 18, FloorHeight + 175), 95.0f, 90.0f))
+        {
             RackIndicator->SetLightColor(FLinearColor(0.08f, 0.95f, 0.35f));
+            CriticalEquipmentIndicators.Add(RackIndicator);
+        }
     }
 
     // Level 2 research room: instrument benches and three tall equipment cabinets.
@@ -495,6 +510,7 @@ void ABVFacilityBuilder::BuildRoomInteriors()
             FVector(1965, CabinetY, 2 * FloorHeight + 145), FVector(0.035f, 0.42f, 0.34f),
             FRotator::ZeroRotator, false);
         ApplyGlow(CabinetDisplay);
+        if (CabinetDisplay) CriticalEquipmentDisplays.Add(CabinetDisplay);
     }
 
     for (int32 Index = 0; Index < 2; ++Index)
@@ -512,6 +528,7 @@ void ABVFacilityBuilder::BuildRoomInteriors()
             FVector(BenchX, 323, 2 * FloorHeight + 133), FVector(0.46f, 0.035f, 0.24f),
             FRotator::ZeroRotator, false);
         ApplyGlow(InstrumentScreen);
+        if (InstrumentScreen) CriticalEquipmentDisplays.Add(InstrumentScreen);
     }
 
     // Level 1 crew-support room: two grounded bunks and wall-side personal lockers.

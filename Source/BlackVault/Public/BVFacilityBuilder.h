@@ -35,6 +35,8 @@ private:
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> AlarmBeacons;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> VentilationRotors;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MonitorPanels;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> CriticalEquipmentDisplays;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> CriticalEquipmentIndicators;
     UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> MonitorLabels;
     UPROPERTY() TArray<TObjectPtr<USceneCaptureComponent2D>> CctvCameras;
     UPROPERTY() TArray<TObjectPtr<UTextureRenderTarget2D>> CctvTargets;
@@ -78,6 +80,7 @@ private:
     void AddExteriorRock(const TCHAR* AssetPath, const FVector& Location,
         const FRotator& Rotation, const FVector& Scale);
     void BuildRoomInteriors();
+    void RefreshCriticalEquipmentPower();
     void BuildMissileBay();
     void BuildUtilitySystems();
     USceneComponent* AddVentilationFan(const FVector& Location);
