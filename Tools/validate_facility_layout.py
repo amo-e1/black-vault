@@ -48,8 +48,9 @@ input_path = ROOT / "Config/DefaultInput.ini"
 default_game_path = ROOT / "Config/DefaultGame.ini"
 asset_guide = ROOT / "ASSET_IMPORT_GUIDE.md"
 game_mode_path = ROOT / "Source/BlackVault/Private/BVGameMode.cpp"
+player_cpp_path = ROOT / "Source/BlackVault/Private/BVPlayerCharacter.cpp"
 
-for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, facility_material_script, polyhaven_downloader, polyhaven_importer, asset_guide, game_mode_path, vehicle_bay_header, vehicle_bay_cpp, vehicle_controller_cpp, hud_path, input_path, default_game_path):
+for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, facility_material_script, polyhaven_downloader, polyhaven_importer, asset_guide, game_mode_path, player_cpp_path, vehicle_bay_header, vehicle_bay_cpp, vehicle_controller_cpp, hud_path, input_path, default_game_path):
     if not source_path.is_file():
         raise AssertionError(f"Missing required source file: {source_path}")
 
@@ -63,6 +64,7 @@ polyhaven_download = polyhaven_downloader.read_text(encoding="utf-8")
 polyhaven_import = polyhaven_importer.read_text(encoding="utf-8")
 asset_notes = asset_guide.read_text(encoding="utf-8")
 game_mode = game_mode_path.read_text(encoding="utf-8")
+player = player_cpp_path.read_text(encoding="utf-8")
 vehicle_header = vehicle_bay_header.read_text(encoding="utf-8")
 vehicle_cpp = vehicle_bay_cpp.read_text(encoding="utf-8")
 access_header = access_card_header.read_text(encoding="utf-8")
