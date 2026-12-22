@@ -37,6 +37,15 @@ https://www.fab.com/listings/13267114-583c-4f3b-bfdf-1647e97f540d
 
 The creator offers a free 10-piece sample from a 37-piece PBR modular kit, with collision meshes, 2K textures, FBX/glTF and emissive/recolourable lights/screens, and states that the sample is free for personal and commercial projects. The page discloses AI-assisted procedural creation; decide whether that fits the project's art policy before importing.
 
+## Priority 4 — drivable vehicles with interiors
+
+**Vehicle Variety Pack** — Fab:
+https://www.fab.com/listings/dc1ada50-2523-44b1-b0e2-a72d14076fb4
+
+Fab currently lists this pack as part of Unreal Engine's "Free For Life" initiative. It contains five game-ready drivable vehicles with interiors: sports car, hatchback, pickup, SUV and box truck. The listing says the vehicles are kept to a low material count (typically body, undercarriage, interior and windows), making it a promising choice for the garage and surface access road.
+
+The asset is not imported yet. Add it to the user's Fab library and install it into the UE 5.4 project. Then inspect the included vehicle Blueprints and input mapping before wiring BLACK VAULT's enter/exit interaction. Do not assume the Blueprints' input setup matches our project until tested.
+
 ## Optional — industrial modular outpost
 
 **Sci-Fi Modular Outpost: Settlement — Free Pack** — Fab:

@@ -35,8 +35,9 @@ elevator_path = ROOT / "Source/BlackVault/Private/BVElevator.cpp"
 door_path = ROOT / "Source/BlackVault/Private/BVSlidingDoor.cpp"
 console_path = ROOT / "Source/BlackVault/Private/BVControlConsole.cpp"
 cctv_material_script = ROOT / "Tools/unreal/create_cctv_material.py"
+asset_guide = ROOT / "ASSET_IMPORT_GUIDE.md"
 
-for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script):
+for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, asset_guide):
     if not source_path.is_file():
         raise AssertionError(f"Missing required source file: {source_path}")
 
@@ -45,6 +46,7 @@ elevator = elevator_path.read_text(encoding="utf-8")
 door = door_path.read_text(encoding="utf-8")
 console = console_path.read_text(encoding="utf-8")
 cctv_script = cctv_material_script.read_text(encoding="utf-8")
+asset_notes = asset_guide.read_text(encoding="utf-8")
 
 # Source-level invariants: catch drift between gameplay code and this test.
 require(builder, "constexpr float FloorHeight = 600.0f;", "facility floor height")
@@ -65,6 +67,8 @@ require(builder, "FVector(-850, 800, FloorHeight + 240)", "operations camera")
 require(builder, "FVector(-1250, -500, 220)", "display bay camera")
 require(cctv_script, "FeedTexture", "CCTV material parameter")
 require(cctv_script, "MP_EMISSIVE_COLOR", "CCTV material emissive output")
+require(asset_notes, "Vehicle Variety Pack", "vehicle pack acquisition guide")
+require(asset_notes, "Free For Life", "vehicle pack free-for-life listing")
 require(builder, "FVector(-1420, 1280, FloorHeight + 37.5f)", "command desk moved near monitor wall")
 require(builder, "FVector(X, 1200, FloorHeight + 50.0f)", "operator seat height")
 require(builder, "FVector(1400, 300, 900), FVector(6, 0.18f, 18)", "lift north shaft wall")

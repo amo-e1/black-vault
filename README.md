@@ -15,7 +15,7 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 
 ## Current visual/gameplay limits
 
-This is not GTA V, not photorealistic and not a finished playable release. Most architecture, doors, consoles, screens, cabin and display models still use temporary Unreal BasicShapes. Door/cabin panels are opaque; monitors are labelled placeholders, not live camera feeds; missile objects are static display props only. A concealed mountain entrance, real vehicle handling, production-grade props/materials, animation and sound are not yet implemented.
+This is not GTA V, not photorealistic and not a finished playable release. Most architecture, doors, consoles, screens, cabin and display models still use temporary Unreal BasicShapes. Door/cabin panels are opaque; monitors are labelled placeholders, not live camera feeds; missile objects are static display props only. A concealed mountain entrance, real vehicle entry/exit integration, production-grade props/materials, animation and sound are not yet implemented. The free-for-life Vehicle Variety Pack is documented as the planned vehicle source but has not been added to the project.
 
 ## Free production-asset leads
 
