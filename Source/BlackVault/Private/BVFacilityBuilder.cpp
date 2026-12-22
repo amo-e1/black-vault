@@ -177,8 +177,8 @@ void ABVFacilityBuilder::BuildRoomInteriors()
 
     // Level 2 east/north: research benches and equipment cabinets.
     AddBlock(FVector(1450, 880, 2070), FVector(5.8f, 1.15f, 0.28f));
-    AddBlock(FVector(1850, 1120, 2140), FVector(0.9f, 0.65f, 1.4f));
-    AddBlock(FVector(1100, 1120, 2140), FVector(0.9f, 0.65f, 1.4f));
+    AddBlock(FVector(1850, 1120, 2070), FVector(0.9f, 0.65f, 1.4f));
+    AddBlock(FVector(1100, 1120, 2070), FVector(0.9f, 0.65f, 1.4f));
     AddBlock(FVector(1450, 1220, 2120), FVector(2.8f, 0.35f, 0.85f));
 
     // Level 2 east/south: crew-support room blockout.

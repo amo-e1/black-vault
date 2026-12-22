@@ -2,6 +2,14 @@
 
 Use real, legally usable game assets rather than presenting primitive cubes as finished art.
 
+## Verified free asset candidates (checked 22 December 2026)
+
+1. **Modular Underground Military Bunker & Combat Zone (Full Interior)** — Fab listing marks it free. Describes a surface combat area linked to a three-story underground bunker, with command/control, multi-monitor console, server racks, living quarters, generator room, doors and 2K PBR. Formats include FBX, GLB, glTF and USDZ. https://www.fab.com/listings/a6e79e22-3370-4f94-8739-3344dde51bb9
+2. **Sci-Fi Corridor Kit LITE** — free 10-piece sample from a 37-piece modular PBR kit. Includes collision and 2K textures, FBX. The creator states free for personal and commercial projects. https://www.fab.com/listings/13267114-583c-4f3b-bfdf-1647e97f540d
+3. **Sci-Fi Modular Outpost: Settlement — Free Pack** — free modular structures with interiors/exteriors, platforms, stairs, railings and customizable materials. Uses UE5 Nanite/dynamic lighting; profile performance before wide use. https://www.fab.com/listings/91fba78b-82b7-4096-a537-74d322171c40
+
+See [ASSET_IMPORT_GUIDE.md](ASSET_IMPORT_GUIDE.md) for import and integration steps. These packs are not yet part of this repository; the user must claim/download them through the official storefront.
+
 ## Priority asset categories
 1. Modular underground architecture: concrete wall/floor/ceiling kits, trims and structural beams.
 2. Security architecture: reinforced glass, access readers, turnstiles, cameras and blast-door mechanisms.
