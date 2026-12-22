@@ -101,5 +101,12 @@ void ABVPlayerCharacter::StartCrouch()
 {
     StopSprint();
     Crouch();
+    if (IsCrouched() && FirstPersonCamera)
+        FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 38.0f));
 }
-void ABVPlayerCharacter::StopCrouch() { UnCrouch(); }
+void ABVPlayerCharacter::StopCrouch()
+{
+    UnCrouch();
+    if (!IsCrouched() && FirstPersonCamera)
+        FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
+}
