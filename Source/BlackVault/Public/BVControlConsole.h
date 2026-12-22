@@ -16,7 +16,8 @@ class BLACKVAULT_API ABVControlConsole : public AActor
     GENERATED_BODY()
 public:
     ABVControlConsole();
-    void Configure(class ABVFacilityBuilder* InFacility, EBVControlType InType, const FText& InLabel);
+    void Configure(class ABVFacilityBuilder* InFacility, EBVControlType InType, const FText& InLabel,
+        int32 InElevatorFloor = INDEX_NONE);
     void Interact();
 private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> SceneRoot;
@@ -26,6 +27,7 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UTextRenderComponent> DisplayText;
     TWeakObjectPtr<class ABVFacilityBuilder> Facility;
     EBVControlType ControlType = EBVControlType::Power;
+    int32 ElevatorFloor = INDEX_NONE;
     FText ConsoleLabel;
     void SetDisplay(const FString& Message);
 };

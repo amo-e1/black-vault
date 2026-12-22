@@ -9,7 +9,6 @@ ABVControlConsole::ABVControlConsole()
     PrimaryActorTick.bCanEverTick = false;
     SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
     SetRootComponent(SceneRoot);
-
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     UStaticMesh* Mesh = Cube.Succeeded() ? Cube.Object : nullptr;
 
@@ -43,10 +42,12 @@ ABVControlConsole::ABVControlConsole()
     DisplayText->SetText(FText::FromString(TEXT("BLACK VAULT")));
 }
 
-void ABVControlConsole::Configure(ABVFacilityBuilder* InFacility, EBVControlType InType, const FText& InLabel)
+void ABVControlConsole::Configure(ABVFacilityBuilder* InFacility, EBVControlType InType,
+    const FText& InLabel, int32 InElevatorFloor)
 {
     Facility = InFacility;
     ControlType = InType;
+    ElevatorFloor = InElevatorFloor;
     ConsoleLabel = InLabel;
     SetDisplay(ConsoleLabel.ToString() + TEXT("\nREADY - PRESS E"));
 }
@@ -58,7 +59,7 @@ void ABVControlConsole::Interact()
         SetDisplay(FString(TEXT("SYSTEM OFFLINE")));
         return;
     }
-    SetDisplay(Facility->OperateControl(ControlType));
+    SetDisplay(Facility->OperateControl(ControlType, ElevatorFloor));
 }
 
 void ABVControlConsole::SetDisplay(const FString& Message)

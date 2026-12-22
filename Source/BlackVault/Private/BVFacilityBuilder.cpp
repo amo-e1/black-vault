@@ -88,16 +88,17 @@ UStaticMeshComponent* ABVFacilityBuilder::AddMissilePart(UStaticMesh* Mesh, cons
     return Part;
 }
 
-void ABVFacilityBuilder::SpawnControl(EBVControlType Type, const TCHAR* Label, const FVector& Location)
+void ABVFacilityBuilder::SpawnControl(EBVControlType Type, const TCHAR* Label,
+    const FVector& Location, int32 ElevatorFloor)
 {
     const FRotator Facing = Type == EBVControlType::Elevator
         ? FRotator(0, 270, 0) : FRotator::ZeroRotator;
     if (ABVControlConsole* Console = GetWorld()->SpawnActor<ABVControlConsole>(
         ABVControlConsole::StaticClass(), Location, Facing))
-        Console->Configure(this, Type, FText::FromString(FString(Label)));
+        Console->Configure(this, Type, FText::FromString(FString(Label)), ElevatorFloor);
 }
 
-FString ABVFacilityBuilder::OperateControl(EBVControlType Type)
+FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFloor)
 {
     switch (Type)
     {
@@ -122,8 +123,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type)
             if (Part) Part->SetVisibility(bMissileBayOpen, true);
         return bMissileBayOpen ? TEXT("MISSILE DISPLAY: VISIBLE") : TEXT("MISSILE DISPLAY: HIDDEN");
     case EBVControlType::Elevator:
-        if (MainElevator) MainElevator->CallElevator();
-        return TEXT("ELEVATOR REQUEST SENT - NEXT LEVEL");
+        if (MainElevator) MainElevator->CallElevator(ElevatorFloor);
+        return TEXT("ELEVATOR REQUEST SENT");
     }
     return TEXT("UNKNOWN CONTROL");
 }
@@ -163,7 +164,6 @@ void ABVFacilityBuilder::BuildFacilityShell()
         AddBlock(FVector(-700, 850, Z + 500), FVector(0.25f, 13, 10));
         AddBlock(FVector(700, -850, Z + 500), FVector(0.25f, 13, 10));
         AddBlock(FVector(700, 850, Z + 500), FVector(0.25f, 13, 10));
-
         AddBlock(FVector(-1400, 0, Z + 500), FVector(7, 0.18f, 10));
 
         for (int32 I = -3; I <= 3; ++I)
@@ -182,26 +182,23 @@ void ABVFacilityBuilder::BuildFacilityShell()
             SecurityDoors.Add(RightDoor);
     }
 
-    // One continuous lift shaft, not three coincident copies.
     AddBlock(FVector(1700, 0, 1500), FVector(0.18f, 3, 30));
     AddBlock(FVector(1400, 300, 1500), FVector(6, 0.18f, 30));
     AddBlock(FVector(1400, -300, 1500), FVector(6, 0.18f, 30));
-
     AddBlock(FVector(0, 0, 3030), FVector(42, 30, 0.6f));
+
     for (int32 I = 0; I < 4; ++I)
         AddMonitor(FVector(-1750.0f + I * 230.0f, 1420.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f));
 
     MainElevator = GetWorld()->SpawnActor<ABVElevator>(
         ABVElevator::StaticClass(), FVector(1400, 0, 0), FRotator::ZeroRotator);
-
     BuildMissileBay();
 
     SpawnControl(EBVControlType::Power, TEXT("FACILITY POWER"), FVector(-420, -800, 0));
     SpawnControl(EBVControlType::Displays, TEXT("MONITOR WALL"), FVector(-140, -800, 0));
     SpawnControl(EBVControlType::Security, TEXT("SECURITY LOCKDOWN"), FVector(140, -800, 0));
     SpawnControl(EBVControlType::MissileBay, TEXT("MISSILE DISPLAY BAY"), FVector(420, -800, 0));
-
     for (int32 Level = 0; Level < 3; ++Level)
-        SpawnControl(EBVControlType::Elevator, TEXT("ELEVATOR - NEXT LEVEL"),
-            FVector(900, 0, Level * FloorHeight));
+        SpawnControl(EBVControlType::Elevator, TEXT("CALL ELEVATOR - THIS LEVEL"),
+            FVector(900, 0, Level * FloorHeight), Level);
 }

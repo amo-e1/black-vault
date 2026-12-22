@@ -10,12 +10,14 @@ class BLACKVAULT_API ABVElevator : public AActor
 public:
     ABVElevator();
     virtual void Tick(float DeltaSeconds) override;
-    void CallElevator();
+    void CallElevator(int32 RequestedFloor = INDEX_NONE);
 protected:
     virtual void BeginPlay() override;
 private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> SceneRoot;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> LiftPlatform;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> CabinCallPanel;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<class UTextRenderComponent> CabinCallText;
     int32 CurrentFloor = 0;
     int32 TargetFloor = 0;
     bool bMoving = false;

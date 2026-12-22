@@ -14,7 +14,7 @@ class BLACKVAULT_API ABVFacilityBuilder : public AActor
     GENERATED_BODY()
 public:
     ABVFacilityBuilder();
-    FString OperateControl(EBVControlType Type);
+    FString OperateControl(EBVControlType Type, int32 ElevatorFloor = INDEX_NONE);
 protected:
     virtual void BeginPlay() override;
 private:
@@ -39,5 +39,6 @@ private:
         const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator);
     void BuildFacilityShell();
     void BuildMissileBay();
-    void SpawnControl(EBVControlType Type, const TCHAR* Label, const FVector& Location);
+    void SpawnControl(EBVControlType Type, const TCHAR* Label, const FVector& Location,
+        int32 ElevatorFloor = INDEX_NONE);
 };
