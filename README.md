@@ -42,7 +42,7 @@ On Windows with Unreal Engine 5.4 and Visual Studio C++ tools installed, run \`T
 2. Clone the repository and check out \`ue5-rebuild\`.
 3. Open \`BlackVault.uproject\` in Unreal Engine 5.4.
 4. Generate project files if prompted, compile, then press Play.
-5. Controls: WASD / arrows to move, mouse to look, Shift to sprint, E to interact, F to exit a vehicle.
+5. Controls: WASD / arrows to move, mouse to look, Shift to sprint, E to interact, F to exit a vehicle; press E on G, 01 or 02 inside the lift to select a floor.
 
 The previously reported Ryzen 5 3500U / integrated Vega laptop and near-full C: drive may limit editor performance and installation space. Install UE and keep Derived Data Cache/project data on D: where possible; start with the low-cost profile and do not expect GTA-level graphics or smooth Nanite/Lumen on that hardware without measurement.
 

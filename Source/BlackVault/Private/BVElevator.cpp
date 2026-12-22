@@ -5,6 +5,7 @@
 #include "Components/PrimitiveComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Materials/MaterialInterface.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -58,7 +59,7 @@ ABVElevator::ABVElevator()
         static ConstructorHelpers::FObjectFinder<UMaterialInterface> ButtonMaterial(
             TEXT("/Game/BVAssets/Materials/M_BV_ScreenGlow.M_BV_ScreenGlow"));
 
-        auto AddFloorButton = [this, CubeAsset, &ButtonMaterial](
+        auto AddFloorButton = [this, CubeAsset](
             const TCHAR* ButtonName, const TCHAR* LabelName,
             const FVector& ButtonLocation, const TCHAR* LabelText)
         {
