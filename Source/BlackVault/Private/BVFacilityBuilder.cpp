@@ -503,8 +503,9 @@ void ABVFacilityBuilder::BuildMountainApproach()
     for (int32 Index = 0; Index < 6; ++Index)
     {
         const float X = 6500.0f + Index * 900.0f;
-        for (const float Side : { -1.0f, 1.0f })
+        for (int32 SideIndex = 0; SideIndex < 2; ++SideIndex)
         {
+            const float Side = SideIndex == 0 ? -1.0f : 1.0f;
             const FVector BollardLocation(X, Side * 610.0f, 22.5f);
             UStaticMeshComponent* Bollard = NewObject<UStaticMeshComponent>(this);
             AddInstanceComponent(Bollard);
@@ -537,7 +538,7 @@ void ABVFacilityBuilder::BuildMountainApproach()
         AddInstanceComponent(Pole);
         Pole->SetStaticMesh(CylinderMesh);
         Pole->SetupAttachment(SceneRoot);
-        Pole->SetRelativeLocation(Location + FVector(0, 0, -150));
+        Pole->SetRelativeLocation(Location + FVector(0, 0, -180));
         Pole->SetRelativeScale3D(FVector(0.10f, 0.10f, 3.0f));
         Pole->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Pole->SetCollisionProfileName(TEXT("NoCollision"));

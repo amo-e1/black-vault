@@ -86,19 +86,19 @@ def add_pbr_ground_maps(material, asset_id, tile_u, tile_v):
 
     diffuse = texture_sample(
         material, texture_root + "/" + asset_id + "_diffuse." + asset_id + "_diffuse",
-        "BaseColor", -620, 0, uv, unreal.MaterialSamplerType.COLOR
+        "BaseColor", -620, 0, uv, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR
     )
     normal = texture_sample(
         material, texture_root + "/" + asset_id + "_normal." + asset_id + "_normal",
-        "Normal", -620, 220, uv, unreal.MaterialSamplerType.NORMAL
+        "Normal", -620, 220, uv, unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL
     )
     roughness = texture_sample(
         material, texture_root + "/" + asset_id + "_roughness." + asset_id + "_roughness",
-        "Roughness", -620, 440, uv, unreal.MaterialSamplerType.GRAYSCALE
+        "Roughness", -620, 440, uv, unreal.MaterialSamplerType.SAMPLERTYPE_GRAYSCALE
     )
     ao = texture_sample(
         material, texture_root + "/" + asset_id + "_ao." + asset_id + "_ao",
-        "AmbientOcclusion", -620, 660, uv, unreal.MaterialSamplerType.GRAYSCALE
+        "AmbientOcclusion", -620, 660, uv, unreal.MaterialSamplerType.SAMPLERTYPE_GRAYSCALE
     )
     if diffuse:
         connect(material, diffuse, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
