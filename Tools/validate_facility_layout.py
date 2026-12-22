@@ -447,6 +447,13 @@ for route_x in (2100.0, 5900.0, 8450.0, 10200.0):
     assert_close(terrain_blend(route_x, 0.0), 0.0, f"flat route blend at x={route_x}")
 assert terrain_blend(5900.0, 2200.0) == 1.0, "mountain shoulders must retain full relief"
 
+package_script = ROOT / "Tools/package_ue54_windows.ps1"
+if not package_script.is_file():
+    raise AssertionError("Missing local Windows packaging script")
+package_source = package_script.read_text(encoding="utf-8")
+for flag in ("BuildCookRun", "-platform=Win64", "-clientconfig=Development", "-cook", "-stage", "-pak", "-archive"):
+    require(package_source, flag, f"local Windows packaging includes {flag}")
+
 print("BLACK VAULT static/geometric checks: PASS")
 print("- actual C++ source dimensions and interactive wiring")
 print("- central spine, secure-door and room-opening geometry")
