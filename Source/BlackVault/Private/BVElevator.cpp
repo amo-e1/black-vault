@@ -1,4 +1,5 @@
 #include "BVElevator.h"
+#include "BVSlidingDoor.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -47,10 +48,25 @@ void ABVElevator::BeginPlay()
     if (LiftPlatform) LiftPlatform->SetRelativeLocation(FVector::ZeroVector);
 }
 
+void ABVElevator::RegisterLandingDoor(ABVSlidingDoor* Door, int32 FloorIndex)
+{
+    if (!Door) return;
+    LandingDoors.Add(Door);
+    LandingDoorFloors.Add(FMath::Clamp(FloorIndex, 0, 2));
+    Door->ConfigureDoorWidth(600.0f);
+    Door->SetSafetyLocked(FloorIndex != CurrentFloor || bMoving);
+}
+
 void ABVElevator::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!LiftPlatform) return;
+
+    for (int32 Index = 0; Index < LandingDoors.Num(); ++Index)
+    {
+        if (LandingDoors[Index])
+            LandingDoors[Index]->SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[Index]);
+    }
 
     const float LiftZ = LiftPlatform->GetRelativeLocation().Z;
     if (CabinCallPanel)

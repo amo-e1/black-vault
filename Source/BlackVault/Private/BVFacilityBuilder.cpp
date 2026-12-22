@@ -67,7 +67,6 @@ UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, co
     {
         Screen->SetVisibility(bDisplaysOn, true);
         MonitorPanels.Add(Screen);
-
         UTextRenderComponent* Label = NewObject<UTextRenderComponent>(this);
         AddInstanceComponent(Label);
         Label->SetupAttachment(SceneRoot);
@@ -169,12 +168,10 @@ void ABVFacilityBuilder::BuildFacilityShell()
         AddBlock(FVector(1900, 0, Z - 30), FVector(4, 30, 0.6f));
         AddBlock(FVector(1400, 900, Z - 30), FVector(6, 12, 0.6f));
         AddBlock(FVector(1400, -900, Z - 30), FVector(6, 12, 0.6f));
-
         AddBlock(FVector(0, 1500, Z + 500), FVector(42, 0.6f, 10));
         AddBlock(FVector(0, -1500, Z + 500), FVector(42, 0.6f, 10));
         AddBlock(FVector(2100, 0, Z + 500), FVector(0.6f, 30, 10));
         AddBlock(FVector(-2100, 0, Z + 500), FVector(0.6f, 30, 10));
-
         AddBlock(FVector(-700, -850, Z + 500), FVector(0.25f, 13, 10));
         AddBlock(FVector(-700, 850, Z + 500), FVector(0.25f, 13, 10));
         AddBlock(FVector(700, -850, Z + 500), FVector(0.25f, 13, 10));
@@ -183,7 +180,6 @@ void ABVFacilityBuilder::BuildFacilityShell()
 
         for (int32 I = -3; I <= 3; ++I)
             AddBlock(FVector(I * 550.0f, 0, Z + 940), FVector(0.10f, 29.0f, 0.18f), FRotator::ZeroRotator, false);
-
         AddFacilityLight(FVector(0, -950, Z + 850), 3200.0f, 1000.0f);
         AddFacilityLight(FVector(0, 250, Z + 850), 3000.0f, 1000.0f);
         AddFacilityLight(FVector(-1400, 850, Z + 850), 2600.0f, 850.0f);
@@ -209,8 +205,21 @@ void ABVFacilityBuilder::BuildFacilityShell()
 
     MainElevator = GetWorld()->SpawnActor<ABVElevator>(
         ABVElevator::StaticClass(), FVector(1400, 0, 0), FRotator::ZeroRotator);
-    BuildMissileBay();
+    if (MainElevator)
+    {
+        for (int32 Level = 0; Level < 3; ++Level)
+        {
+            ABVSlidingDoor* LandingDoor = GetWorld()->SpawnActor<ABVSlidingDoor>(
+                ABVSlidingDoor::StaticClass(), FVector(1100, 0, Level * FloorHeight), FRotator::ZeroRotator);
+            if (LandingDoor)
+            {
+                SecurityDoors.Add(LandingDoor);
+                MainElevator->RegisterLandingDoor(LandingDoor, Level);
+            }
+        }
+    }
 
+    BuildMissileBay();
     SpawnControl(EBVControlType::Power, TEXT("FACILITY POWER"), FVector(-420, -800, 0));
     SpawnControl(EBVControlType::Displays, TEXT("MONITOR WALL"), FVector(-140, -800, 0));
     SpawnControl(EBVControlType::Security, TEXT("SECURITY LOCKDOWN"), FVector(140, -800, 0));

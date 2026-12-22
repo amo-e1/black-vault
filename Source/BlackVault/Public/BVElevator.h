@@ -3,6 +3,11 @@
 #include "GameFramework/Actor.h"
 #include "BVElevator.generated.h"
 
+class ABVSlidingDoor;
+class USceneComponent;
+class UStaticMeshComponent;
+class UTextRenderComponent;
+
 UCLASS()
 class BLACKVAULT_API ABVElevator : public AActor
 {
@@ -11,13 +16,16 @@ public:
     ABVElevator();
     virtual void Tick(float DeltaSeconds) override;
     void CallElevator(int32 RequestedFloor = INDEX_NONE);
+    void RegisterLandingDoor(ABVSlidingDoor* Door, int32 FloorIndex);
 protected:
     virtual void BeginPlay() override;
 private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> SceneRoot;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> LiftPlatform;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> CabinCallPanel;
-    UPROPERTY(VisibleAnywhere) TObjectPtr<class UTextRenderComponent> CabinCallText;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UTextRenderComponent> CabinCallText;
+    UPROPERTY() TArray<TObjectPtr<ABVSlidingDoor>> LandingDoors;
+    TArray<int32> LandingDoorFloors;
     int32 CurrentFloor = 0;
     int32 TargetFloor = 0;
     bool bMoving = false;

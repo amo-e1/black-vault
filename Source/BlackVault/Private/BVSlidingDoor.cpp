@@ -25,20 +25,39 @@ ABVSlidingDoor::ABVSlidingDoor()
         return Part;
     };
 
-    LeftGlassPanel = MakePart(TEXT("LeftGlassPanel"), FVector(0, -65, 120), FVector(0.045f, 0.65f, 1.2f), true);
-    RightGlassPanel = MakePart(TEXT("RightGlassPanel"), FVector(0, 65, 120), FVector(0.045f, 0.65f, 1.2f), true);
-    HeaderFrame = MakePart(TEXT("HeaderFrame"), FVector(0, 0, 250), FVector(0.12f, 1.42f, 0.08f), false);
-    LeftFrame = MakePart(TEXT("LeftFrame"), FVector(0, -142, 125), FVector(0.12f, 0.08f, 1.25f), false);
-    RightFrame = MakePart(TEXT("RightFrame"), FVector(0, 142, 125), FVector(0.12f, 0.08f, 1.25f), false);
+    LeftGlassPanel = MakePart(TEXT("LeftGlassPanel"), FVector(0, -100, 120), FVector(0.045f, 2.0f, 1.2f), true);
+    RightGlassPanel = MakePart(TEXT("RightGlassPanel"), FVector(0, 100, 120), FVector(0.045f, 2.0f, 1.2f), true);
+    HeaderFrame = MakePart(TEXT("HeaderFrame"), FVector(0, 0, 250), FVector(0.12f, 4.0f, 0.08f), false);
+    LeftFrame = MakePart(TEXT("LeftFrame"), FVector(0, -200, 125), FVector(0.12f, 0.08f, 1.25f), false);
+    RightFrame = MakePart(TEXT("RightFrame"), FVector(0, 200, 125), FVector(0.12f, 0.08f, 1.25f), false);
 }
 
 void ABVSlidingDoor::BeginPlay()
 {
     Super::BeginPlay();
-    LeftClosed = LeftGlassPanel->GetRelativeLocation();
-    RightClosed = RightGlassPanel->GetRelativeLocation();
-    LeftOpen = LeftClosed + FVector(0, -145, 0);
-    RightOpen = RightClosed + FVector(0, 145, 0);
+    ConfigureDoorWidth(400.0f);
+}
+
+void ABVSlidingDoor::ConfigureDoorWidth(float WidthCm)
+{
+    const float SafeWidth = FMath::Max(200.0f, WidthCm);
+    const float PanelCenter = SafeWidth * 0.25f;
+    const float PanelScale = SafeWidth / 200.0f;
+
+    LeftClosed = FVector(0, -PanelCenter, 120);
+    RightClosed = FVector(0, PanelCenter, 120);
+    LeftOpen = LeftClosed + FVector(0, -SafeWidth * 0.5f, 0);
+    RightOpen = RightClosed + FVector(0, SafeWidth * 0.5f, 0);
+
+    LeftGlassPanel->SetRelativeLocation(LeftClosed);
+    RightGlassPanel->SetRelativeLocation(RightClosed);
+    LeftGlassPanel->SetRelativeScale3D(FVector(0.045f, PanelScale, 1.2f));
+    RightGlassPanel->SetRelativeScale3D(FVector(0.045f, PanelScale, 1.2f));
+    HeaderFrame->SetRelativeScale3D(FVector(0.12f, SafeWidth / 100.0f, 0.08f));
+    LeftFrame->SetRelativeLocation(FVector(0, -SafeWidth * 0.5f, 125));
+    RightFrame->SetRelativeLocation(FVector(0, SafeWidth * 0.5f, 125));
+    bIsOpen = false;
+    bManualOpen = false;
 }
 
 void ABVSlidingDoor::Tick(float DeltaSeconds)
@@ -53,7 +72,7 @@ void ABVSlidingDoor::Tick(float DeltaSeconds)
             && FMath::Abs(Difference.Z) < 260.0f;
     }
 
-    bIsOpen = !bLocked && (bPlayerNearby || bManualOpen);
+    bIsOpen = !bLocked && !bSafetyLocked && (bPlayerNearby || bManualOpen);
     const FVector LeftTarget = bIsOpen ? LeftOpen : LeftClosed;
     const FVector RightTarget = bIsOpen ? RightOpen : RightClosed;
     LeftGlassPanel->SetRelativeLocation(FMath::VInterpTo(LeftGlassPanel->GetRelativeLocation(), LeftTarget, DeltaSeconds, 4.5f));
@@ -62,11 +81,17 @@ void ABVSlidingDoor::Tick(float DeltaSeconds)
 
 void ABVSlidingDoor::ToggleDoor()
 {
-    if (!bLocked) bManualOpen = !bManualOpen;
+    if (!bLocked && !bSafetyLocked) bManualOpen = !bManualOpen;
 }
 
 void ABVSlidingDoor::SetLocked(bool bNewLocked)
 {
     bLocked = bNewLocked;
     if (bLocked) bManualOpen = false;
+}
+
+void ABVSlidingDoor::SetSafetyLocked(bool bNewLocked)
+{
+    bSafetyLocked = bNewLocked;
+    if (bSafetyLocked) bManualOpen = false;
 }

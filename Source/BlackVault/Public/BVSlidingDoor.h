@@ -12,6 +12,8 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     void ToggleDoor();
     void SetLocked(bool bNewLocked);
+    void SetSafetyLocked(bool bNewLocked);
+    void ConfigureDoorWidth(float WidthCm);
 protected:
     virtual void BeginPlay() override;
 private:
@@ -28,4 +30,5 @@ private:
     bool bIsOpen = false;
     bool bManualOpen = false;
     bool bLocked = false;
+    bool bSafetyLocked = false;
 };
