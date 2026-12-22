@@ -6,7 +6,7 @@ Interactive systems represented in code:
 - Facility lighting and elevator-cabin light: power on/off.
 - Backup generator: independent indicator state and emergency corridor lights in the facility and mountain access tunnel when main power is down. Server-rack and research-equipment screens/indicators stay on the critical backup circuit when its independent breaker is enabled; a utility-room console can isolate that circuit.
 - Ventilation fans: rotate while either main or generator power is available.
-- Facility alarm: flashing red beacons while powered.
+- Facility alarm: flashing red beacons while powered. Control-console lamps show red for faults/lockdown, green for running/accepted and amber for standby.
 - Door proximity sensors: disabled when facility power is off; manual E interaction remains as a backup.
 - Elevator: landing panels request a specific floor; the cabin panel requests the next floor. Power loss disables travel and holds the lift. The G/01/02 selector lamps show the current floor (green), requested floor (amber) and idle floors (cyan), and switch off when the lift loses power.
 - Landing safety: each gate remains safety-locked unless the lift is stopped at that level.
