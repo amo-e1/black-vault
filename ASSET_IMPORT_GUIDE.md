@@ -67,7 +67,7 @@ Optional: `-Resolution 1k`, `-Resolution 4k` or `-Resolution 8k`. The downloader
 
 Then open the UE 5.4 project, enable the Python Editor Script Plugin, and run `Tools/unreal/import_polyhaven_rocks.py` from the Python console or Execute Python Script. Review the imported meshes, scale, materials, collision and LODs before placing them in the world.
 
-The downloaded source files live under `ExternalAssets/PolyHaven` and are excluded from Git. The downloader verifies API-provided MD5 checksums when available. No external model binaries are committed by these tools. Keep Poly Haven credit in the game's credits and project notices.
+The downloaded source files live under `ExternalAssets/PolyHaven` and are excluded from Git. The downloader verifies API-provided MD5 checksums when available. The Unreal importer writes `POLYHAVEN_IMPORTED_MESH_PATHS.txt` with the exact generated StaticMesh object paths for future mountain-entrance assembly. No external model binaries are committed by these tools. Keep Poly Haven credit in the game's credits and project notices.
 
 ## Import and integration procedure
 

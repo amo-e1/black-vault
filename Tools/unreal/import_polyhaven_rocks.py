@@ -55,19 +55,41 @@ def import_one_asset(asset_id):
     if not imported_paths:
         raise RuntimeError("Unreal reported no imported objects for {}.".format(asset_id))
 
+    static_mesh_paths = []
+    for object_path in imported_paths:
+        imported_asset = unreal.load_asset(str(object_path))
+        if isinstance(imported_asset, unreal.StaticMesh):
+            static_mesh_paths.append(str(object_path))
+
+    if not static_mesh_paths:
+        raise RuntimeError("FBX import for {} returned no StaticMesh assets: {}".format(asset_id, imported_paths))
+
     unreal.log("Imported {} into {}:".format(asset_id, destination))
     for object_path in imported_paths:
         unreal.log("  " + str(object_path))
-    return imported_paths
+    return static_mesh_paths
 
 
 def main():
-    all_imported = []
+    imported_meshes = {}
     for asset_id in ASSET_IDS:
-        all_imported.extend(import_one_asset(asset_id))
+        imported_meshes[asset_id] = import_one_asset(asset_id)
 
     unreal.EditorAssetLibrary.save_directory(DESTINATION_ROOT, only_if_is_dirty=False)
-    unreal.log("BLACK VAULT import complete: {} imported objects.".format(len(all_imported)))
+
+    report_path = os.path.join(SOURCE_ROOT, "POLYHAVEN_IMPORTED_MESH_PATHS.txt")
+    with open(report_path, "w", encoding="utf-8") as report:
+        report.write("BLACK VAULT - imported Poly Haven StaticMesh paths\\n")
+        report.write("Use these exact object paths when assigning meshes to the mountain entrance.\\n\\n")
+        for asset_id, object_paths in imported_meshes.items():
+            report.write(asset_id + "\\n")
+            for object_path in object_paths:
+                report.write("  " + object_path + "\\n")
+            report.write("\\n")
+
+    total_meshes = sum(len(paths) for paths in imported_meshes.values())
+    unreal.log("BLACK VAULT import complete: {} StaticMesh assets.".format(total_meshes))
+    unreal.log("Exact imported paths recorded in: " + report_path)
     unreal.log("Credit: Poly Haven and its contributing artists, CC0 1.0.")
 
 

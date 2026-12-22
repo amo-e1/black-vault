@@ -117,6 +117,8 @@ require(polyhaven_download, "User-Agent", "descriptive Poly Haven API user agent
 require(polyhaven_download, "include", "download FBX texture dependencies")
 require(polyhaven_import, "/Game/BVAssets/External/PolyHaven", "Unreal Poly Haven asset destination")
 require(polyhaven_import, "AssetImportTask", "automated FBX import task")
+require(polyhaven_import, "POLYHAVEN_IMPORTED_MESH_PATHS.txt", "write exact imported mesh paths for later scene wiring")
+require(polyhaven_import, "isinstance(imported_asset, unreal.StaticMesh)", "record imported static mesh references")
 require(polyhaven_download, "ExternalAssets", "download source outside Unreal Content")
 require(polyhaven_import, '"ExternalAssets", "PolyHaven"', "import script uses the local source folder")
 require(polyhaven_download, "Get-FileHash", "verify source downloads by MD5")
