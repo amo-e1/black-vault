@@ -468,6 +468,40 @@ void ABVFacilityBuilder::BuildRoomInteriors()
         if (Component && InterfaceGlow) Component->SetMaterial(0, InterfaceGlow);
     };
 
+    auto AddRoomSign = [this, EquipmentMetal, InterfaceGlow](
+        const FVector& Location, const TCHAR* Caption, bool bFacePositiveY)
+    {
+        UStaticMeshComponent* Plate = AddBlock(
+            Location, FVector(1.45f, 0.08f, 0.36f), FRotator::ZeroRotator, false);
+        if (Plate && EquipmentMetal) Plate->SetMaterial(0, EquipmentMetal);
+
+        UTextRenderComponent* Text = NewObject<UTextRenderComponent>(this);
+        AddInstanceComponent(Text);
+        Text->SetupAttachment(SceneRoot);
+        Text->SetRelativeLocation(Location + FVector(0, bFacePositiveY ? 5.0f : -5.0f, 0));
+        Text->SetRelativeRotation(FRotator(90, bFacePositiveY ? 180.0f : 0.0f, 0));
+        Text->SetWorldSize(9.0f);
+        Text->SetTextRenderColor(FColor(75, 220, 255));
+        Text->SetText(FText::FromString(Caption));
+        Text->SetHorizontalAlignment(EHTA_Center);
+        Text->SetVerticalAlignment(EVRTA_TextCenter);
+        Text->RegisterComponent();
+
+        UStaticMeshComponent* StatusStrip = AddBlock(
+            Location + FVector(0, bFacePositiveY ? 6.0f : -6.0f, -20.0f),
+            FVector(1.1f, 0.025f, 0.025f), FRotator::ZeroRotator, false);
+        if (StatusStrip && InterfaceGlow) StatusStrip->SetMaterial(0, InterfaceGlow);
+    };
+
+    // Signs face the actual room side, not the corridor or the opposite wing.
+    AddRoomSign(FVector(-1850, -15, 340), TEXT("LEVEL G  /  MISSILE DISPLAY"), false);
+    AddRoomSign(FVector(-1850, 15, FloorHeight + 340), TEXT("LEVEL 01  /  OPERATIONS"), true);
+    AddRoomSign(FVector(1000, 15, 2 * FloorHeight + 340), TEXT("LEVEL 02  /  RESTRICTED RESEARCH"), true);
+
+    AddRoomSign(FVector(400, -15, 340), TEXT("LEVEL G  /  MAINTENANCE"), false);
+    AddRoomSign(FVector(400, -15, FloorHeight + 340), TEXT("LEVEL 01  /  CREW SUPPORT"), false);
+    AddRoomSign(FVector(400, -15, 2 * FloorHeight + 340), TEXT("LEVEL 02  /  GENERATOR & POWER"), false);
+
     // Level 1 operations room: four server cabinets with front status panels and live indicator lamps.
     for (int32 Index = 0; Index < 4; ++Index)
     {
@@ -807,14 +841,14 @@ void ABVFacilityBuilder::BuildFacilityShell()
             WestCross->ConfigureDoorWidth(400.0f);
             if (Level == 0)
                 MissileBayDoor = WestCross;
-            if (Level == 2)
-                WestCross->SetRequiresKeycard(true);
             SecurityDoors.Add(WestCross);
         }
         if (ABVSlidingDoor* EastCross = GetWorld()->SpawnActor<ABVSlidingDoor>(
             ABVSlidingDoor::StaticClass(), FVector(700, 0, Z), FRotator(0, 90, 0)))
         {
             EastCross->ConfigureDoorWidth(400.0f);
+            if (Level == 2)
+                EastCross->SetRequiresKeycard(true);
             SecurityDoors.Add(EastCross);
         }
     }
