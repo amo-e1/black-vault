@@ -1,5 +1,7 @@
 #include "BVGameMode.h"
 #include "BVPlayerCharacter.h"
+#include "BVPlayerController.h"
+#include "BVPlayerHUD.h"
 #include "BVFacilityBuilder.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerStart.h"
@@ -8,6 +10,8 @@
 ABVGameMode::ABVGameMode()
 {
     DefaultPawnClass = ABVPlayerCharacter::StaticClass();
+    PlayerControllerClass = ABVPlayerController::StaticClass();
+    HUDClass = ABVPlayerHUD::StaticClass();
 }
 
 void ABVGameMode::BeginPlay()

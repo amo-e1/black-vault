@@ -1,0 +1,38 @@
+#include "BVPlayerHUD.h"
+#include "BVControlConsole.h"
+#include "BVSlidingDoor.h"
+#include "BVElevator.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+
+void ABVPlayerHUD::DrawHUD()
+{
+    Super::DrawHUD();
+    if (!Canvas || !PlayerOwner || !GetWorld()) return;
+
+    const float CenterX = Canvas->ClipX * 0.5f;
+    const float CenterY = Canvas->ClipY * 0.5f;
+    if (GEngine && GEngine->GetSmallFont())
+        Canvas->DrawText(GEngine->GetSmallFont(), TEXT("+"), CenterX - 4.0f, CenterY - 8.0f);
+
+    FVector ViewLocation;
+    FRotator ViewRotation;
+    PlayerOwner->GetPlayerViewPoint(ViewLocation, ViewRotation);
+
+    const FVector TraceEnd = ViewLocation + ViewRotation.Vector() * 500.0f;
+    FHitResult Hit;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(BVHUDInteract), false);
+    const bool bHit = GetWorld()->LineTraceSingleByChannel(
+        Hit, ViewLocation, TraceEnd, ECC_Visibility, Params);
+
+    const bool bCanInteract = bHit && (
+        Cast<ABVControlConsole>(Hit.GetActor()) ||
+        Cast<ABVSlidingDoor>(Hit.GetActor()) ||
+        Cast<ABVElevator>(Hit.GetActor()));
+
+    if (bCanInteract && GEngine && GEngine->GetMediumFont())
+        Canvas->DrawText(GEngine->GetMediumFont(), TEXT("E  INTERACT"),
+            CenterX - 60.0f, Canvas->ClipY * 0.82f);
+}
