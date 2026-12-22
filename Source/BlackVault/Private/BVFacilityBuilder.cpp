@@ -124,6 +124,33 @@ UPointLightComponent* ABVFacilityBuilder::AddFacilityLight(const FVector& Locati
     return Light;
 }
 
+void ABVFacilityBuilder::AddCeilingFixture(const FVector& Location, float LengthCm, float WidthCm)
+{
+    static UMaterialInterface* Metal = LoadObject<UMaterialInterface>(
+        nullptr, TEXT("/Game/BVAssets/Materials/M_BV_DarkMetal.M_BV_DarkMetal"));
+    static UMaterialInterface* Glow = LoadObject<UMaterialInterface>(
+        nullptr, TEXT("/Game/BVAssets/Materials/M_BV_ScreenGlow.M_BV_ScreenGlow"));
+
+    // Recessed metal housing with a narrow luminous diffuser face.
+    UStaticMeshComponent* Housing = AddBlock(
+        Location, FVector(LengthCm / 100.0f, WidthCm / 100.0f, 0.08f),
+        FRotator::ZeroRotator, false);
+    if (Housing && Metal) Housing->SetMaterial(0, Metal);
+
+    UStaticMeshComponent* Diffuser = AddBlock(
+        Location + FVector(0, 0, -5.5f),
+        FVector(FMath::Max(50.0f, LengthCm - 24.0f) / 100.0f,
+            FMath::Max(20.0f, WidthCm - 18.0f) / 100.0f, 0.025f),
+        FRotator::ZeroRotator, false);
+    if (Diffuser && Glow)
+    {
+        Diffuser->SetMaterial(0, Glow);
+        Diffuser->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Diffuser->SetCanEverAffectNavigation(false);
+        CeilingDiffusers.Add(Diffuser);
+    }
+}
+
 UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, const FVector& Scale,
     const FString& Caption, const FVector& CameraLocation, const FRotator& CameraRotation)
 {
@@ -216,6 +243,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         bPowerOn = !bPowerOn;
         for (UPointLightComponent* Light : FacilityLights)
             if (Light) Light->SetVisibility(bPowerOn, true);
+        for (UStaticMeshComponent* Diffuser : CeilingDiffusers)
+            if (Diffuser) Diffuser->SetVisibility(bPowerOn, true);
         for (UPointLightComponent* Light : BackupLights)
             if (Light) Light->SetVisibility(!bPowerOn && bGeneratorOn, true);
         for (UStaticMeshComponent* Screen : MonitorPanels)
@@ -647,7 +676,7 @@ void ABVFacilityBuilder::BuildMountainApproach()
     {
         const float X = 2450.0f + Index * 750.0f;
         AddFacilityLight(FVector(X, 0, 455), 2800.0f, 720.0f);
-        AddBlock(FVector(X, 0, 520), FVector(0.9f, 1.7f, 0.08f), FRotator::ZeroRotator, false);
+        AddCeilingFixture(FVector(X, 0, 515), 170.0f, 85.0f);
     }
 
     ABVSlidingDoor* InnerGate = GetWorld()->SpawnActor<ABVSlidingDoor>(
@@ -844,6 +873,12 @@ void ABVFacilityBuilder::BuildFacilityShell()
         AddFacilityLight(FVector(0, 250, Z + 420), 3000.0f, 1000.0f);
         AddFacilityLight(FVector(-1400, 850, Z + 420), 2600.0f, 850.0f);
         AddFacilityLight(FVector(1400, -850, Z + 420), 2400.0f, 750.0f);
+
+        // Recessed linear fixtures sit between structural ceiling joists.
+        AddCeilingFixture(FVector(275, -950, Z + 515), 320.0f, 55.0f);
+        AddCeilingFixture(FVector(-275, 250, Z + 515), 320.0f, 55.0f);
+        AddCeilingFixture(FVector(-1375, 850, Z + 515), 260.0f, 50.0f);
+        AddCeilingFixture(FVector(1375, -850, Z + 515), 260.0f, 50.0f);
 
         if (ABVSlidingDoor* WestEntry = GetWorld()->SpawnActor<ABVSlidingDoor>(
             ABVSlidingDoor::StaticClass(), FVector(-300, 0, Z), FRotator::ZeroRotator))

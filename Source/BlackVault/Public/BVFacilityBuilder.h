@@ -30,6 +30,7 @@ protected:
 private:
     UPROPERTY() TObjectPtr<USceneComponent> SceneRoot;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FacilityLights;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> CeilingDiffusers;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> BackupLights;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> GeneratorIndicators;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> AlarmBeacons;
@@ -69,6 +70,7 @@ private:
     bool bCriticalEquipmentOn = true;
     bool HasFacilityPower() const { return bPowerOn || bGeneratorOn; }
     bool HasCriticalEquipmentPower() const { return HasFacilityPower() && bCriticalEquipmentOn; }
+    void AddCeilingFixture(const FVector& Location, float LengthCm, float WidthCm);
     UStaticMeshComponent* AddBlock(const FVector& Location, const FVector& Scale,
         const FRotator& Rotation = FRotator::ZeroRotator, bool bCollision = true);
     UPointLightComponent* AddFacilityLight(const FVector& Location, float Intensity, float Radius);
