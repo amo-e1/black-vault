@@ -1,6 +1,6 @@
 # BLACK VAULT - rebuild checkpoint
 
-The C++ greybox defines three underground levels, with 6m floor-to-floor spacing and approximately 5.4m clear height below each upper slab. The layout has a 6m-wide central spine, a 38m covered mountain access tunnel with two gates, desert apron, low kerbs, roadside reflectors and tunnel camera housings, separate secure rooms, a near full-shaft cargo elevator cabin, automatic sliding doors, a Level 1 command room, a Level 0 missile display bay, and Level 2 research and generator/utility spaces.
+The operations room has four server cabinets with front panels; research has instrument benches and equipment cabinets; crew support has two bunks and lockers; maintenance has tool cabinets and a service shelf. The C++ greybox defines three underground levels, with 6m floor-to-floor spacing and approximately 5.4m clear height below each upper slab. The layout has a 6m-wide central spine, a 38m covered mountain access tunnel with two gates, desert apron, low kerbs, roadside reflectors and tunnel camera housings, separate secure rooms, a near full-shaft cargo elevator cabin, automatic sliding doors, a Level 1 command room, a Level 0 missile display bay, and Level 2 research and generator/utility spaces.
 
 Interactive systems represented in code:
 - Facility lighting and elevator-cabin light: power on/off.

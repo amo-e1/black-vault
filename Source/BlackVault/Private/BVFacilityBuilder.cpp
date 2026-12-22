@@ -442,6 +442,110 @@ void ABVFacilityBuilder::BuildRoomInteriors()
     AddBlock(FVector(1050, -1120, FloorHeight + 110.0f), FVector(1.5f, 0.85f, 0.55f));
     AddBlock(FVector(1780, -1120, FloorHeight + 110.0f), FVector(1.5f, 0.85f, 0.55f));
     AddBlock(FVector(1450, -1220, FloorHeight + 110.0f), FVector(1.0f, 0.8f, 0.55f));
+
+    UMaterialInterface* EquipmentMetal = LoadObject<UMaterialInterface>(
+        nullptr, TEXT("/Game/BVAssets/Materials/M_BV_DarkMetal.M_BV_DarkMetal"));
+    UMaterialInterface* InterfaceGlow = LoadObject<UMaterialInterface>(
+        nullptr, TEXT("/Game/BVAssets/Materials/M_BV_ScreenGlow.M_BV_ScreenGlow"));
+
+    auto ApplyMetal = [EquipmentMetal](UStaticMeshComponent* Component)
+    {
+        if (Component && EquipmentMetal) Component->SetMaterial(0, EquipmentMetal);
+    };
+    auto ApplyGlow = [InterfaceGlow](UStaticMeshComponent* Component)
+    {
+        if (Component && InterfaceGlow) Component->SetMaterial(0, InterfaceGlow);
+    };
+
+    // Level 1 operations room: four server cabinets with front status panels and live indicator lamps.
+    for (int32 Index = 0; Index < 4; ++Index)
+    {
+        const float RackY = 260.0f + Index * 255.0f;
+        UStaticMeshComponent* Rack = AddBlock(
+            FVector(-1970, RackY, FloorHeight + 110), FVector(0.72f, 0.82f, 2.2f));
+        ApplyMetal(Rack);
+
+        UStaticMeshComponent* RackFace = AddBlock(
+            FVector(-1928, RackY, FloorHeight + 140), FVector(0.035f, 0.54f, 0.72f),
+            FRotator::ZeroRotator, false);
+        ApplyGlow(RackFace);
+
+        for (int32 Shelf = 0; Shelf < 3; ++Shelf)
+        {
+            UStaticMeshComponent* DriveTray = AddBlock(
+                FVector(-1925, RackY, FloorHeight + 85.0f + Shelf * 48.0f),
+                FVector(0.04f, 0.46f, 0.035f), FRotator::ZeroRotator, false);
+            ApplyMetal(DriveTray);
+        }
+
+        if (UPointLightComponent* RackIndicator = AddFacilityLight(
+            FVector(-1915, RackY - 18, FloorHeight + 175), 95.0f, 90.0f))
+            RackIndicator->SetLightColor(FLinearColor(0.08f, 0.95f, 0.35f));
+    }
+
+    // Level 2 research room: instrument benches and three tall equipment cabinets.
+    for (int32 Index = 0; Index < 3; ++Index)
+    {
+        const float CabinetY = 360.0f + Index * 360.0f;
+        UStaticMeshComponent* Cabinet = AddBlock(
+            FVector(1990, CabinetY, 2 * FloorHeight + 110), FVector(0.42f, 0.72f, 2.2f));
+        ApplyMetal(Cabinet);
+
+        UStaticMeshComponent* CabinetDisplay = AddBlock(
+            FVector(1965, CabinetY, 2 * FloorHeight + 145), FVector(0.035f, 0.42f, 0.34f),
+            FRotator::ZeroRotator, false);
+        ApplyGlow(CabinetDisplay);
+    }
+
+    for (int32 Index = 0; Index < 2; ++Index)
+    {
+        const float BenchX = 1250.0f + Index * 420.0f;
+        UStaticMeshComponent* LabBench = AddBlock(
+            FVector(BenchX, 360, 2 * FloorHeight + 48), FVector(1.8f, 0.72f, 0.18f));
+        ApplyMetal(LabBench);
+
+        UStaticMeshComponent* Instrument = AddBlock(
+            FVector(BenchX, 360, 2 * FloorHeight + 96), FVector(0.62f, 0.34f, 0.62f));
+        ApplyMetal(Instrument);
+
+        UStaticMeshComponent* InstrumentScreen = AddBlock(
+            FVector(BenchX, 323, 2 * FloorHeight + 133), FVector(0.46f, 0.035f, 0.24f),
+            FRotator::ZeroRotator, false);
+        ApplyGlow(InstrumentScreen);
+    }
+
+    // Level 1 crew-support room: two grounded bunks and wall-side personal lockers.
+    for (int32 Index = 0; Index < 2; ++Index)
+    {
+        const float BedX = 1210.0f + Index * 570.0f;
+        UStaticMeshComponent* BedBase = AddBlock(
+            FVector(BedX, -720, FloorHeight + 12), FVector(1.75f, 0.82f, 0.24f));
+        ApplyMetal(BedBase);
+
+        AddBlock(FVector(BedX, -720, FloorHeight + 34), FVector(1.62f, 0.74f, 0.16f));
+
+        UStaticMeshComponent* Locker = AddBlock(
+            FVector(BedX + 150, -1260, FloorHeight + 105), FVector(0.52f, 0.62f, 2.1f));
+        ApplyMetal(Locker);
+    }
+
+    // Lower maintenance bay: two tool cabinets, a service shelf and equipment labels.
+    for (int32 Index = 0; Index < 2; ++Index)
+    {
+        const float CabinetX = 1750.0f + Index * 280.0f;
+        UStaticMeshComponent* ToolCabinet = AddBlock(
+            FVector(CabinetX, -360, 110), FVector(0.75f, 0.58f, 1.9f));
+        ApplyMetal(ToolCabinet);
+
+        UStaticMeshComponent* CabinetLabel = AddBlock(
+            FVector(CabinetX, -330, 150), FVector(0.38f, 0.035f, 0.16f),
+            FRotator::ZeroRotator, false);
+        ApplyGlow(CabinetLabel);
+    }
+
+    UStaticMeshComponent* ServiceShelf = AddBlock(
+        FVector(1120, -1380, 105), FVector(2.6f, 0.42f, 1.85f));
+    ApplyMetal(ServiceShelf);
 }
 
 void ABVFacilityBuilder::AddExteriorRock(const TCHAR* AssetPath, const FVector& Location,

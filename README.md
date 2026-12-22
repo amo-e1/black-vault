@@ -13,6 +13,7 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 - Collectible security keycard in the lower intake corridor; a restricted Level 2 west-side door rejects access until the card is collected, with a physical reader and amber/green/red status light.
 - Facility power, backup generator, ventilation fans, emergency lights and flashing alarm controls.
 - Command-room monitor wall uses four live low-resolution SceneCapture feeds and can be switched on/off.
+- Operations room includes four server cabinets with emissive status panels; the research room has instrument benches/cabinets; crew support has bunks and personal lockers; maintenance has tool storage.
 - Optional original material set: matte concrete, dark industrial metal, translucent tinted glass and emissive screen surfaces. Run `Tools/unreal/create_facility_materials.py` in Unreal Editor to create and apply them on the next launch.
 - Decorative missile display props can be shown/hidden.
 - Vehicle bay with configurable vehicle-Pawn entry and F-key exit flow (requires importing and linking a vehicle Blueprint).
