@@ -11,7 +11,7 @@ A first-person underground facility simulation with a concealed Saudi desert/mou
 - Unreal Engine 5.4 C++ project structure and first-person character.
 - WASD and arrow-key movement, mouse look, sprint, and E-key interaction.
 - Three-level facility greybox with a central circulation spine, secure wings, and an open elevator shaft.
-- Elevator platform with a landing call panel on each floor, an in-car next-floor panel, and movement-base support for a character standing on it.
+- Three-sided elevator cabin with a moving roof/walls, cabin light, floor-call controls, and movement-base support for a character standing on the platform.
 - Landing safety gates that remain locked while the lift is away or moving.
 - Sliding access doors that open on approach and can be manually held open.
 - Global security lockdown that locks the sliding doors.
@@ -21,7 +21,7 @@ A first-person underground facility simulation with a concealed Saudi desert/mou
 
 ## What is still placeholder or not implemented
 
-This is not GTA V, not photorealistic, and not yet a finished playable release. The architecture, doors, consoles, screens, lift car, and display models still use Unreal Engine BasicShapes. Door panels are opaque; monitor labels are not live camera feeds; the missile models are display props only. The concealed mountain entrance, production materials, detailed room props, real vehicle/garage interaction, animations, sound, and final art pass are not yet complete.
+This is not GTA V, not photorealistic, and not yet a finished playable release. The architecture, doors, consoles, screens, lift cabin, and display models still use Unreal Engine BasicShapes. Door and cabin panels are opaque; monitor labels are not live camera feeds; the missile models are display props only. The concealed mountain entrance, final room furnishings, drivable vehicle, animations, sound, and final art pass are not yet complete.
 
 ## External asset leads
 

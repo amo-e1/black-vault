@@ -7,6 +7,7 @@ class ABVSlidingDoor;
 class USceneComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
+class UPointLightComponent;
 
 UCLASS()
 class BLACKVAULT_API ABVElevator : public AActor
@@ -24,6 +25,7 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> LiftPlatform;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> CabinCallPanel;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UTextRenderComponent> CabinCallText;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UPointLightComponent> CabinLight;
     UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> CabinParts;
     UPROPERTY() TArray<TObjectPtr<ABVSlidingDoor>> LandingDoors;
     TArray<FVector> CabinPartOffsets;

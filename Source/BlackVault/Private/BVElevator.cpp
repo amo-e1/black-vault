@@ -3,6 +3,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -17,19 +18,21 @@ ABVElevator::ABVElevator()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     if (Cube.Succeeded())
     {
+        UStaticMesh* CubeAsset = Cube.Object;
+
         LiftPlatform = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LiftPlatform"));
         LiftPlatform->SetupAttachment(SceneRoot);
-        LiftPlatform->SetStaticMesh(Cube.Object);
+        LiftPlatform->SetStaticMesh(CubeAsset);
         LiftPlatform->SetMobility(EComponentMobility::Movable);
         LiftPlatform->SetRelativeScale3D(FVector(4.5f, 4.5f, 0.15f));
         LiftPlatform->SetCollisionProfileName(TEXT("BlockAll"));
         LiftPlatform->SetCanEverAffectNavigation(false);
 
-        auto AddCabinPart = [this, Cube](const TCHAR* Name, const FVector& Offset, const FVector& Scale)
+        auto AddCabinPart = [this, CubeAsset](const TCHAR* Name, const FVector& Offset, const FVector& Scale)
         {
             UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(Name);
             Part->SetupAttachment(SceneRoot);
-            Part->SetStaticMesh(Cube.Object);
+            Part->SetStaticMesh(CubeAsset);
             Part->SetMobility(EComponentMobility::Movable);
             Part->SetRelativeLocation(Offset);
             Part->SetRelativeScale3D(Scale);
@@ -46,11 +49,19 @@ ABVElevator::ABVElevator()
 
         CabinCallPanel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CabinCallPanel"));
         CabinCallPanel->SetupAttachment(SceneRoot);
-        CabinCallPanel->SetStaticMesh(Cube.Object);
+        CabinCallPanel->SetStaticMesh(CubeAsset);
         CabinCallPanel->SetMobility(EComponentMobility::Movable);
         CabinCallPanel->SetRelativeScale3D(FVector(0.06f, 0.38f, 0.52f));
         CabinCallPanel->SetCollisionProfileName(TEXT("BlockAll"));
     }
+
+    CabinLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("CabinCeilingLight"));
+    CabinLight->SetupAttachment(SceneRoot);
+    CabinLight->SetMobility(EComponentMobility::Movable);
+    CabinLight->SetIntensity(4200.0f);
+    CabinLight->SetAttenuationRadius(650.0f);
+    CabinLight->SetLightColor(FLinearColor(0.78f, 0.88f, 1.0f));
+    CabinLight->SetCastShadows(false);
 
     CabinCallText = CreateDefaultSubobject<UTextRenderComponent>(TEXT("CabinCallText"));
     CabinCallText->SetupAttachment(SceneRoot);
@@ -83,7 +94,6 @@ void ABVElevator::Tick(float DeltaSeconds)
     if (!LiftPlatform) return;
 
     const float LiftZ = LiftPlatform->GetRelativeLocation().Z;
-
     for (int32 Index = 0; Index < LandingDoors.Num(); ++Index)
     {
         if (LandingDoors[Index])
@@ -100,6 +110,8 @@ void ABVElevator::Tick(float DeltaSeconds)
         CabinCallPanel->SetRelativeLocation(FVector(180, -150, LiftZ + 120));
     if (CabinCallText)
         CabinCallText->SetRelativeLocation(FVector(178, -153, LiftZ + 125));
+    if (CabinLight)
+        CabinLight->SetRelativeLocation(FVector(0, 0, LiftZ + 225));
 
     if (ACharacter* Player = UGameplayStatics::GetPlayerCharacter(this, 0))
     {
