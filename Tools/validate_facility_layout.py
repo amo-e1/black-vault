@@ -257,6 +257,8 @@ require(player, "Elevator->Interact(Hit.GetComponent())", "player sends exact ca
 require(player, 'BindAction("Crouch", IE_Pressed, this, &ABVPlayerCharacter::StartCrouch)', "hold crouch input starts crouching")
 require(player, 'BindAction("Crouch", IE_Released, this, &ABVPlayerCharacter::StopCrouch)', "release crouch input restores standing")
 require(player, "bCanCrouch = true", "player movement enables crouching")
+require(player, "FVector(0.0f, 0.0f, 38.0f)", "first-person camera lowers during crouch")
+require(player, "FVector(0.0f, 0.0f, 64.0f)", "first-person camera restores standing eye height")
 require(elevator, "if (!bMoving || !bOperational) return;", "elevator power interlock")
 require(elevator, "SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[Index])", "landing interlock")
 
