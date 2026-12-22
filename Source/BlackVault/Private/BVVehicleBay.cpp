@@ -91,11 +91,12 @@ void ABVVehicleBay::Interact(ACharacter* Character)
         FVector::OneVector);
 
     FActorSpawnParameters SpawnParams;
-    SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+    // Never force a vehicle into a wall or another parked object.
+    SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
     APawn* Vehicle = GetWorld()->SpawnActor<APawn>(LoadedVehicleClass, SpawnTransform, SpawnParams);
     if (!Vehicle)
     {
-        SetDisplay(TEXT("VEHICLE SPAWN FAILED"));
+        SetDisplay(TEXT("VEHICLE BAY BLOCKED / CLEAR PARKING PAD"));
         return;
     }
 
