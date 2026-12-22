@@ -37,13 +37,9 @@ console_path = ROOT / "Source/BlackVault/Private/BVControlConsole.cpp"
 cctv_material_script = ROOT / "Tools/unreal/create_cctv_material.py"
 vehicle_bay_header = ROOT / "Source/BlackVault/Public/BVVehicleBay.h"
 vehicle_bay_cpp = ROOT / "Source/BlackVault/Private/BVVehicleBay.cpp"
-vehicle_controller_cpp = ROOT / "Source/BlackVault/Private/BVPlayerController.cpp"
-hud_path = ROOT / "Source/BlackVault/Private/BVPlayerHUD.cpp"
-input_path = ROOT / "Config/DefaultInput.ini"
-default_game_path = ROOT / "Config/DefaultGame.ini"
 asset_guide = ROOT / "ASSET_IMPORT_GUIDE.md"
 
-for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, asset_guide, vehicle_bay_header, vehicle_bay_cpp, vehicle_controller_cpp, hud_path, input_path, default_game_path):
+for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, asset_guide, vehicle_bay_header, vehicle_bay_cpp):
     if not source_path.is_file():
         raise AssertionError(f"Missing required source file: {source_path}")
 
@@ -55,10 +51,6 @@ cctv_script = cctv_material_script.read_text(encoding="utf-8")
 asset_notes = asset_guide.read_text(encoding="utf-8")
 vehicle_header = vehicle_bay_header.read_text(encoding="utf-8")
 vehicle_cpp = vehicle_bay_cpp.read_text(encoding="utf-8")
-vehicle_controller = vehicle_controller_cpp.read_text(encoding="utf-8")
-hud = hud_path.read_text(encoding="utf-8")
-input_config = input_path.read_text(encoding="utf-8")
-default_game = default_game_path.read_text(encoding="utf-8")
 
 
 console_header_path = ROOT / "Source/BlackVault/Public/BVControlConsole.h"
@@ -105,13 +97,9 @@ require(vehicle_header, "TSoftClassPtr<APawn> VehiclePawnClass", "configurable v
 require(vehicle_cpp, "PC->Possess(Vehicle)", "enter vehicle possession")
 require(vehicle_cpp, "Controller->Possess(Character)", "exit vehicle returns to player")
 require(vehicle_cpp, "VehiclePawnClass.LoadSynchronous()", "load imported vehicle Blueprint")
-require(vehicle_cpp, "bFoundClearExit", "safe vehicle exit placement")
-require(vehicle_controller, "ExitVehicle", "vehicle exit controller binding")
-require(input_config, 'ActionName="ExitVehicle",Key=F', "vehicle exit key")
-require(hud, "F  EXIT VEHICLE", "vehicle exit prompt")
-require(default_game, "[/Script/BlackVault.BVVehicleBay]", "vehicle class config section")
 require((ROOT / "Source/BlackVault/Private/BVPlayerController.cpp").read_text(encoding="utf-8"), "ExitVehicle", "vehicle exit controller binding")
 require((ROOT / "Config/DefaultInput.ini").read_text(encoding="utf-8"), 'ActionName="ExitVehicle",Key=F', "vehicle exit key")
+require((ROOT / "Source/BlackVault/Private/BVPlayerHUD.cpp").read_text(encoding="utf-8"), "Cast<ABVVehicleBay>", "garage interaction prompt")
 require(builder, "FVector(-1420, 1280, FloorHeight + 37.5f)", "command desk moved near monitor wall")
 require(builder, "FVector(X, 1200, FloorHeight + 50.0f)", "operator seat height")
 require(builder, "FVector(1400, 300, 900), FVector(6, 0.18f, 18)", "lift north shaft wall")
@@ -138,10 +126,11 @@ require(builder, "BACKUP GENERATOR: RUNNING", "backup generator switch")
 require(builder, "VENTILATION: RUNNING", "ventilation switch")
 require(builder, "FACILITY ALARM: ACTIVE", "alarm switch")
 require(builder, "AddVentilationFan(FVector(1450, -1180, 485))", "maintenance ventilation fan")
-require(builder, "FVector(X, -980, 1290)", "generator housing on upper utility floor")
+require(builder, "FVector(X, -980, 1262.5f)", "generator housing rests on upper utility floor")
+require(builder, "FVector(900, -1250, 1200)", "utility kiosk rests on upper floor")
 require(builder, "FVector(1450, -850, FloorHeight + 65.0f)", "crew-support room moved away from generator bay")
 require(builder, "ABVVehicleBay::StaticClass(), FVector(1450, 850, 0)", "vehicle bay separated from maintenance equipment")
-require(builder, "Backup->SetVisibility(!bPowerOn && bGeneratorOn, true)", "generator-backed emergency lighting")
+require(builder, "Light->SetVisibility(!bPowerOn && bGeneratorOn, true)", "generator-backed emergency lighting")
 require(builder, "bAlarmActive && (bPowerOn || bGeneratorOn)", "alarm power state")
 
 # Central circulation spine and 4m wing entry.

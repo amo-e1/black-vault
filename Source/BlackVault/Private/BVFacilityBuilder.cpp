@@ -298,8 +298,8 @@ void ABVFacilityBuilder::BuildUtilitySystems()
     for (int32 Index = 0; Index < 2; ++Index)
     {
         const float X = 1320.0f + Index * 520.0f;
-        AddBlock(FVector(X, -980, 1290), FVector(3.0f, 1.1f, 1.25f));
-        AddBlock(FVector(X, -1160, 1310), FVector(0.42f, 0.42f, 1.1f));
+        AddBlock(FVector(X, -980, 1262.5f), FVector(3.0f, 1.1f, 1.25f));
+        AddBlock(FVector(X, -1160, 1255.0f), FVector(0.42f, 0.42f, 1.1f));
         UPointLightComponent* Indicator = NewObject<UPointLightComponent>(this);
         AddInstanceComponent(Indicator);
         Indicator->SetupAttachment(SceneRoot);
@@ -497,9 +497,9 @@ void ABVFacilityBuilder::BuildFacilityShell()
         ABVVehicleBay::StaticClass(), FVector(1450, 850, 0), FRotator::ZeroRotator);
 
     // Main control room is on the upper operations level, beside its monitor wall.
-    SpawnControl(EBVControlType::Generator, TEXT("BACKUP GENERATOR"), FVector(900, -1250, 1275));
-    SpawnControl(EBVControlType::Ventilation, TEXT("VENTILATION SYSTEM"), FVector(1200, -1250, 1275));
-    SpawnControl(EBVControlType::Alarm, TEXT("FACILITY ALARM"), FVector(1500, -1250, 1275));
+    SpawnControl(EBVControlType::Generator, TEXT("BACKUP GENERATOR"), FVector(900, -1250, 1200));
+    SpawnControl(EBVControlType::Ventilation, TEXT("VENTILATION SYSTEM"), FVector(1200, -1250, 1200));
+    SpawnControl(EBVControlType::Alarm, TEXT("FACILITY ALARM"), FVector(1500, -1250, 1200));
     SpawnControl(EBVControlType::Power, TEXT("FACILITY POWER"), FVector(-1780, 1280, FloorHeight + 75.0f));
     SpawnControl(EBVControlType::Displays, TEXT("MONITOR WALL"), FVector(-1540, 1280, FloorHeight + 75.0f));
     SpawnControl(EBVControlType::Security, TEXT("SECURITY LOCKDOWN"), FVector(-1300, 1280, FloorHeight + 75.0f));
