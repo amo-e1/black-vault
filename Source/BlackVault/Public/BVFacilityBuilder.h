@@ -24,9 +24,9 @@ private:
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MissileProps;
     UPROPERTY() TArray<TObjectPtr<class ABVSlidingDoor>> SecurityDoors;
     UPROPERTY() TObjectPtr<class ABVElevator> MainElevator;
-    UStaticMesh* CubeMesh = nullptr;
-    UStaticMesh* CylinderMesh = nullptr;
-    UStaticMesh* ConeMesh = nullptr;
+    UPROPERTY() TObjectPtr<UStaticMesh> CubeMesh = nullptr;
+    UPROPERTY() TObjectPtr<UStaticMesh> CylinderMesh = nullptr;
+    UPROPERTY() TObjectPtr<UStaticMesh> ConeMesh = nullptr;
     bool bPowerOn = true;
     bool bDisplaysOn = true;
     bool bSecurityLocked = false;

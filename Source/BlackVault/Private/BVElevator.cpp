@@ -1,6 +1,10 @@
 #include "BVElevator.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 ABVElevator::ABVElevator()
 {
@@ -32,8 +36,28 @@ void ABVElevator::BeginPlay()
 void ABVElevator::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (!bMoving || !LiftPlatform) return;
+    if (!LiftPlatform) return;
 
+    // Keep the character movement base assigned while standing squarely on the lift.
+    if (ACharacter* Player = UGameplayStatics::GetPlayerCharacter(this, 0))
+    {
+        const FVector PlayerLocation = Player->GetActorLocation();
+        const float PlayerBottom = PlayerLocation.Z - Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+        const FVector PlatformLocation = LiftPlatform->GetComponentLocation();
+        const FVector PlatformExtent = LiftPlatform->Bounds.BoxExtent;
+        const float PlatformTop = PlatformLocation.Z + PlatformExtent.Z;
+        const float SafeHalfWidthX = FMath::Max(0.0f, PlatformExtent.X - 50.0f);
+        const float SafeHalfWidthY = FMath::Max(0.0f, PlatformExtent.Y - 50.0f);
+
+        if (FMath::Abs(PlayerBottom - PlatformTop) < 28.0f
+            && FMath::Abs(PlayerLocation.X - PlatformLocation.X) < SafeHalfWidthX
+            && FMath::Abs(PlayerLocation.Y - PlatformLocation.Y) < SafeHalfWidthY)
+        {
+            Player->GetCharacterMovement()->SetBase(LiftPlatform, NAME_None, false);
+        }
+    }
+
+    if (!bMoving) return;
     const FVector Target(0, 0, TargetFloor * 1000.0f);
     const FVector Next = FMath::VInterpConstantTo(
         LiftPlatform->GetRelativeLocation(), Target, DeltaSeconds, 260.0f);
