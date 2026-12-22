@@ -232,7 +232,69 @@ void ABVFacilityBuilder::SpawnControl(EBVControlType Type, const TCHAR* Label,
         ? FRotator(0, 270, 0) : FRotator::ZeroRotator;
     if (ABVControlConsole* Console = GetWorld()->SpawnActor<ABVControlConsole>(
         ABVControlConsole::StaticClass(), Location, Facing))
+    {
         Console->Configure(this, Type, FText::FromString(FString(Label)), ElevatorFloor);
+        ControlConsoles.Add(Console);
+        Console->UpdateStatus(GetControlStatus(Type, ElevatorFloor));
+    }
+}
+
+FString ABVFacilityBuilder::GetControlStatus(EBVControlType Type, int32 ElevatorFloor) const
+{
+    switch (Type)
+    {
+    case EBVControlType::Power:
+        return bPowerOn ? TEXT("FACILITY POWER: ONLINE") : TEXT("FACILITY POWER: OFFLINE");
+    case EBVControlType::Displays:
+        if (!bDisplaysOn) return TEXT("MONITOR WALL: STANDBY");
+        return HasCriticalEquipmentPower()
+            ? TEXT("MONITOR WALL: ONLINE")
+            : TEXT("MONITOR WALL: NO SUPPLY");
+    case EBVControlType::Security:
+        return bSecurityLocked
+            ? TEXT("SECURITY: LOCKDOWN ACTIVE")
+            : TEXT("SECURITY: RELEASED");
+    case EBVControlType::MissileBay:
+        if (bSecurityLocked) return TEXT("MISSILE BAY: LOCKDOWN ACTIVE");
+        return bMissileBayOpen
+            ? TEXT("MISSILE BAY: OPEN")
+            : TEXT("MISSILE BAY: SEALED");
+    case EBVControlType::Generator:
+        if (!bGeneratorOn) return TEXT("BACKUP GENERATOR: STANDBY");
+        return bPowerOn
+            ? TEXT("BACKUP GENERATOR: RUNNING / STANDBY")
+            : TEXT("BACKUP GENERATOR: RUNNING / SUPPLYING");
+    case EBVControlType::Ventilation:
+        if (!bVentilationOn) return TEXT("VENTILATION: STOPPED");
+        return HasFacilityPower()
+            ? TEXT("VENTILATION: RUNNING")
+            : TEXT("VENTILATION: NO SUPPLY");
+    case EBVControlType::Alarm:
+        if (!bAlarmActive) return TEXT("FACILITY ALARM: CLEARED");
+        return HasFacilityPower()
+            ? TEXT("FACILITY ALARM: ACTIVE")
+            : TEXT("ALARM ARMED / NO POWER");
+    case EBVControlType::CriticalEquipment:
+        if (!bCriticalEquipmentOn) return TEXT("CRITICAL EQUIPMENT BUS: DISABLED");
+        return HasFacilityPower()
+            ? TEXT("CRITICAL EQUIPMENT BUS: ENABLED")
+            : TEXT("CRITICAL EQUIPMENT BUS: NO SUPPLY");
+    case EBVControlType::Elevator:
+        return MainElevator && MainElevator->IsOperational()
+            ? TEXT("ELEVATOR: READY")
+            : TEXT("ELEVATOR POWER OFF");
+    }
+    return TEXT("UNKNOWN CONTROL");
+}
+
+void ABVFacilityBuilder::RefreshControlConsoleStatuses()
+{
+    for (ABVControlConsole* Console : ControlConsoles)
+    {
+        if (!Console) continue;
+        Console->UpdateStatus(GetControlStatus(
+            Console->GetControlType(), Console->GetElevatorFloor()));
+    }
 }
 
 FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFloor)
@@ -257,18 +319,21 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
             if (Door) Door->SetPowered(HasFacilityPower());
         if (MainElevator) MainElevator->SetCabinPowerEnabled(HasFacilityPower());
         RefreshCriticalEquipmentPower();
-        return bPowerOn ? TEXT("FACILITY POWER: ONLINE") : TEXT("FACILITY POWER: OFFLINE");
+        RefreshControlConsoleStatuses();
+        return GetControlStatus(Type, ElevatorFloor);
     case EBVControlType::Displays:
         bDisplaysOn = !bDisplaysOn;
         RefreshCriticalEquipmentPower();
-        return bDisplaysOn ? TEXT("MONITOR WALL: ONLINE") : TEXT("MONITOR WALL: STANDBY");
+        RefreshControlConsoleStatuses();
+        return GetControlStatus(Type, ElevatorFloor);
     case EBVControlType::Security:
         bSecurityLocked = !bSecurityLocked;
         for (ABVSlidingDoor* Door : SecurityDoors)
             if (Door) Door->SetLocked(bSecurityLocked);
         if (MissileBayDoor)
             MissileBayDoor->SetLocked(bSecurityLocked || !bMissileBayOpen);
-        return bSecurityLocked ? TEXT("SECURITY LOCKDOWN: ACTIVE") : TEXT("SECURITY LOCKDOWN: RELEASED");
+        RefreshControlConsoleStatuses();
+        return GetControlStatus(Type, ElevatorFloor);
     case EBVControlType::MissileBay:
         bMissileBayOpen = !bMissileBayOpen;
         for (UStaticMeshComponent* Part : MissileProps)
@@ -279,7 +344,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
             MissileBayDoor->SetDoorStatus(
                 bMissileBayOpen ? TEXT("MISSILE BAY / ACCESS GRANTED") : TEXT("MISSILE BAY / SEALED"));
         }
-        return bMissileBayOpen ? TEXT("MISSILE BAY: OPEN") : TEXT("MISSILE BAY: SEALED");
+        RefreshControlConsoleStatuses();
+        return GetControlStatus(Type, ElevatorFloor);
     case EBVControlType::Generator:
         bGeneratorOn = !bGeneratorOn;
         for (UPointLightComponent* Light : GeneratorIndicators)
@@ -296,22 +362,24 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
             if (Door) Door->SetPowered(HasFacilityPower());
         if (MainElevator) MainElevator->SetCabinPowerEnabled(HasFacilityPower());
         RefreshCriticalEquipmentPower();
-        return bGeneratorOn ? TEXT("BACKUP GENERATOR: RUNNING") : TEXT("BACKUP GENERATOR: STANDBY");
+        RefreshControlConsoleStatuses();
+        return GetControlStatus(Type, ElevatorFloor);
     case EBVControlType::Ventilation:
         bVentilationOn = !bVentilationOn;
-        return bVentilationOn ? TEXT("VENTILATION: RUNNING") : TEXT("VENTILATION: STOPPED");
+        RefreshControlConsoleStatuses();
+        return GetControlStatus(Type, ElevatorFloor);
     case EBVControlType::Alarm:
         bAlarmActive = !bAlarmActive;
         bAlarmFlashPhase = bAlarmActive;
         for (UPointLightComponent* Beacon : AlarmBeacons)
             if (Beacon) Beacon->SetVisibility(bAlarmActive && HasFacilityPower(), true);
-        return bAlarmActive ? TEXT("FACILITY ALARM: ACTIVE") : TEXT("FACILITY ALARM: CLEARED");
+        RefreshControlConsoleStatuses();
+        return GetControlStatus(Type, ElevatorFloor);
     case EBVControlType::CriticalEquipment:
         bCriticalEquipmentOn = !bCriticalEquipmentOn;
         RefreshCriticalEquipmentPower();
-        return bCriticalEquipmentOn
-            ? TEXT("CRITICAL EQUIPMENT BUS: ENABLED")
-            : TEXT("CRITICAL EQUIPMENT BUS: DISABLED");
+        RefreshControlConsoleStatuses();
+        return GetControlStatus(Type, ElevatorFloor);
     case EBVControlType::Elevator:
         if (!MainElevator || !MainElevator->IsOperational()) return TEXT("ELEVATOR POWER OFF");
         MainElevator->CallElevator(ElevatorFloor);

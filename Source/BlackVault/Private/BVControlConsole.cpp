@@ -132,7 +132,7 @@ void ABVControlConsole::SetDisplay(const FString& Message)
     if (!StatusLight) return;
 
     const bool bFault = Message.Contains(TEXT("DENIED"), ESearchCase::IgnoreCase)
-        || Message.Contains(TEXT("LOCKDOWN: ACTIVE"), ESearchCase::IgnoreCase)
+        || Message.Contains(TEXT("LOCKDOWN"), ESearchCase::IgnoreCase)
         || Message.Contains(TEXT("OFFLINE"), ESearchCase::IgnoreCase)
         || Message.Contains(TEXT("POWER OFF"), ESearchCase::IgnoreCase)
         || Message.Contains(TEXT("SEALED"), ESearchCase::IgnoreCase)

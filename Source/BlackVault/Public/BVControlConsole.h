@@ -35,6 +35,9 @@ public:
     void Configure(ABVFacilityBuilder* InFacility, EBVControlType InType,
         const FText& InLabel, int32 InElevatorFloor = INDEX_NONE);
     void Interact();
+    EBVControlType GetControlType() const { return ControlType; }
+    int32 GetElevatorFloor() const { return ElevatorFloor; }
+    void UpdateStatus(const FString& Message) { SetDisplay(Message); }
 
 private:
     UPROPERTY(VisibleAnywhere)

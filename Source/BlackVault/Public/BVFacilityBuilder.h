@@ -30,6 +30,7 @@ protected:
 private:
     UPROPERTY() TObjectPtr<USceneComponent> SceneRoot;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FacilityLights;
+    UPROPERTY() TArray<TObjectPtr<ABVControlConsole>> ControlConsoles;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> CeilingDiffusers;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> BackupLights;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BackupLightLenses;
@@ -86,6 +87,8 @@ private:
         const FRotator& Rotation, const FVector& Scale);
     void BuildRoomInteriors();
     void RefreshCriticalEquipmentPower();
+    FString GetControlStatus(EBVControlType Type, int32 ElevatorFloor = INDEX_NONE) const;
+    void RefreshControlConsoleStatuses();
     void BuildMissileBay();
     void BuildUtilitySystems();
     USceneComponent* AddVentilationFan(const FVector& Location);
