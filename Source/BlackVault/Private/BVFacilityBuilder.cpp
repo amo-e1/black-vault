@@ -52,6 +52,27 @@ void ABVFacilityBuilder::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
+    // Refresh the remote elevator console readouts only when its state changes.
+    if (MainElevator)
+    {
+        const int32 CurrentFloor = MainElevator->GetCurrentFloor();
+        const int32 TargetFloor = MainElevator->GetTargetFloor();
+        const bool bMoving = MainElevator->IsMoving();
+        const bool bOperational = MainElevator->IsOperational();
+
+        if (CurrentFloor != LastConsoleElevatorFloor
+            || TargetFloor != LastConsoleElevatorTarget
+            || bMoving != bLastConsoleElevatorMoving
+            || bOperational != bLastConsoleElevatorOperational)
+        {
+            LastConsoleElevatorFloor = CurrentFloor;
+            LastConsoleElevatorTarget = TargetFloor;
+            bLastConsoleElevatorMoving = bMoving;
+            bLastConsoleElevatorOperational = bOperational;
+            RefreshControlConsoleStatuses();
+        }
+    }
+
     if (bVentilationOn && HasFacilityPower())
     {
         for (USceneComponent* Rotor : VentilationRotors)
@@ -280,9 +301,22 @@ FString ABVFacilityBuilder::GetControlStatus(EBVControlType Type, int32 Elevator
             ? TEXT("CRITICAL EQUIPMENT BUS: ENABLED")
             : TEXT("CRITICAL EQUIPMENT BUS: NO SUPPLY");
     case EBVControlType::Elevator:
-        return MainElevator && MainElevator->IsOperational()
-            ? TEXT("ELEVATOR: READY")
-            : TEXT("ELEVATOR POWER OFF");
+        if (!MainElevator || !MainElevator->IsOperational())
+            return TEXT("ELEVATOR POWER OFF");
+        if (MainElevator->IsMoving())
+        {
+            const int32 RequestedFloor = MainElevator->GetTargetFloor();
+            const TCHAR* Destination = RequestedFloor == 0 ? TEXT("G")
+                : (RequestedFloor == 1 ? TEXT("01") : TEXT("02"));
+            return FString::Printf(TEXT("ELEVATOR: TRAVELLING TO %s"), Destination);
+        }
+        else
+        {
+            const int32 CurrentFloor = MainElevator->GetCurrentFloor();
+            const TCHAR* FloorName = CurrentFloor == 0 ? TEXT("G")
+                : (CurrentFloor == 1 ? TEXT("01") : TEXT("02"));
+            return FString::Printf(TEXT("ELEVATOR: FLOOR %s / READY"), FloorName);
+        }
     }
     return TEXT("UNKNOWN CONTROL");
 }
@@ -383,7 +417,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
     case EBVControlType::Elevator:
         if (!MainElevator || !MainElevator->IsOperational()) return TEXT("ELEVATOR POWER OFF");
         MainElevator->CallElevator(ElevatorFloor);
-        return TEXT("ELEVATOR REQUEST SENT");
+        RefreshControlConsoleStatuses();
+        return GetControlStatus(Type, ElevatorFloor);
     }
     return TEXT("UNKNOWN CONTROL");
 }

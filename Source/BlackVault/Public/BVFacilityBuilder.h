@@ -70,6 +70,10 @@ private:
     bool bVentilationOn = true;
     bool bAlarmActive = false;
     bool bCriticalEquipmentOn = true;
+    int32 LastConsoleElevatorFloor = INDEX_NONE;
+    int32 LastConsoleElevatorTarget = INDEX_NONE;
+    bool bLastConsoleElevatorMoving = false;
+    bool bLastConsoleElevatorOperational = false;
     bool HasFacilityPower() const { return bPowerOn || bGeneratorOn; }
     bool HasCriticalEquipmentPower() const { return HasFacilityPower() && bCriticalEquipmentOn; }
     void AddCeilingFixture(const FVector& Location, float LengthCm, float WidthCm);

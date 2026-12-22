@@ -37,7 +37,7 @@ public:
     void Interact();
     EBVControlType GetControlType() const { return ControlType; }
     int32 GetElevatorFloor() const { return ElevatorFloor; }
-    void UpdateStatus(const FString& Message) { SetDisplay(Message); }
+    void UpdateStatus(const FString& Message);
 
 private:
     UPROPERTY(VisibleAnywhere)
@@ -74,6 +74,7 @@ private:
     EBVControlType ControlType = EBVControlType::Power;
     int32 ElevatorFloor = INDEX_NONE;
     FText ConsoleLabel;
+    FString LastStatusMessage;
 
     void SetDisplay(const FString& Message);
 };

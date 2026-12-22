@@ -126,8 +126,15 @@ void ABVControlConsole::Interact()
     SetDisplay(Facility->OperateControl(ControlType, ElevatorFloor));
 }
 
+void ABVControlConsole::UpdateStatus(const FString& Message)
+{
+    if (LastStatusMessage == Message) return;
+    SetDisplay(Message);
+}
+
 void ABVControlConsole::SetDisplay(const FString& Message)
 {
+    LastStatusMessage = Message;
     if (DisplayText) DisplayText->SetText(FText::FromString(Message));
     if (!StatusLight) return;
 

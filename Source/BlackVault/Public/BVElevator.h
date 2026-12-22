@@ -21,6 +21,9 @@ public:
     void Interact(UPrimitiveComponent* HitComponent);
     void SetCabinPowerEnabled(bool bEnabled);
     bool IsOperational() const { return bOperational; }
+    int32 GetCurrentFloor() const { return CurrentFloor; }
+    int32 GetTargetFloor() const { return TargetFloor; }
+    bool IsMoving() const { return bMoving; }
     void RegisterLandingDoor(ABVSlidingDoor* Door, int32 FloorIndex);
 protected:
     virtual void BeginPlay() override;
