@@ -1,0 +1,56 @@
+#include "BVPlayerCharacter.h"
+#include "BVSlidingDoor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Engine/World.h"
+
+ABVPlayerCharacter::ABVPlayerCharacter()
+{
+    PrimaryActorTick.bCanEverTick = false;
+    GetCapsuleComponent()->InitCapsuleSize(42.0f, 96.0f);
+    FirstPersonCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FirstPersonCamera"));
+    FirstPersonCamera->SetupAttachment(GetCapsuleComponent());
+    FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
+    FirstPersonCamera->bUsePawnControlRotation = true;
+    bUseControllerRotationYaw = true;
+    GetCharacterMovement()->bOrientRotationToMovement = false;
+    GetCharacterMovement()->MaxWalkSpeed = 360.0f;
+}
+
+void ABVPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
+{
+    Super::SetupPlayerInputComponent(Input);
+    Input->BindAxis("MoveForward", this, &ABVPlayerCharacter::MoveForward);
+    Input->BindAxis("MoveRight", this, &ABVPlayerCharacter::MoveRight);
+    Input->BindAxis("Turn", this, &ABVPlayerCharacter::Turn);
+    Input->BindAxis("LookUp", this, &ABVPlayerCharacter::LookUp);
+    Input->BindAction("Interact", IE_Pressed, this, &ABVPlayerCharacter::Interact);
+    Input->BindAction("Sprint", IE_Pressed, this, &ABVPlayerCharacter::StartSprint);
+    Input->BindAction("Sprint", IE_Released, this, &ABVPlayerCharacter::StopSprint);
+}
+
+void ABVPlayerCharacter::MoveForward(float Value)
+{
+    if (Controller && Value != 0.0f) AddMovementInput(GetActorForwardVector(), Value);
+}
+void ABVPlayerCharacter::MoveRight(float Value)
+{
+    if (Controller && Value != 0.0f) AddMovementInput(GetActorRightVector(), Value);
+}
+void ABVPlayerCharacter::Turn(float Value) { AddControllerYawInput(Value); }
+void ABVPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value); }
+
+void ABVPlayerCharacter::Interact()
+{
+    if (!FirstPersonCamera) return;
+    const FVector Start = FirstPersonCamera->GetComponentLocation();
+    const FVector End = Start + FirstPersonCamera->GetForwardVector() * 420.0f;
+    FHitResult Hit;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(BVInteract), false, this);
+    if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
+        if (ABVSlidingDoor* Door = Cast<ABVSlidingDoor>(Hit.GetActor())) Door->ToggleDoor();
+}
+
+void ABVPlayerCharacter::StartSprint() { GetCharacterMovement()->MaxWalkSpeed = 590.0f; }
+void ABVPlayerCharacter::StopSprint() { GetCharacterMovement()->MaxWalkSpeed = 360.0f; }
