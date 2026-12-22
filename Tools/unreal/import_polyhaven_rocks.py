@@ -46,6 +46,10 @@ def import_one_asset(asset_id):
     options.set_editor_property("override_full_name", True)
     static_mesh_data = options.get_editor_property("static_mesh_import_data")
     static_mesh_data.set_editor_property("combine_meshes", True)
+    try:
+        static_mesh_data.set_editor_property("import_mesh_lods", True)
+    except Exception:
+        unreal.log_warning("FBX LOD import is unavailable in this editor build; leaving the default.")
     static_mesh_data.set_editor_property("auto_generate_collision", True)
     static_mesh_data.set_editor_property("generate_lightmap_u_vs", True)
     options.set_editor_property("static_mesh_import_data", static_mesh_data)
@@ -96,13 +100,13 @@ def main():
 
     report_path = os.path.join(SOURCE_ROOT, "POLYHAVEN_IMPORTED_MESH_PATHS.txt")
     with open(report_path, "w", encoding="utf-8") as report:
-        report.write("BLACK VAULT - imported Poly Haven StaticMesh paths\\n")
-        report.write("Use these exact object paths when assigning meshes to the mountain entrance.\\n\\n")
+        report.write("BLACK VAULT - imported Poly Haven StaticMesh paths\n")
+        report.write("Use these exact object paths when assigning meshes to the mountain entrance.\n\n")
         for asset_id, object_paths in imported_meshes.items():
-            report.write(asset_id + "\\n")
+            report.write(asset_id + "\n")
             for object_path in object_paths:
-                report.write("  " + object_path + "\\n")
-            report.write("\\n")
+                report.write("  " + object_path + "\n")
+            report.write("\n")
 
     total_meshes = sum(len(paths) for paths in imported_meshes.values())
     unreal.log("BLACK VAULT import complete: {} StaticMesh assets.".format(total_meshes))

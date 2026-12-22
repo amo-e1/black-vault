@@ -435,6 +435,8 @@ void ABVFacilityBuilder::AddExteriorRock(const TCHAR* AssetPath, const FVector& 
     Rock->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
     Rock->SetCollisionProfileName(TEXT("BlockAll"));
     Rock->SetCastShadow(true);
+    Rock->SetCanEverAffectNavigation(false);
+    Rock->SetCullDistance(18000.0f);
     Rock->RegisterComponent();
     ExteriorRockComponents.Add(Rock);
 }
@@ -500,13 +502,13 @@ void ABVFacilityBuilder::BuildMountainApproach()
 
     // Optional Poly Haven rocks: tunnel remains functional if they have not yet been imported.
     AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_cliff_01/namaqualand_cliff_01.namaqualand_cliff_01"),
-        FVector(5750, 1420, 0), FRotator(0, 22, 0), FVector(1.45f));
+        FVector(5700, 1200, -40), FRotator(0, 22, 0), FVector(1.25f));
     AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_cliff_02/namaqualand_cliff_02.namaqualand_cliff_02"),
-        FVector(5750, -1420, 0), FRotator(0, 198, 0), FVector(1.45f));
+        FVector(5700, -1200, -40), FRotator(0, 198, 0), FVector(0.75f));
     AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_boulder_03/namaqualand_boulder_03.namaqualand_boulder_03"),
-        FVector(6500, 820, 0), FRotator(0, 35, 0), FVector(2.2f));
+        FVector(6250, 650, -20), FRotator(0, 35, 0), FVector(1.8f));
     AddExteriorRock(TEXT("/Game/BVAssets/External/PolyHaven/namaqualand_boulder_03/namaqualand_boulder_03.namaqualand_boulder_03"),
-        FVector(6500, -820, 0), FRotator(0, -35, 0), FVector(2.2f));
+        FVector(6250, -650, -20), FRotator(0, -35, 0), FVector(1.8f));
 }
 
 void ABVFacilityBuilder::BuildFacilityShell()
