@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLACK VAULT | المدينة السرية</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d12;color:#e9e5d8;font-family:'IBM Plex Sans Arabic',sans-serif}canvas{display:block}
+#overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:linear-gradient(180deg,#05090ddd,#05090df5);text-align:center;padding:24px}
+.panel{max-width:620px;border:1px solid #a88b4d66;background:linear-gradient(145deg,#151b22,#090d12);padding:34px;border-radius:16px;box-shadow:0 20px 90px #000b}
+h1{font-size:clamp(30px,6vw,54px);letter-spacing:3px;color:#d8bd7a;margin:0 0 8px}h2{color:#d8bd7a;margin:0 0 12px}.sub{color:#aeb8c2;line-height:1.9}
+button{font:inherit;border:1px solid #b99a57;background:linear-gradient(135deg,#b99a57,#725a2d);color:#101318;padding:11px 24px;border-radius:9px;font-weight:700;cursor:pointer;margin:8px}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;display:none}
+#top{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px}
+.hudbox{background:#081019c9;border:1px solid #c0a15b55;border-radius:9px;padding:9px 14px;color:#e7dfca;backdrop-filter:blur(8px)}
+#cross{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #e8d49a;border-radius:50%;transform:translate(-50%,-50%)}
+#prompt{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);font-size:16px}
+#help{position:absolute;bottom:18px;left:18px;line-height:1.8;font-size:12px;color:#c0c7ce}
+#toast{position:absolute;top:88px;left:50%;transform:translateX(-50%);opacity:0;transition:.25s}
+#map{position:absolute;right:18px;bottom:18px;font-size:12px;color:#c6cbd0}
+#pause{display:none;position:fixed;inset:0;z-index:6;background:#02060bd9;place-items:center}
+</style>
+</head>
+<body>
+<div id="overlay"><div class="panel"><h1>BLACK VAULT</h1><h2>المدينة السرية</h2><p class="sub">منشأة استراتيجية مخفية تحت الجبل. افتح المدخل، اعبر نقاط الأمن، واستكشف شبكة الممرات والغرف ومركز القيادة والمرآب.</p><p class="sub">W A S D للحركة · الماوس للنظر · E للتفاعل · Shift للجري · Esc للإيقاف</p><button id="start">دخول المنشأة</button></div></div>
+<div id="hud"><div id="top"><div class="hudbox">BLACK VAULT <span style="color:#b99a57">/</span> نظام الاستكشاف</div><div class="hudbox" id="zone">الصحراء الخارجية</div></div><div id="cross"></div><div id="prompt" class="hudbox">اقترب من لوحة الدخول واضغط E</div><div id="help" class="hudbox">W A S D حركة<br>Shift ركض · E تفاعل<br>Esc إيقاف مؤقت</div><div id="toast" class="hudbox"></div><div id="map" class="hudbox">المستوى -1 · قطاع ألفا</div></div>
+<div id="pause"><div class="panel"><h2>إيقاف مؤقت</h2><p class="sub">اضغط متابعة للعودة إلى الاستكشاف.</p><button id="resume">متابعة</button><button id="restart">إعادة البداية</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9a7651);scene.fog=new THREE.Fog(0x9a7651,55,230);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9d9e8,0x34302a,2.0));
+const sun=new THREE.DirectionalLight(0xffd5a0,3.2);sun.position.set(-35,55,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mats={floor:new THREE.MeshStandardMaterial({color:0x555b60,roughness:.82}),wall:new THREE.MeshStandardMaterial({color:0x737b82,roughness:.75}),dark:new THREE.MeshStandardMaterial({color:0x252c33,metalness:.55,roughness:.45}),gold:new THREE.MeshStandardMaterial({color:0xb89a59,metalness:.65,roughness:.3}),glass:new THREE.MeshPhysicalMaterial({color:0x6c9aab,metalness:.2,roughness:.12,transparent:true,opacity:.35}),light:new THREE.MeshStandardMaterial({color:0xffd99a,emissive:0xffc56d,emissiveIntensity:2}),black:new THREE.MeshStandardMaterial({color:0x111820,roughness:.4})};
+function box(x,y,z,w,h,d,mat,collide=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)colliders.push(new THREE.Box3().setFromObject(m));return m}
+const colliders=[],doors=[],interactables=[];const player={x:0,y:1.7,z:22,yaw:Math.PI,pitch:0,car:null};
+function floor(x,z,w,d,mat=mats.floor){return box(x,-.15,z,w,.3,d,mat,false)}
+function lamp(x,z){box(x,3.9,z,1.4,.12,.3,mats.dark,false);const l=new THREE.PointLight(0xffd39a,35,13,2);l.position.set(x,3.55,z);scene.add(l);box(x,3.82,z,1,.08,.18,mats.light,false)}
+function label(text,x,y,z,rot=0){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#111820';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#b89a59';ctx.lineWidth=5;ctx.strokeRect(5,5,502,118);ctx.fillStyle='#e8d39b';ctx.font='bold 42px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,80);const tex=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.85),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);m.rotation.y=rot;scene.add(m)}
+// Desert and concealed mountain entrance
+floor(0,25,240,220,new THREE.MeshStandardMaterial({color:0x9b7955,roughness:1}));
+for(let i=0;i<85;i++){const x=(Math.random()-.5)*190,z=10+Math.random()*120,r=1+Math.random()*5;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),new THREE.MeshStandardMaterial({color:0x806447,roughness:1}));rock.position.set(x,r*.45,z);rock.scale.y=.45;scene.add(rock)}
+const mountain=new THREE.Mesh(new THREE.ConeGeometry(44,30,7),new THREE.MeshStandardMaterial({color:0x66513f,roughness:1}));mountain.position.set(0,14,-2);mountain.scale.set(1.8,1,1.25);scene.add(mountain);
+box(0,2.3,7,13,4.6,1,mats.dark);box(0,4.5,7,13,.25,1,mats.gold,false);label('مدخل المنشأة',0,3.3,6.43);
+const gate=box(0,2.1,6.35,5.8,4.1,.5,mats.dark);interactables.push({x:0,z:9,r:5,text:'لوحة الدخول السرية',act:()=>{gate.position.y=-5;toast('تم فتح البوابة المخفية');}});
+label('BLACK VAULT',0,5.1,6.4);
+// underground route
+floor(0,-43,14,112);box(-7.2,2,-43,.5,4,112,mats.wall);box(7.2,2,-43,.5,4,112,mats.wall);box(0,4.2,-43,14,.4,112,mats.dark,false);
+for(let z=8;z>-100;z-=12){lamp(0,z);box(-6.92,2,z,.12,3.6,.12,mats.gold,false);box(6.92,2,z,.12,3.6,.12,mats.gold,false)}
+// Door-room system: rooms branch left and right from the central spine
+function makeRoom(name,side,z,kind='standard'){
+ const cx=side*13, w=12,d=10, inner=side*7.2, outer=side*19, frontZ=z;
+ floor(cx,z,w,d);box(cx,4,z,w,.35,d,mats.dark,false);
+ box(outer,2,z,.35,4,d,mats.wall);box(cx,2,z-d/2,w,4,.35,mats.wall);box(cx,2,z+d/2,w,4,.35,mats.wall);
+ // Inner wall split around a centered 3m doorway
+ box(inner,2,z-3.65,.35,4,2.7,mats.wall);box(inner,2,z+3.65,.35,4,2.7,mats.wall);box(inner,3.55,z,.35,.9,4.6,mats.wall);
+ const door=box(inner,1.65,z, .22,3.3,3,mats.gold);doors.push({mesh:door,open:false});
+ label(name,cx,3.35,z-d/2+.22,side===1?Math.PI:0);
+ lamp(cx,z);
+ if(kind==='control'){for(let i=0;i<3;i++){box(cx-3+i*3,1.6,z-3,2.5,1.2,.25,mats.black,false);box(cx-3+i*3,1.7,z-2.84,2.2,.9,.04,new THREE.MeshStandardMaterial({color:[0x16394a,0x234d52,0x2b3c58][i],emissive:0x102b3a}),false)}}
+ if(kind==='garage'){const car=makeCar(cx,z);interactables.push({x:cx,z:z,r:7,text:'سيارة المنشأة — اضغط E للقيادة',act:()=>enterCar(car)});}
+ if(kind==='medical'){box(cx,1,z,4,.5,2,new THREE.MeshStandardMaterial({color:0xd7dadd}),false);box(cx,2.2,z,4,.12,2,mats.light,false)}
+ if(kind==='server'){for(let i=0;i<4;i++){box(cx-4+i*2.5,1.8,z,1.4,3,5,mats.dark,false);for(let j=0;j<4;j++)box(cx-4+i*2.5,1.1+j*.55,z-2.55,.12,.12,.05,mats.light,false)}}
+ if(kind==='meeting'){const t=box(cx,1,z,6,.3,3,mats.dark,false);for(let i=0;i<6;i++){const a=i*Math.PI/3;box(cx+Math.cos(a)*4,.5,z+Math.sin(a)*2,1,.8,1,mats.black,false)}}
+ if(kind==='gym'){for(let i=0;i<3;i++)box(cx-3+i*3,.8,z,1.2,1.2,2,mats.dark,false)}
+}
+const rooms=[
+['الأمن والتفتيش',-1,-12,'standard'],['مركز القيادة',1,-12,'control'],
+['غرفة الاجتماعات',-1,-26,'meeting'],['مركز المراقبة',1,-26,'control'],
+['غرفة الخوادم',-1,-40,'server'],['الاتصالات',1,-40,'control'],
+['المركز الطبي',-1,-54,'medical'],['السكن الداخلي',1,-54,'standard'],
+['الورش والصيانة',-1,-68,'standard'],['المرآب الرئيسي',1,-68,'garage'],
+['المخازن',-1,-82,'standard'],['مركز الطاقة',1,-82,'server'],
+['صالة الاستراحة',-1,-96,'gym'],['قاعة العمليات',1,-96,'control']];
+rooms.forEach(r=>makeRoom(...r));
+function makeCar(x,z){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(2.3,.8,4.4),new THREE.MeshStandardMaterial({color:0x171e25,metalness:.75,roughness:.25}));body.position.y=.85;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.75,2.1),mats.glass);cabin.position.set(0,1.55,-.25);g.add(cabin);for(const xx of [-1.15,1.15])for(const zz of [-1.4,1.4]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.22,20),mats.black);wh.rotation.z=Math.PI/2;wh.position.set(xx,.55,zz);g.add(wh)}g.position.set(x,0,z);scene.add(g);return g}
+let driving=false,activeCar=null,carSpeed=0;
+function enterCar(car){if(driving)return;driving=true;activeCar=car;player.car=car;camera.position.set(car.position.x,car.position.y+2.7,car.position.z+5);toast('أنت الآن تقود السيارة · WASD للتحكم · E للخروج')}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,2300)}
+let locked=false,keys={};const overlay=document.getElementById('overlay'),hud=document.getElementById('hud'),pause=document.getElementById('pause');
+document.getElementById('start').onclick=()=>{overlay.style.display='none';hud.style.display='block';renderer.domElement.requestPointerLock()};
+document.getElementById('resume').onclick=()=>renderer.domElement.requestPointerLock();
+document.getElementById('restart').onclick=()=>location.reload();
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;pause.style.display=!locked&&overlay.style.display==='none'?'grid':'none'});
+document.addEventListener('mousemove',e=>{if(!locked||driving)return;player.yaw-=e.movementX*.0022;player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-e.movementY*.0022))});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&locked)interact();if(e.code==='Escape'&&locked)document.exitPointerLock()});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+function interact(){if(driving){driving=false;player.car=null;player.x=activeCar.position.x+3;player.z=activeCar.position.z;activeCar=null;toast('تم النزول من السيارة');return}let nearest=null,dist=1e9;for(const a of interactables){const d=Math.hypot(player.x-a.x,player.z-a.z);if(d<a.r&&d<dist){nearest=a;dist=d}}if(nearest){nearest.act();return}for(const d of doors){const p=d.mesh.position,dd=Math.hypot(player.x-p.x,player.z-p.z);if(dd<3.2){d.open=!d.open;d.mesh.position.y=d.open?-1:1.65;toast(d.open?'تم فتح الباب':'تم إغلاق الباب');return}}}
+const playerBox=new THREE.Box3();function blocked(x,z){playerBox.min.set(x-.35,.1,z-.35);playerBox.max.set(x+.35,2,z+.35);return colliders.some(b=>playerBox.intersectsBox(b))}
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ if(locked){if(driving&&activeCar){const steer=(keys.KeyA?1:0)-(keys.KeyD?1:0);activeCar.rotation.y+=steer*dt*(1+Math.abs(carSpeed)*.25);carSpeed+=(keys.KeyW?13:0)*dt;carSpeed-=(keys.KeyS?18:0)*dt;carSpeed*=Math.pow(.96,dt*60);carSpeed=Math.max(-7,Math.min(19,carSpeed));const dir=new THREE.Vector3(Math.sin(activeCar.rotation.y),0,Math.cos(activeCar.rotation.y));const nx=activeCar.position.x+dir.x*carSpeed*dt,nz=activeCar.position.z+dir.z*carSpeed*dt;if(!blocked(nx,nz))activeCar.position.set(nx,0,nz);camera.position.lerp(new THREE.Vector3(activeCar.position.x,2.8,activeCar.position.z+5).applyAxisAngle(new THREE.Vector3(0,1,0),activeCar.rotation.y),.12);camera.lookAt(activeCar.position.x,1,activeCar.position.z)}
+ else{const speed=(keys.ShiftLeft?10:5.3)*dt;const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);const dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*speed,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*speed; if(!blocked(player.x+dx,player.z))player.x+=dx;if(!blocked(player.x,player.z+dz))player.z+=dz;camera.position.set(player.x,1.7,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch}
+ const target=interactables.find(a=>Math.hypot(player.x-a.x,player.z-a.z)<a.r);document.getElementById('prompt').textContent=driving?'E للخروج من السيارة':target?'E · '+target.text:'اقترب من باب أو لوحة واضغط E';document.getElementById('zone').textContent=player.z>10?'الصحراء الخارجية':player.z>-5?'بوابة الدخول': 'المنشأة تحت الأرض · المستوى -1';
+ }
+ renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
