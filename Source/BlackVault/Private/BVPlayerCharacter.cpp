@@ -22,7 +22,7 @@ ABVPlayerCharacter::ABVPlayerCharacter()
     GetCharacterMovement()->bOrientRotationToMovement = false;
     GetCharacterMovement()->MaxWalkSpeed = 360.0f;
     GetCharacterMovement()->MaxWalkSpeedCrouched = 150.0f;
-    GetCharacterMovement()->NavAgentProps.bCanCrouch = true;
+    GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
 }
 
 void ABVPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
