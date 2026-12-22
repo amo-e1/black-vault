@@ -492,7 +492,7 @@ void ABVFacilityBuilder::BuildMountainApproach()
     AddInstanceComponent(ExteriorSky);
     ExteriorSky->SetupAttachment(SceneRoot);
     ExteriorSky->SetMobility(EComponentMobility::Movable);
-    ExteriorSky->SetSourceType(ESkyLightSourceType::SLS_CapturedScene);
+    ExteriorSky->SourceType = ESkyLightSourceType::SLS_CapturedScene;
     ExteriorSky->SetIntensity(0.65f);
     ExteriorSky->SetCastShadows(false);
     ExteriorSky->RegisterComponent();
