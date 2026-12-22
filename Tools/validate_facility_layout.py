@@ -152,7 +152,7 @@ require(builder, "FVector(1450, -850, FloorHeight + 65.0f)", "crew-support room 
 require(builder, "ABVVehicleBay::StaticClass(), FVector(1450, 850, 0)", "vehicle bay separated from maintenance equipment")
 require(builder, "Light->SetVisibility(!bPowerOn && bGeneratorOn, true)", "generator-backed emergency lighting")
 require(builder, "Door->SetPowered(HasFacilityPower())", "generator restores automatic doors")
-require(builder, "bAlarmActive && (bPowerOn || bGeneratorOn)", "alarm power state")
+require(builder, "bAlarmActive && HasFacilityPower()", "alarm power state")
 
 # Central circulation spine and 4m wing entry.
 spine = Interval(-300, 300)
