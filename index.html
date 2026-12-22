@@ -96,7 +96,7 @@ let lifting=false;function useLift(target){if(lifting||driving)return;lifting=tr
 cube(-6.9,2,3,.35,4,16,M.concrete2);cube(6.9,2,3,.35,4,16,M.concrete2);cube(0,4.1,3,14,.3,16,M.steel,false);slidingDoor(0,0,-4,'x',6,3.6);textSign('SECURITY AIRLOCK',0,3.2,-3.55);addInteract(4.5,-1.5,3,'قارئ البطاقة الأمنية',()=>{const d=animatedDoors.find(o=>o.z===-4);if(d)d.target=1;toast('تم التحقق من البطاقة — فتح الحاجز الداخلي')});
 addInteract(0,-6,4,'بوابة الدخول الداخلية',()=>{const d=animatedDoors.find(o=>o.z===-4);if(d)d.target=d.target?0:1;toast('نظام الباب الزجاجي')});
 // Player, collision and controls.
-const player={x:0,y:1.72,z:29,yaw:Math.PI,pitch:0,speed:0};camera.rotation.order='YXZ';let started=false,locked=false,driving=false,activeCar=null,paused=false;const keys={};
+const player={x:0,y:1.72,z:29,yaw:0,pitch:0,speed:0};camera.rotation.order='YXZ';let started=false,locked=false,driving=false,activeCar=null,paused=false;const keys={};
 function boxCollision(x,z,r=.38,y=player.y){const b=new THREE.Box3(new THREE.Vector3(x-r,y-1.6,z-r),new THREE.Vector3(x+r,y+.1,z+r));for(const c of colliders)if(b.intersectsBox(c))return true;return false}
 function nearby(){let best=null,dist=1e9;for(const a of interactables){if(Math.abs((a.y||0)-(player.y-1.72))>4)continue;const d=Math.hypot(player.x-a.x,player.z-a.z);if(d<a.r&&d<dist){best=a;dist=d}}return best}
 function interact(){if(driving){exitCar();return}const a=nearby();if(a)a.fn();else toast('لا يوجد عنصر تفاعلي قريب')}
