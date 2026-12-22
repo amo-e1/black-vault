@@ -41,13 +41,13 @@ void ABVFacilityBuilder::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
-    if (bVentilationOn && (bPowerOn || bGeneratorOn))
+    if (bVentilationOn && HasFacilityPower())
     {
         for (USceneComponent* Rotor : VentilationRotors)
             if (Rotor) Rotor->AddLocalRotation(FRotator(0.0f, 0.0f, 420.0f * DeltaSeconds));
     }
 
-    if (bAlarmActive && (bPowerOn || bGeneratorOn))
+    if (bAlarmActive && HasFacilityPower())
     {
         AlarmFlashAccumulator += DeltaSeconds;
         if (AlarmFlashAccumulator >= 0.35f)
@@ -64,7 +64,7 @@ void ABVFacilityBuilder::Tick(float DeltaSeconds)
             if (Beacon) Beacon->SetVisibility(false, true);
     }
 
-    if (!bPowerOn || !bDisplaysOn || CctvCameras.Num() == 0) return;
+    if (!HasFacilityPower() || !bDisplaysOn || CctvCameras.Num() == 0) return;
     CctvCaptureAccumulator += DeltaSeconds;
     if (CctvCaptureAccumulator >= 0.25f)
     {
@@ -118,7 +118,7 @@ UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, co
     UStaticMeshComponent* Screen = AddBlock(Location, Scale, FRotator::ZeroRotator, false);
     if (!Screen) return nullptr;
 
-    Screen->SetVisibility(bPowerOn && bDisplaysOn, true);
+    Screen->SetVisibility(HasFacilityPower() && bDisplaysOn, true);
     Screen->SetHiddenInSceneCapture(true);
     MonitorPanels.Add(Screen);
 
@@ -161,7 +161,7 @@ UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, co
     Label->SetWorldSize(12.5f);
     Label->SetTextRenderColor(FColor(65, 220, 255));
     Label->SetText(FText::FromString(Caption));
-    Label->SetVisibility(bPowerOn && bDisplaysOn, true);
+    Label->SetVisibility(HasFacilityPower() && bDisplaysOn, true);
     Label->SetHiddenInSceneCapture(true);
     Label->RegisterComponent();
     MonitorLabels.Add(Label);
@@ -211,8 +211,8 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         for (UTextRenderComponent* Label : MonitorLabels)
             if (Label) Label->SetVisibility(bPowerOn && bDisplaysOn, true);
         for (ABVSlidingDoor* Door : SecurityDoors)
-            if (Door) Door->SetPowered(bPowerOn);
-        if (MainElevator) MainElevator->SetCabinPowerEnabled(bPowerOn);
+            if (Door) Door->SetPowered(HasFacilityPower());
+        if (MainElevator) MainElevator->SetCabinPowerEnabled(HasFacilityPower());
         return bPowerOn ? TEXT("FACILITY POWER: ONLINE") : TEXT("FACILITY POWER: OFFLINE");
     case EBVControlType::Displays:
         bDisplaysOn = !bDisplaysOn;
@@ -245,7 +245,7 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         bAlarmActive = !bAlarmActive;
         bAlarmFlashPhase = bAlarmActive;
         for (UPointLightComponent* Beacon : AlarmBeacons)
-            if (Beacon) Beacon->SetVisibility(bAlarmActive && (bPowerOn || bGeneratorOn), true);
+            if (Beacon) Beacon->SetVisibility(bAlarmActive && HasFacilityPower(), true);
         return bAlarmActive ? TEXT("FACILITY ALARM: ACTIVE") : TEXT("FACILITY ALARM: CLEARED");
     case EBVControlType::Elevator:
         if (!MainElevator || !MainElevator->IsOperational()) return TEXT("ELEVATOR POWER OFF");
