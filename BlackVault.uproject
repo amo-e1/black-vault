@@ -1,0 +1,7 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.4",
+  "Category": "Games",
+  "Description": "BLACK VAULT - first-person underground facility simulation",
+  "Modules": [{ "Name": "BlackVault", "Type": "Runtime", "LoadingPhase": "Default" }]
+}
