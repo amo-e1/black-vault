@@ -31,6 +31,7 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UTextRenderComponent> CabinCallText;
     UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> FloorButtons;
     UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UTextRenderComponent>> FloorButtonLabels;
+    UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UPointLightComponent>> FloorButtonLamps;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UPointLightComponent> CabinLight;
     UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> CabinParts;
     UPROPERTY() TArray<TObjectPtr<ABVSlidingDoor>> LandingDoors;

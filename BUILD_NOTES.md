@@ -8,7 +8,7 @@ Interactive systems represented in code:
 - Ventilation fans: rotate while either main or generator power is available.
 - Facility alarm: flashing red beacons while powered.
 - Door proximity sensors: disabled when facility power is off; manual E interaction remains as a backup.
-- Elevator: landing panels request a specific floor; the cabin panel requests the next floor. Power loss disables travel and holds the lift.
+- Elevator: landing panels request a specific floor; the cabin panel requests the next floor. Power loss disables travel and holds the lift. The G/01/02 selector lamps show the current floor (green), requested floor (amber) and idle floors (cyan), and switch off when the lift loses power.
 - Landing safety: each gate remains safety-locked unless the lift is stopped at that level.
 - Command-centre monitor panels and labels: show/hide.
 - Security lockdown: lock/unlock access doors and elevator landing gates.

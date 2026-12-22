@@ -60,7 +60,7 @@ ABVElevator::ABVElevator()
             TEXT("/Game/BVAssets/Materials/M_BV_ScreenGlow.M_BV_ScreenGlow"));
 
         auto AddFloorButton = [this, CubeAsset](
-            const TCHAR* ButtonName, const TCHAR* LabelName,
+            const TCHAR* ButtonName, const TCHAR* LabelName, const TCHAR* LampName,
             const FVector& ButtonLocation, const TCHAR* LabelText)
         {
             UStaticMeshComponent* Button = CreateDefaultSubobject<UStaticMeshComponent>(ButtonName);
@@ -73,6 +73,16 @@ ABVElevator::ABVElevator()
             if (ButtonMaterial.Succeeded()) Button->SetMaterial(0, ButtonMaterial.Object);
             FloorButtons.Add(Button);
 
+            UPointLightComponent* Lamp = CreateDefaultSubobject<UPointLightComponent>(LampName);
+            Lamp->SetupAttachment(Button);
+            Lamp->SetMobility(EComponentMobility::Movable);
+            Lamp->SetRelativeLocation(FVector(0, -18, 0));
+            Lamp->SetIntensity(180.0f);
+            Lamp->SetAttenuationRadius(115.0f);
+            Lamp->SetCastShadows(false);
+            Lamp->SetLightColor(FLinearColor(0.04f, 0.72f, 1.0f));
+            FloorButtonLamps.Add(Lamp);
+
             UTextRenderComponent* Label = CreateDefaultSubobject<UTextRenderComponent>(LabelName);
             Label->SetupAttachment(SceneRoot);
             Label->SetRelativeRotation(FRotator(-90, 0, 0));
@@ -82,11 +92,11 @@ ABVElevator::ABVElevator()
             FloorButtonLabels.Add(Label);
         };
 
-        AddFloorButton(TEXT("GroundFloorButton"), TEXT("GroundFloorLabel"),
+        AddFloorButton(TEXT("GroundFloorButton"), TEXT("GroundFloorLabel"), TEXT("GroundFloorLamp"),
             FVector(90, -250, 135), TEXT("G"));
-        AddFloorButton(TEXT("FirstFloorButton"), TEXT("FirstFloorLabel"),
+        AddFloorButton(TEXT("FirstFloorButton"), TEXT("FirstFloorLabel"), TEXT("FirstFloorLamp"),
             FVector(90, -250, 120), TEXT("01"));
-        AddFloorButton(TEXT("SecondFloorButton"), TEXT("SecondFloorLabel"),
+        AddFloorButton(TEXT("SecondFloorButton"), TEXT("SecondFloorLabel"), TEXT("SecondFloorLamp"),
             FVector(90, -250, 105), TEXT("02"));
     }
 
@@ -172,6 +182,21 @@ void ABVElevator::Tick(float DeltaSeconds)
         if (FloorButtonLabels.IsValidIndex(Index) && FloorButtonLabels[Index])
             FloorButtonLabels[Index]->SetRelativeLocation(
                 FVector(120, -246, LiftZ + 135.0f - Index * 15.0f));
+
+        if (FloorButtonLamps.IsValidIndex(Index) && FloorButtonLamps[Index])
+        {
+            UPointLightComponent* Lamp = FloorButtonLamps[Index];
+            const bool bIsDestination = bMoving && Index == TargetFloor;
+            const FLinearColor LampColor = !bOperational
+                ? FLinearColor(0.10f, 0.02f, 0.02f)
+                : (bIsDestination
+                    ? FLinearColor(1.0f, 0.52f, 0.08f)
+                    : (Index == CurrentFloor
+                        ? FLinearColor(0.08f, 1.0f, 0.28f)
+                        : FLinearColor(0.04f, 0.72f, 1.0f)));
+            Lamp->SetLightColor(LampColor);
+            Lamp->SetVisibility(bOperational, true);
+        }
     }
     if (CabinLight)
         CabinLight->SetRelativeLocation(FVector(0, 0, LiftZ + 225));
@@ -259,6 +284,8 @@ void ABVElevator::SetCabinPowerEnabled(bool bEnabled)
     }
     for (UTextRenderComponent* Label : FloorButtonLabels)
         if (Label) Label->SetVisibility(bEnabled, true);
+    for (UPointLightComponent* Lamp : FloorButtonLamps)
+        if (Lamp) Lamp->SetVisibility(bEnabled, true);
 }
 
 void ABVElevator::CallElevator(int32 RequestedFloor)
