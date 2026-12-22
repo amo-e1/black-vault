@@ -1,0 +1,26 @@
+name: BLACK VAULT static checks
+
+on:
+  push:
+    branches: [ue5-rebuild]
+  pull_request:
+    branches: [ue5-rebuild]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layout-and-source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Python test script
+        run: python -m py_compile Tools/validate_facility_layout.py
+      - name: Validate actual facility source and dimensions
+        run: python Tools/validate_facility_layout.py
