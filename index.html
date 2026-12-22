@@ -43,7 +43,7 @@ floor(0,25,240,220,new THREE.MeshStandardMaterial({color:0x9b7955,roughness:1}))
 for(let i=0;i<85;i++){const x=(Math.random()-.5)*190,z=10+Math.random()*120,r=1+Math.random()*5;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),new THREE.MeshStandardMaterial({color:0x806447,roughness:1}));rock.position.set(x,r*.45,z);rock.scale.y=.45;scene.add(rock)}
 const mountain=new THREE.Mesh(new THREE.ConeGeometry(44,30,7),new THREE.MeshStandardMaterial({color:0x66513f,roughness:1}));mountain.position.set(0,14,-2);mountain.scale.set(1.8,1,1.25);scene.add(mountain);
 box(0,2.3,7,13,4.6,1,mats.dark);box(0,4.5,7,13,.25,1,mats.gold,false);label('مدخل المنشأة',0,3.3,6.43);
-const gate=box(0,2.1,6.35,5.8,4.1,.5,mats.dark);interactables.push({x:0,z:9,r:5,text:'لوحة الدخول السرية',act:()=>{gate.position.y=-5;toast('تم فتح البوابة المخفية');}});
+const gate=box(0,2.1,6.35,5.8,4.1,.5,mats.dark,false);interactables.push({x:0,z:9,r:5,text:'لوحة الدخول السرية',act:()=>{gate.position.y=-5;toast('تم فتح البوابة المخفية');}});
 label('BLACK VAULT',0,5.1,6.4);
 // underground route
 floor(0,-43,14,112);box(-7.2,2,-43,.5,4,112,mats.wall);box(7.2,2,-43,.5,4,112,mats.wall);box(0,4.2,-43,14,.4,112,mats.dark,false);
@@ -55,7 +55,7 @@ function makeRoom(name,side,z,kind='standard'){
  box(outer,2,z,.35,4,d,mats.wall);box(cx,2,z-d/2,w,4,.35,mats.wall);box(cx,2,z+d/2,w,4,.35,mats.wall);
  // Inner wall split around a centered 3m doorway
  box(inner,2,z-3.65,.35,4,2.7,mats.wall);box(inner,2,z+3.65,.35,4,2.7,mats.wall);box(inner,3.55,z,.35,.9,4.6,mats.wall);
- const door=box(inner,1.65,z, .22,3.3,3,mats.gold);doors.push({mesh:door,open:false});
+ const door=box(inner,1.65,z, .22,3.3,3,mats.gold,false);doors.push({mesh:door,open:false});
  label(name,cx,3.35,z-d/2+.22,side===1?Math.PI:0);
  lamp(cx,z);
  if(kind==='control'){for(let i=0;i<3;i++){box(cx-3+i*3,1.6,z-3,2.5,1.2,.25,mats.black,false);box(cx-3+i*3,1.7,z-2.84,2.2,.9,.04,new THREE.MeshStandardMaterial({color:[0x16394a,0x234d52,0x2b3c58][i],emissive:0x102b3a}),false)}}
