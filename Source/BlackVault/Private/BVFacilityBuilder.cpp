@@ -269,15 +269,15 @@ void ABVFacilityBuilder::BuildFacilityShell()
         AddBlock(FVector(1400, -900, Z - 30), FVector(6, 12, 0.6f));
 
         AddBlock(FVector(0, 1500, Z + 270), FVector(42, 0.6f, 5.4f));
-        AddBlock(FVector(0, -1500, Z + 300), FVector(42, 0.6f, 6));
+        AddBlock(FVector(0, -1500, Z + 270), FVector(42, 0.6f, 5.4f));
         AddBlock(FVector(2100, 0, Z + 270), FVector(0.6f, 30, 5.4f));
-        AddBlock(FVector(-2100, 0, Z + 300), FVector(0.6f, 30, 6));
+        AddBlock(FVector(-2100, 0, Z + 270), FVector(0.6f, 30, 5.4f));
 
         // Central corridor is 6m wide, with a 4m glazed entry into each wing.
         AddBlock(FVector(-300, -850, Z + 270), FVector(0.25f, 13, 5.4f));
-        AddBlock(FVector(-300, 850, Z + 300), FVector(0.25f, 13, 6));
-        AddBlock(FVector(300, -850, Z + 300), FVector(0.25f, 13, 6));
-        AddBlock(FVector(300, 850, Z + 300), FVector(0.25f, 13, 6));
+        AddBlock(FVector(-300, 850, Z + 270), FVector(0.25f, 13, 5.4f));
+        AddBlock(FVector(300, -850, Z + 270), FVector(0.25f, 13, 5.4f));
+        AddBlock(FVector(300, 850, Z + 270), FVector(0.25f, 13, 5.4f));
 
         // West wing is split into two separate rooms with a cross-corridor door.
         AddBlock(FVector(-1850, 0, Z + 270), FVector(5.0f, 0.18f, 5.4f));
@@ -324,11 +324,11 @@ void ABVFacilityBuilder::BuildFacilityShell()
     AddMonitor(FVector(-1750.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),
         TEXT("CAM 01 / NORTH ACCESS"), FVector(0, -1380, 220), FRotator(0, 90, 0));
     AddMonitor(FVector(-1520.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),
-        TEXT("CAM 02 / LIFT LOBBY"), FVector(900, -250, 260), FRotator(0, 180, 0));
+        TEXT("CAM 02 / LIFT LOBBY"), FVector(900, -250, 260), FRotator(0, 0, 0));
     AddMonitor(FVector(-1290.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),
         TEXT("CAM 03 / OPERATIONS"), FVector(-850, 800, FloorHeight + 240), FRotator(0, 180, 0));
     AddMonitor(FVector(-1060.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),
-        TEXT("CAM 04 / DISPLAY BAY"), FVector(-1250, -500, 220), FRotator(0, 0, 0));
+        TEXT("CAM 04 / DISPLAY BAY"), FVector(-1800, -820, 220), FRotator(0, 0, 0));
 
     MainElevator = GetWorld()->SpawnActor<ABVElevator>(
         ABVElevator::StaticClass(), FVector(1380, 0, 0), FRotator::ZeroRotator);
