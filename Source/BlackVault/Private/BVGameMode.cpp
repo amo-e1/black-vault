@@ -25,7 +25,7 @@ void ABVGameMode::BeginPlay()
 
     APlayerStart* Start = World->SpawnActor<APlayerStart>(
         APlayerStart::StaticClass(),
-        FVector(7600.0f, 0.0f, 112.0f),
+        FVector(10200.0f, 0.0f, 112.0f),
         FRotator(0.0f, 180.0f, 0.0f));
 
     if (Start)

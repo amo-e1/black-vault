@@ -36,6 +36,8 @@ ABVFacilityBuilder::ABVFacilityBuilder()
     if (Concrete.Succeeded()) ConcreteMaterial = Concrete.Object;
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Desert(TEXT("/Game/BVAssets/Materials/M_BV_DesertGround.M_BV_DesertGround"));
     if (Desert.Succeeded()) DesertGroundMaterial = Desert.Object;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Gravel(TEXT("/Game/BVAssets/Materials/M_BV_GravelRoad.M_BV_GravelRoad"));
+    if (Gravel.Succeeded()) GravelRoadMaterial = Gravel.Object;
 }
 
 void ABVFacilityBuilder::BeginPlay()
@@ -476,7 +478,7 @@ void ABVFacilityBuilder::BuildMountainApproach()
     }
 
     UStaticMeshComponent* DesertApron = AddBlock(
-        FVector(7000, 0, -30), FVector(22.0f, 80.0f, 0.6f), FRotator::ZeroRotator, true);
+        FVector(8500, 0, -30), FVector(52.0f, 80.0f, 0.6f), FRotator::ZeroRotator, true);
     if (DesertApron && DesertGroundMaterial)
         DesertApron->SetMaterial(0, DesertGroundMaterial);
 
@@ -587,7 +589,7 @@ void ABVFacilityBuilder::BuildFacilityShell()
     AddBlock(FVector(0, 0, 1770), FVector(42, 30, 0.6f));
 
     AddMonitor(FVector(-1750.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),
-        TEXT("CAM 01 / NORTH ACCESS"), FVector(0, -1380, 220), FRotator(0, 90, 0));
+        TEXT("CAM 01 / MOUNTAIN GATE"), FVector(5600, -250, 350), FRotator(0, 0, 0));
     AddMonitor(FVector(-1520.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),
         TEXT("CAM 02 / LIFT LOBBY"), FVector(900, -250, 260), FRotator(0, 0, 0));
     AddMonitor(FVector(-1290.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),

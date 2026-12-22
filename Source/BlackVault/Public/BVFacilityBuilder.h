@@ -39,6 +39,7 @@ private:
     UPROPERTY() TObjectPtr<UMaterialInterface> MonitorMaterial;
     UPROPERTY() TObjectPtr<UMaterialInterface> ConcreteMaterial;
     UPROPERTY() TObjectPtr<UMaterialInterface> DesertGroundMaterial;
+    UPROPERTY() TObjectPtr<UMaterialInterface> GravelRoadMaterial;
     UPROPERTY() TObjectPtr<UDirectionalLightComponent> ExteriorSun;
     UPROPERTY() TObjectPtr<USkyLightComponent> ExteriorSky;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> ExteriorRockComponents;
