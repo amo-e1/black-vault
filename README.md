@@ -10,7 +10,7 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 - Exterior mountain approach with a 38m covered service tunnel, inner gate, metal outer blast gate, procedural desert terrain with flanking ridges, optional CC0 cliff meshes, gravel access road, exterior CCTV feed and an outside player start.
 - Near full-shaft cargo elevator cabin with moving roof/walls, cabin light, a G/01/02 selector inside the car, a large floor/destination indicator and individually power-gated controls, three 6m-spaced floor stops and landing safety gates.
 - Proximity-opening sliding doors with manual E override; global security lockdown.
-- Collectible security keycard in the lower intake corridor; a restricted Level 2 west-side door rejects access until the card is collected.
+- Collectible security keycard in the lower intake corridor; a restricted Level 2 west-side door rejects access until the card is collected, with a physical reader and amber/green/red status light.
 - Facility power, backup generator, ventilation fans, emergency lights and flashing alarm controls.
 - Command-room monitor wall uses four live low-resolution SceneCapture feeds and can be switched on/off.
 - Optional original material set: matte concrete, dark industrial metal, translucent tinted glass and emissive screen surfaces. Run `Tools/unreal/create_facility_materials.py` in Unreal Editor to create and apply them on the next launch.

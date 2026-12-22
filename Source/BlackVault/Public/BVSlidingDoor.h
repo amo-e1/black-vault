@@ -7,6 +7,7 @@ class ACharacter;
 class USceneComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
+class UPointLightComponent;
 
 UCLASS()
 class BLACKVAULT_API ABVSlidingDoor : public AActor
@@ -23,6 +24,8 @@ public:
     void SetSafetyLocked(bool bNewLocked);
     void SetPowered(bool bNewPowered);
     void SetDoorStatus(const FString& Message);
+    void BuildAccessReader();
+    void RefreshAccessIndicator();
     void ConfigureDoorWidth(float WidthCm);
 protected:
     virtual void BeginPlay() override;
@@ -34,6 +37,8 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> LeftFrame;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> RightFrame;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UTextRenderComponent> DoorStatusText;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> AccessReaderPanel;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UPointLightComponent> AccessIndicator;
     FVector LeftClosed;
     FVector RightClosed;
     FVector LeftOpen;

@@ -2,6 +2,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Components/PointLightComponent.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
@@ -112,11 +113,76 @@ void ABVSlidingDoor::ToggleDoor()
     TryToggleDoor(nullptr);
 }
 
+void ABVSlidingDoor::BuildAccessReader()
+{
+    if (AccessReaderPanel) return;
+
+    UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+    UMaterialInterface* Metal = LoadObject<UMaterialInterface>(
+        nullptr, TEXT("/Game/BVAssets/Materials/M_BV_DarkMetal.M_BV_DarkMetal"));
+    UMaterialInterface* Glow = LoadObject<UMaterialInterface>(
+        nullptr, TEXT("/Game/BVAssets/Materials/M_BV_ScreenGlow.M_BV_ScreenGlow"));
+
+    AccessReaderPanel = NewObject<UStaticMeshComponent>(this, TEXT("AccessReaderPanel"));
+    AddInstanceComponent(AccessReaderPanel);
+    AccessReaderPanel->SetupAttachment(SceneRoot);
+    if (Cube) AccessReaderPanel->SetStaticMesh(Cube);
+    if (Metal) AccessReaderPanel->SetMaterial(0, Metal);
+    AccessReaderPanel->SetRelativeLocation(FVector(38, -245, 120));
+    AccessReaderPanel->SetRelativeScale3D(FVector(0.08f, 0.18f, 0.92f));
+    AccessReaderPanel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    AccessReaderPanel->SetCollisionProfileName(TEXT("NoCollision"));
+    AccessReaderPanel->RegisterComponent();
+
+    UStaticMeshComponent* ReaderGlass = NewObject<UStaticMeshComponent>(this, TEXT("AccessReaderGlass"));
+    AddInstanceComponent(ReaderGlass);
+    ReaderGlass->SetupAttachment(SceneRoot);
+    if (Cube) ReaderGlass->SetStaticMesh(Cube);
+    if (Glow) ReaderGlass->SetMaterial(0, Glow);
+    ReaderGlass->SetRelativeLocation(FVector(47, -245, 155));
+    ReaderGlass->SetRelativeScale3D(FVector(0.025f, 0.11f, 0.13f));
+    ReaderGlass->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ReaderGlass->SetCollisionProfileName(TEXT("NoCollision"));
+    ReaderGlass->RegisterComponent();
+
+    AccessIndicator = NewObject<UPointLightComponent>(this, TEXT("AccessIndicator"));
+    AddInstanceComponent(AccessIndicator);
+    AccessIndicator->SetupAttachment(SceneRoot);
+    AccessIndicator->SetMobility(EComponentMobility::Movable);
+    AccessIndicator->SetRelativeLocation(FVector(55, -245, 205));
+    AccessIndicator->SetIntensity(480.0f);
+    AccessIndicator->SetAttenuationRadius(170.0f);
+    AccessIndicator->SetCastShadows(false);
+    AccessIndicator->SetLightColor(FLinearColor(1.0f, 0.58f, 0.08f));
+    AccessIndicator->RegisterComponent();
+
+    RefreshAccessIndicator();
+}
+
+void ABVSlidingDoor::RefreshAccessIndicator()
+{
+    if (!AccessIndicator) return;
+    if (!bRequiresKeycard || !bPowered)
+    {
+        AccessIndicator->SetVisibility(false, true);
+        return;
+    }
+
+    AccessIndicator->SetVisibility(true, true);
+    if (bLocked || bSafetyLocked)
+        AccessIndicator->SetLightColor(FLinearColor(1.0f, 0.025f, 0.01f));
+    else if (bKeycardAuthorized)
+        AccessIndicator->SetLightColor(FLinearColor(0.04f, 1.0f, 0.18f));
+    else
+        AccessIndicator->SetLightColor(FLinearColor(1.0f, 0.58f, 0.08f));
+}
+
 void ABVSlidingDoor::TryToggleDoor(ACharacter* Character)
 {
     if (bLocked || bSafetyLocked)
     {
         SetDoorStatus(TEXT("SECURITY LOCKDOWN"));
+        RefreshAccessIndicator();
         return;
     }
 
@@ -127,11 +193,13 @@ void ABVSlidingDoor::TryToggleDoor(ACharacter* Character)
         {
             bManualOpen = false;
             SetDoorStatus(TEXT("ACCESS DENIED / KEYCARD REQUIRED"));
+            RefreshAccessIndicator();
             return;
         }
 
         bKeycardAuthorized = true;
         SetDoorStatus(TEXT("ACCESS GRANTED"));
+        RefreshAccessIndicator();
     }
 
     bManualOpen = !bManualOpen;
@@ -161,7 +229,10 @@ void ABVSlidingDoor::SetRequiresKeycard(bool bRequired)
     bRequiresKeycard = bRequired;
     bKeycardAuthorized = false;
     bManualOpen = false;
+    if (bRequired)
+        BuildAccessReader();
     SetDoorStatus(bRequired ? TEXT("LEVEL 02 / KEYCARD REQUIRED") : TEXT("AUTOMATIC ACCESS"));
+    RefreshAccessIndicator();
 }
 
 void ABVSlidingDoor::SetDoorStatus(const FString& Message)
@@ -174,15 +245,18 @@ void ABVSlidingDoor::SetLocked(bool bNewLocked)
 {
     bLocked = bNewLocked;
     if (bLocked) bManualOpen = false;
+    RefreshAccessIndicator();
 }
 
 void ABVSlidingDoor::SetSafetyLocked(bool bNewLocked)
 {
     bSafetyLocked = bNewLocked;
     if (bSafetyLocked) bManualOpen = false;
+    RefreshAccessIndicator();
 }
 
 void ABVSlidingDoor::SetPowered(bool bNewPowered)
 {
     bPowered = bNewPowered;
+    RefreshAccessIndicator();
 }
