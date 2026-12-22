@@ -25,6 +25,11 @@ $Assets = @(
     @{ Id = "namaqualand_boulder_03"; Name = "Namaqualand Boulder 03"; Page = "https://polyhaven.com/a/namaqualand_boulder_03" }
 )
 
+$TextureAssets = @(
+    @{ Id = "gravel_road"; Name = "Gravel Road"; Page = "https://polyhaven.com/a/gravel_road" },
+    @{ Id = "sand_01"; Name = "Sand 01"; Page = "https://polyhaven.com/a/sand_01" }
+)
+
 function Get-JsonProperty {
     param([object]$Object, [string]$Name)
     if ($null -eq $Object) { return $null }
@@ -49,6 +54,34 @@ function Get-FbxEntry {
         }
     }
     throw "No FBX file was listed in the available resolutions."
+}
+
+
+function Get-TextureMapEntry {
+    param([object]$FileTree, [string[]]$Aliases, [string]$RequestedResolution)
+
+    $MapNode = $null
+    foreach ($Property in $FileTree.PSObject.Properties) {
+        $NormalizedName = $Property.Name.ToLowerInvariant() -replace "[^a-z0-9]", ""
+        if ($Aliases -contains $NormalizedName) {
+            $MapNode = $Property.Value
+            break
+        }
+    }
+    if ($null -eq $MapNode) { return $null }
+
+    $TryResolutions = @($RequestedResolution, "1k", "2k", "4k", "8k") | Select-Object -Unique
+    foreach ($Candidate in $TryResolutions) {
+        $ResolutionNode = Get-JsonProperty -Object $MapNode -Name $Candidate
+        foreach ($Format in @("jpg", "png", "exr")) {
+            $Entry = Get-JsonProperty -Object $ResolutionNode -Name $Format
+            $Url = [string](Get-JsonProperty -Object $Entry -Name "url")
+            if (-not [string]::IsNullOrWhiteSpace($Url)) {
+                return [pscustomobject]@{ Resolution = $Candidate; Format = $Format; Entry = $Entry }
+            }
+        }
+    }
+    return $null
 }
 
 function Resolve-SafePath {
@@ -135,6 +168,52 @@ foreach ($Asset in $Assets) {
             $TotalBytes += $IncludedBytes
             $Manifest.Add("Dependency: $RelativePath ($IncludedBytes bytes)")
         }
+    }
+
+    $Manifest.Add("")
+    $Manifest | Out-File -FilePath (Join-Path $AssetRoot "POLYHAVEN_CREDITS.txt") -Encoding utf8
+}
+
+
+
+# Download CC0 PBR textures used by the exterior desert apron and access road.
+$TextureMaps = @(
+    @{ Name = "diffuse"; Aliases = @("diffuse", "diff", "color", "col"); Required = $true },
+    @{ Name = "normal"; Aliases = @("nordx", "normaldx"); Required = $true },
+    @{ Name = "roughness"; Aliases = @("rough", "roughness"); Required = $true },
+    @{ Name = "ao"; Aliases = @("ao", "ambientocclusion"); Required = $false }
+)
+
+foreach ($Asset in $TextureAssets) {
+    Write-Host "Inspecting PBR texture: $($Asset.Name)..." -ForegroundColor Cyan
+    $FileTree = Invoke-RestMethod -Uri "https://api.polyhaven.com/files/$($Asset.Id)" -Headers $Headers -Method Get
+    $AssetRoot = Join-Path $OutputRoot $Asset.Id
+    New-Item -ItemType Directory -Force -Path $AssetRoot | Out-Null
+    $Manifest.Add("PBR texture: $($Asset.Name)")
+    $Manifest.Add("ID: $($Asset.Id)")
+    $Manifest.Add("Source: $($Asset.Page)")
+    $Manifest.Add("License: CC0 1.0 Universal")
+
+    foreach ($Map in $TextureMaps) {
+        $Selected = Get-TextureMapEntry -FileTree $FileTree -Aliases $Map.Aliases -RequestedResolution $Resolution
+        if ($null -eq $Selected) {
+            if ($Map.Required) { throw "Required '$($Map.Name)' map missing for $($Asset.Id)." }
+            Write-Warning "Optional map '$($Map.Name)' missing for $($Asset.Id); skipping."
+            continue
+        }
+
+        $Entry = $Selected.Entry
+        $Url = [string](Get-JsonProperty -Object $Entry -Name "url")
+        $Md5 = [string](Get-JsonProperty -Object $Entry -Name "md5")
+        $Destination = Join-Path $AssetRoot ("{0}_{1}.{2}" -f $Asset.Id, $Map.Name, $Selected.Format)
+        $Bytes = Invoke-Download -Url $Url -Destination $Destination -ExpectedMd5 $Md5
+        $TotalBytes += $Bytes
+        $Manifest.Add("Map: $($Map.Name)")
+        $Manifest.Add("Resolution: $($Selected.Resolution)")
+        $Manifest.Add("Format: $($Selected.Format)")
+        $Manifest.Add("File: $(Split-Path -Leaf $Destination)")
+        $Manifest.Add("Bytes: $Bytes")
+        Write-Host ("  {0} {1} {2}: {3:N1} MB" -f $Map.Name, $Selected.Resolution, $Selected.Format, ($Bytes / 1MB))
     }
 
     $Manifest.Add("")

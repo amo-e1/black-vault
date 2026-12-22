@@ -20,6 +20,11 @@ ASSET_IDS = (
     "namaqualand_boulder_03",
 )
 
+TEXTURE_ASSETS = {
+    "gravel_road": ("diffuse", "normal", "roughness", "ao"),
+    "sand_01": ("diffuse", "normal", "roughness", "ao"),
+}
+
 
 def import_one_asset(asset_id):
     source_folder = os.path.join(SOURCE_ROOT, asset_id)
@@ -91,6 +96,64 @@ def import_one_asset(asset_id):
     return static_mesh_paths
 
 
+
+def import_texture_set(asset_id, map_names):
+    source_folder = os.path.join(SOURCE_ROOT, asset_id)
+    destination = DESTINATION_ROOT + "/" + asset_id
+    unreal.EditorAssetLibrary.make_directory(destination)
+    imported_paths = []
+
+    for map_name in map_names:
+        source_file = None
+        for extension in ("jpg", "png", "exr"):
+            candidate = os.path.join(source_folder, "{}_{}.{}".format(asset_id, map_name, extension))
+            if os.path.isfile(candidate):
+                source_file = candidate
+                break
+
+        if source_file is None:
+            if map_name == "ao":
+                unreal.log_warning("Optional AO map not present for {}.".format(asset_id))
+                continue
+            raise FileNotFoundError(
+                "Missing required {} map for {}. Run the Poly Haven downloader first.".format(
+                    map_name, asset_id
+                )
+            )
+
+        task = unreal.AssetImportTask()
+        task.set_editor_property("filename", source_file)
+        task.set_editor_property("destination_path", destination)
+        texture_name = os.path.splitext(os.path.basename(source_file))[0]
+        task.set_editor_property("destination_name", texture_name)
+        task.set_editor_property("automated", True)
+        task.set_editor_property("replace_existing", True)
+        task.set_editor_property("save", True)
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+
+        texture_path = destination + "/" + texture_name + "." + texture_name
+        texture = unreal.load_asset(texture_path)
+        if texture is None:
+            raise RuntimeError("Imported texture cannot be loaded: " + texture_path)
+
+        texture.set_editor_property("srgb", map_name == "diffuse")
+        try:
+            compression = (
+                unreal.TextureCompressionSettings.TC_NORMALMAP
+                if map_name == "normal"
+                else unreal.TextureCompressionSettings.TC_MASKS
+            )
+            texture.set_editor_property("compression_settings", compression)
+        except Exception:
+            unreal.log_warning("Could not override compression settings for {}.".format(texture_path))
+
+        unreal.EditorAssetLibrary.save_loaded_asset(texture)
+        imported_paths.append(texture_path)
+        unreal.log("Imported PBR map: " + texture_path)
+
+    return imported_paths
+
+
 def main():
     imported_meshes = {}
     for asset_id in ASSET_IDS:
@@ -108,8 +171,16 @@ def main():
                 report.write("  " + object_path + "\n")
             report.write("\n")
 
+    imported_textures = {}
+    for asset_id, map_names in TEXTURE_ASSETS.items():
+        imported_textures[asset_id] = import_texture_set(asset_id, map_names)
+
+    unreal.EditorAssetLibrary.save_directory(DESTINATION_ROOT, only_if_is_dirty=False)
     total_meshes = sum(len(paths) for paths in imported_meshes.values())
-    unreal.log("BLACK VAULT import complete: {} StaticMesh assets.".format(total_meshes))
+    total_textures = sum(len(paths) for paths in imported_textures.values())
+    unreal.log("BLACK VAULT import complete: {} StaticMesh assets and {} PBR textures.".format(
+        total_meshes, total_textures
+    ))
     unreal.log("Exact imported paths recorded in: " + report_path)
     unreal.log("Credit: Poly Haven and its contributing artists, CC0 1.0.")
 

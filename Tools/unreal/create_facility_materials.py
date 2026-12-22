@@ -57,6 +57,59 @@ def save(material):
     unreal.EditorAssetLibrary.save_loaded_asset(material)
 
 
+
+def texture_sample(material, object_path, parameter_name, x, y, uv, sampler_type):
+    texture = unreal.load_asset(object_path)
+    if texture is None:
+        unreal.log_warning("PBR texture not found; retaining fallback material nodes: " + object_path)
+        return None
+    expression = unreal.MaterialEditingLibrary.create_material_expression(
+        material, unreal.MaterialExpressionTextureSampleParameter2D, x, y
+    )
+    expression.set_editor_property("parameter_name", parameter_name)
+    expression.set_editor_property("texture", texture)
+    try:
+        expression.set_editor_property("sampler_type", sampler_type)
+    except Exception:
+        pass
+    unreal.MaterialEditingLibrary.connect_material_expressions(uv, "", expression, "UVs")
+    return expression
+
+
+def add_pbr_ground_maps(material, asset_id, tile_u, tile_v):
+    texture_root = "/Game/BVAssets/External/PolyHaven/" + asset_id
+    uv = unreal.MaterialEditingLibrary.create_material_expression(
+        material, unreal.MaterialExpressionTextureCoordinate, -900, 420
+    )
+    uv.set_editor_property("u_tiling", float(tile_u))
+    uv.set_editor_property("v_tiling", float(tile_v))
+
+    diffuse = texture_sample(
+        material, texture_root + "/" + asset_id + "_diffuse." + asset_id + "_diffuse",
+        "BaseColor", -620, 0, uv, unreal.MaterialSamplerType.COLOR
+    )
+    normal = texture_sample(
+        material, texture_root + "/" + asset_id + "_normal." + asset_id + "_normal",
+        "Normal", -620, 220, uv, unreal.MaterialSamplerType.NORMAL
+    )
+    roughness = texture_sample(
+        material, texture_root + "/" + asset_id + "_roughness." + asset_id + "_roughness",
+        "Roughness", -620, 440, uv, unreal.MaterialSamplerType.GRAYSCALE
+    )
+    ao = texture_sample(
+        material, texture_root + "/" + asset_id + "_ao." + asset_id + "_ao",
+        "AmbientOcclusion", -620, 660, uv, unreal.MaterialSamplerType.GRAYSCALE
+    )
+    if diffuse:
+        connect(material, diffuse, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+    if normal:
+        connect(material, normal, "RGB", unreal.MaterialProperty.MP_NORMAL)
+    if roughness:
+        connect(material, roughness, "R", unreal.MaterialProperty.MP_ROUGHNESS)
+    if ao:
+        connect(material, ao, "R", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
+
+
 # Matte dark concrete: walls and structural surfaces.
 concrete = make_or_load_material("M_BV_Concrete")
 concrete.set_editor_property("blend_mode", unreal.BlendMode.OPAQUE)
@@ -115,6 +168,7 @@ desert_rough = scalar_node(desert, 0.96, -500, 320)
 connect(desert, desert_color, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
 connect(desert, desert_metal, "R", unreal.MaterialProperty.MP_METALLIC)
 connect(desert, desert_rough, "R", unreal.MaterialProperty.MP_ROUGHNESS)
+add_pbr_ground_maps(desert, "sand_01", 70.0, 105.0)
 save(desert)
 
 road = make_or_load_material("M_BV_GravelRoad")
@@ -126,6 +180,7 @@ road_rough = scalar_node(road, 0.94, -500, 320)
 connect(road, road_color, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
 connect(road, road_metal, "R", unreal.MaterialProperty.MP_METALLIC)
 connect(road, road_rough, "R", unreal.MaterialProperty.MP_ROUGHNESS)
+add_pbr_ground_maps(road, "gravel_road", 26.0, 2.5)
 save(road)
 
 unreal.log("BLACK VAULT material set created: Concrete, DarkMetal, Glass, ScreenGlow, DesertGround, GravelRoad")
