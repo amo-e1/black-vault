@@ -30,4 +30,6 @@ private:
     void Interact();
     void StartSprint();
     void StopSprint();
+    void StartCrouch();
+    void StopCrouch();
 };
