@@ -27,6 +27,8 @@ public:
     void BuildAccessReader();
     void RefreshAccessIndicator();
     void ConfigureDoorWidth(float WidthCm);
+    void SetAirlockInterlock(ABVSlidingDoor* OtherDoor);
+    bool IsFullyClosed() const;
 protected:
     virtual void BeginPlay() override;
 private:
@@ -43,6 +45,7 @@ private:
     FVector RightClosed;
     FVector LeftOpen;
     FVector RightOpen;
+    TWeakObjectPtr<ABVSlidingDoor> InterlockDoor;
     bool bIsOpen = false;
     bool bManualOpen = false;
     bool bLocked = false;

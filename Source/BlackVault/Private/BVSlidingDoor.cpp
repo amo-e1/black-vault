@@ -100,7 +100,8 @@ void ABVSlidingDoor::Tick(float DeltaSeconds)
     }
 
     const bool bAccessAllowed = !bRequiresKeycard || bKeycardAuthorized;
-    bIsOpen = bAccessAllowed && !bLocked && !bSafetyLocked
+    const bool bInterlockClear = !InterlockDoor.IsValid() || InterlockDoor->IsFullyClosed();
+    bIsOpen = bAccessAllowed && !bLocked && !bSafetyLocked && bInterlockClear
         && (bManualOpen || (bPowered && bPlayerNearby));
     const FVector LeftTarget = bIsOpen ? LeftOpen : LeftClosed;
     const FVector RightTarget = bIsOpen ? RightOpen : RightClosed;
@@ -204,9 +205,30 @@ void ABVSlidingDoor::TryToggleDoor(ACharacter* Character)
         RefreshAccessIndicator();
     }
 
-    bManualOpen = !bManualOpen;
+    const bool bRequestOpen = !bManualOpen;
+    if (bRequestOpen && InterlockDoor.IsValid() && !InterlockDoor->IsFullyClosed())
+    {
+        bManualOpen = false;
+        SetDoorStatus(TEXT("AIRLOCK INTERLOCK / WAIT FOR OTHER GATE"));
+        return;
+    }
+
+    bManualOpen = bRequestOpen;
     if (!bRequiresKeycard)
         SetDoorStatus(bManualOpen ? TEXT("MANUAL OPEN") : TEXT("AUTOMATIC ACCESS"));
+}
+
+void ABVSlidingDoor::SetAirlockInterlock(ABVSlidingDoor* OtherDoor)
+{
+    InterlockDoor = OtherDoor;
+}
+
+bool ABVSlidingDoor::IsFullyClosed() const
+{
+    constexpr float ClosedToleranceSquared = 16.0f;
+    return LeftGlassPanel && RightGlassPanel
+        && FVector::DistSquared(LeftGlassPanel->GetRelativeLocation(), LeftClosed) <= ClosedToleranceSquared
+        && FVector::DistSquared(RightGlassPanel->GetRelativeLocation(), RightClosed) <= ClosedToleranceSquared;
 }
 
 void ABVSlidingDoor::SetBlastDoorAppearance()

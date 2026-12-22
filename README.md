@@ -7,7 +7,7 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 - Unreal Engine 5.4 C++ project and first-person player.
 - WASD and arrow-key movement, mouse look, sprint, E interaction, crosshair and interaction prompt.
 - Three-level underground greybox with a 6m central corridor, 6m floor-to-floor spacing (5.4m clear height), secure wings and function-zoned rooms.
-- Exterior mountain approach with a 38m covered service tunnel, inner gate, metal outer blast gate, procedural desert terrain with flanking ridges, optional CC0 cliff meshes, gravel access road, exterior CCTV feed and an outside player start.
+- Exterior mountain approach with a 38m covered service tunnel and two mutually interlocked gates (one must fully close before the other opens), procedural desert terrain with flanking ridges, optional CC0 cliff meshes, gravel access road, exterior CCTV feed and an outside player start.
 - Near full-shaft cargo elevator cabin with moving roof/walls, cabin light, a G/01/02 selector inside the car, a large floor/destination indicator and individually power-gated controls, three 6m-spaced floor stops and landing safety gates.
 - Proximity-opening sliding doors with manual E override; global security lockdown.
 - Collectible security keycard in the lower intake corridor; a restricted Level 2 east-side research door rejects access until the card is collected, with a physical reader and amber/green/red status light.

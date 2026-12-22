@@ -650,18 +650,28 @@ void ABVFacilityBuilder::BuildMountainApproach()
         AddBlock(FVector(X, 0, 520), FVector(0.9f, 1.7f, 0.08f), FRotator::ZeroRotator, false);
     }
 
-    if (ABVSlidingDoor* InnerGate = GetWorld()->SpawnActor<ABVSlidingDoor>(
-        ABVSlidingDoor::StaticClass(), FVector(TunnelStartX, 0, 0), FRotator::ZeroRotator))
+    ABVSlidingDoor* InnerGate = GetWorld()->SpawnActor<ABVSlidingDoor>(
+        ABVSlidingDoor::StaticClass(), FVector(TunnelStartX, 0, 0), FRotator::ZeroRotator);
+    if (InnerGate)
     {
         InnerGate->ConfigureDoorWidth(600.0f);
         SecurityDoors.Add(InnerGate);
     }
-    if (ABVSlidingDoor* OuterGate = GetWorld()->SpawnActor<ABVSlidingDoor>(
-        ABVSlidingDoor::StaticClass(), FVector(OuterGateX, 0, 0), FRotator::ZeroRotator))
+
+    ABVSlidingDoor* OuterGate = GetWorld()->SpawnActor<ABVSlidingDoor>(
+        ABVSlidingDoor::StaticClass(), FVector(OuterGateX, 0, 0), FRotator::ZeroRotator);
+    if (OuterGate)
     {
         OuterGate->ConfigureDoorWidth(600.0f);
         OuterGate->SetBlastDoorAppearance();
         SecurityDoors.Add(OuterGate);
+    }
+
+    // The two mountain doors share a hard interlock: only one gate may be open at a time.
+    if (InnerGate && OuterGate)
+    {
+        InnerGate->SetAirlockInterlock(OuterGate);
+        OuterGate->SetAirlockInterlock(InnerGate);
     }
 
     // One low-cost procedural mesh replaces the old flat apron and supplies walkable terrain.
