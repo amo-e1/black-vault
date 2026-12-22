@@ -8,6 +8,7 @@ class USceneComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 class UPointLightComponent;
+class UMaterialInstanceDynamic;
 class ABVFacilityBuilder;
 
 UENUM(BlueprintType)
@@ -62,6 +63,9 @@ private:
 
     UPROPERTY(VisibleAnywhere)
     TObjectPtr<UPointLightComponent> StatusLight;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInstanceDynamic> StatusMaterial;
 
     TWeakObjectPtr<ABVFacilityBuilder> Facility;
     EBVControlType ControlType = EBVControlType::Power;

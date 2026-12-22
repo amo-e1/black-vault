@@ -46,6 +46,20 @@ def color_node(material, rgb, x, y):
     return node
 
 
+def vector_parameter_node(material, parameter_name, default_rgb, x, y):
+    node = unreal.MaterialEditingLibrary.create_material_expression(
+        material, unreal.MaterialExpressionVectorParameter, x, y
+    )
+    node.set_editor_property("parameter_name", parameter_name)
+    node.set_editor_property(
+        "default_value",
+        unreal.LinearColor(
+            float(default_rgb[0]), float(default_rgb[1]), float(default_rgb[2]), 1.0
+        ),
+    )
+    return node
+
+
 def connect(material, expression, output, property_name):
     unreal.MaterialEditingLibrary.connect_material_property(
         expression, output, property_name
@@ -169,7 +183,7 @@ screen = make_or_load_material("M_BV_ScreenGlow")
 screen.set_editor_property("blend_mode", unreal.BlendMode.OPAQUE)
 screen.set_editor_property("shading_model", unreal.MaterialShadingModel.UNLIT)
 screen_color = color_node(screen, (0.005, 0.025, 0.038), -500, 0)
-screen_emissive = color_node(screen, (0.01, 0.22, 0.31), -500, 180)
+screen_emissive = vector_parameter_node(screen, "GlowTint", (0.01, 0.22, 0.31), -500, 180)
 connect(screen, screen_color, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
 connect(screen, screen_emissive, "RGB", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 save(screen)

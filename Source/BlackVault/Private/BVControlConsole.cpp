@@ -4,6 +4,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 
 ABVControlConsole::ABVControlConsole()
@@ -81,7 +82,16 @@ ABVControlConsole::ABVControlConsole()
     StatusLens->SetupAttachment(SceneRoot);
     StatusLens->SetMobility(EComponentMobility::Movable);
     if (Sphere.Succeeded()) StatusLens->SetStaticMesh(Sphere.Object);
-    if (ScreenMaterial.Succeeded()) StatusLens->SetMaterial(0, ScreenMaterial.Object);
+    if (ScreenMaterial.Succeeded())
+    {
+        StatusMaterial = UMaterialInstanceDynamic::Create(ScreenMaterial.Object, this);
+        if (StatusMaterial)
+        {
+            StatusMaterial->SetVectorParameterValue(
+                FName(TEXT("GlowTint")), FLinearColor(0.04f, 0.45f, 0.75f));
+            StatusLens->SetMaterial(0, StatusMaterial);
+        }
+    }
     StatusLens->SetRelativeLocation(FVector(18, -46, 134));
     StatusLens->SetRelativeScale3D(FVector(0.055f, 0.035f, 0.055f));
     StatusLens->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -146,4 +156,6 @@ void ABVControlConsole::SetDisplay(const FString& Message)
             ? FLinearColor(0.06f, 1.0f, 0.22f)
             : FLinearColor(1.0f, 0.58f, 0.08f));
     StatusLight->SetLightColor(StatusColor);
+    if (StatusMaterial)
+        StatusMaterial->SetVectorParameterValue(FName(TEXT("GlowTint")), StatusColor * 2.0f);
 }
