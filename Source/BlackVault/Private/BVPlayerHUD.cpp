@@ -8,6 +8,8 @@
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
 void ABVPlayerHUD::DrawHUD()
@@ -50,18 +52,37 @@ void ABVPlayerHUD::DrawHUD()
 
     const bool bIsAccessCard = bHit && Cast<ABVAccessCard>(Hit.GetActor()) != nullptr;
     const bool bIsElevator = bHit && Cast<ABVElevator>(Hit.GetActor()) != nullptr;
+    bool bIsParkedVehicle = false;
+    if (bHit)
+    {
+        if (APawn* TargetPawn = Cast<APawn>(Hit.GetActor()))
+        {
+            for (TActorIterator<ABVVehicleBay> It(GetWorld()); It; ++It)
+            {
+                if (It->IsParkedVehicle(TargetPawn))
+                {
+                    bIsParkedVehicle = true;
+                    break;
+                }
+            }
+        }
+    }
+
     const bool bCanInteract = bHit && (
         Cast<ABVControlConsole>(Hit.GetActor()) ||
         Cast<ABVSlidingDoor>(Hit.GetActor()) ||
         Cast<ABVElevator>(Hit.GetActor()) ||
         Cast<ABVVehicleBay>(Hit.GetActor()) ||
-        bIsAccessCard);
+        bIsAccessCard ||
+        bIsParkedVehicle);
 
     if (bCanInteract && GEngine && GEngine->GetMediumFont())
     {
         const TCHAR* Prompt = bIsAccessCard
             ? TEXT("E  PICK UP SECURITY KEYCARD")
-            : (bIsElevator ? TEXT("E  SELECT FLOOR") : TEXT("E  INTERACT"));
+            : (bIsParkedVehicle
+                ? TEXT("E  RE-ENTER VEHICLE")
+                : (bIsElevator ? TEXT("E  SELECT FLOOR") : TEXT("E  INTERACT")));
         Canvas->DrawText(GEngine->GetMediumFont(), Prompt,
             CenterX - 95.0f, Canvas->ClipY * 0.82f);
     }

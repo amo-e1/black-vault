@@ -51,9 +51,24 @@ void ABVVehicleBay::Interact(ACharacter* Character)
     if (SpawnedVehicle)
     {
         if (PC->GetPawn() == SpawnedVehicle)
+        {
             ExitVehicle(PC);
+        }
+        else if (!StoredCharacter)
+        {
+            const float DistanceToVehicle = FVector::Dist(
+                Character->GetActorLocation(), SpawnedVehicle->GetActorLocation());
+            if (DistanceToVehicle > 650.0f)
+            {
+                SetDisplay(TEXT("APPROACH PARKED VEHICLE TO RE-ENTER"));
+                return;
+            }
+            EnterVehicle(Character, PC, SpawnedVehicle);
+        }
         else
+        {
             SetDisplay(TEXT("VEHICLE ALREADY IN USE"));
+        }
         return;
     }
 
@@ -84,6 +99,19 @@ void ABVVehicleBay::Interact(ACharacter* Character)
         return;
     }
 
+    if (!EnterVehicle(Character, PC, Vehicle))
+    {
+        Vehicle->Destroy();
+        SpawnedVehicle = nullptr;
+        SetDisplay(TEXT("VEHICLE POSSESSION FAILED"));
+    }
+}
+
+bool ABVVehicleBay::EnterVehicle(ACharacter* Character, APlayerController* Controller, APawn* Vehicle)
+{
+    if (!Character || !Controller || !Vehicle || StoredCharacter)
+        return false;
+
     StoredCharacter = Character;
     StoredCharacterTransform = Character->GetActorTransform();
     Character->SetActorEnableCollision(false);
@@ -92,23 +120,38 @@ void ABVVehicleBay::Interact(ACharacter* Character)
     Character->GetCharacterMovement()->DisableMovement();
 
     SpawnedVehicle = Vehicle;
-    PC->Possess(Vehicle);
+    Controller->Possess(Vehicle);
 
-    if (PC->GetPawn() != Vehicle)
+    if (Controller->GetPawn() != Vehicle)
     {
-        RestoreCharacter(PC);
-        Vehicle->Destroy();
-        SpawnedVehicle = nullptr;
+        RestoreCharacter(Controller);
         SetDisplay(TEXT("VEHICLE POSSESSION FAILED"));
-        return;
+        return false;
     }
 
     SetDisplay(TEXT("DRIVING / PRESS F TO EXIT"));
+    return true;
+}
+
+bool ABVVehicleBay::InteractWithStoredVehicle(ACharacter* Character, APawn* Vehicle)
+{
+    if (!Character || !Vehicle || Vehicle != SpawnedVehicle || StoredCharacter)
+        return false;
+
+    APlayerController* PC = Cast<APlayerController>(Character->GetController());
+    if (!PC) return false;
+
+    return EnterVehicle(Character, PC, Vehicle);
 }
 
 bool ABVVehicleBay::IsDriving(const APawn* Pawn) const
 {
     return Pawn && SpawnedVehicle && Pawn == SpawnedVehicle;
+}
+
+bool ABVVehicleBay::IsParkedVehicle(const APawn* Pawn) const
+{
+    return Pawn && SpawnedVehicle && Pawn == SpawnedVehicle && !StoredCharacter;
 }
 
 bool ABVVehicleBay::ExitVehicle(APlayerController* Controller)
@@ -200,10 +243,9 @@ bool ABVVehicleBay::ExitVehicle(APlayerController* Controller)
         return false;
     }
 
-    SpawnedVehicle = nullptr;
     StoredCharacter = nullptr;
-    Vehicle->Destroy();
-    SetDisplay(TEXT("VEHICLE STORED / PRESS E TO ENTER"));
+    // Keep the vehicle actor in the world. The player can walk back to it and press E to drive again.
+    SetDisplay(TEXT("VEHICLE READY / PRESS E AT VEHICLE TO RE-ENTER"));
     return true;
 }
 

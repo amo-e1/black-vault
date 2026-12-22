@@ -20,6 +20,8 @@ public:
     ABVVehicleBay();
     void Interact(ACharacter* Character);
     bool IsDriving(const APawn* Pawn) const;
+    bool IsParkedVehicle(const APawn* Pawn) const;
+    bool InteractWithStoredVehicle(ACharacter* Character, APawn* Vehicle);
     bool ExitVehicle(APlayerController* Controller);
 
 private:
@@ -49,5 +51,6 @@ private:
 
     FTransform StoredCharacterTransform;
     void SetDisplay(const FString& Message);
+    bool EnterVehicle(ACharacter* Character, APlayerController* Controller, APawn* Vehicle);
     void RestoreCharacter(APlayerController* Controller);
 };

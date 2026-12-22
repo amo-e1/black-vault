@@ -9,6 +9,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
 
 ABVPlayerCharacter::ABVPlayerCharacter()
 {
@@ -86,6 +88,14 @@ void ABVPlayerCharacter::Interact()
     {
         Elevator->Interact(Hit.GetComponent());
         return;
+    }
+    if (APawn* TargetPawn = Cast<APawn>(Hit.GetActor()))
+    {
+        for (TActorIterator<ABVVehicleBay> It(GetWorld()); It; ++It)
+        {
+            if (It->InteractWithStoredVehicle(this, TargetPawn))
+                return;
+        }
     }
     if (ABVVehicleBay* VehicleBay = Cast<ABVVehicleBay>(Hit.GetActor()))
         VehicleBay->Interact(this);
