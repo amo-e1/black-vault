@@ -17,6 +17,7 @@ public:
     ABVElevator();
     virtual void Tick(float DeltaSeconds) override;
     void CallElevator(int32 RequestedFloor = INDEX_NONE);
+    void SetCabinPowerEnabled(bool bEnabled);
     void RegisterLandingDoor(ABVSlidingDoor* Door, int32 FloorIndex);
 protected:
     virtual void BeginPlay() override;

@@ -13,6 +13,7 @@ public:
     void ToggleDoor();
     void SetLocked(bool bNewLocked);
     void SetSafetyLocked(bool bNewLocked);
+    void SetPowered(bool bNewPowered);
     void ConfigureDoorWidth(float WidthCm);
 protected:
     virtual void BeginPlay() override;
@@ -31,4 +32,5 @@ private:
     bool bManualOpen = false;
     bool bLocked = false;
     bool bSafetyLocked = false;
+    bool bPowered = true;
 };

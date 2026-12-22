@@ -72,7 +72,7 @@ void ABVSlidingDoor::Tick(float DeltaSeconds)
             && FMath::Abs(Difference.Z) < 260.0f;
     }
 
-    bIsOpen = !bLocked && !bSafetyLocked && (bPlayerNearby || bManualOpen);
+    bIsOpen = !bLocked && !bSafetyLocked && (bManualOpen || (bPowered && bPlayerNearby));
     const FVector LeftTarget = bIsOpen ? LeftOpen : LeftClosed;
     const FVector RightTarget = bIsOpen ? RightOpen : RightClosed;
     LeftGlassPanel->SetRelativeLocation(FMath::VInterpTo(LeftGlassPanel->GetRelativeLocation(), LeftTarget, DeltaSeconds, 4.5f));
@@ -94,4 +94,9 @@ void ABVSlidingDoor::SetSafetyLocked(bool bNewLocked)
 {
     bSafetyLocked = bNewLocked;
     if (bSafetyLocked) bManualOpen = false;
+}
+
+void ABVSlidingDoor::SetPowered(bool bNewPowered)
+{
+    bPowered = bNewPowered;
 }

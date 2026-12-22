@@ -142,6 +142,11 @@ void ABVElevator::Tick(float DeltaSeconds)
     }
 }
 
+void ABVElevator::SetCabinPowerEnabled(bool bEnabled)
+{
+    if (CabinLight) CabinLight->SetVisibility(bEnabled, true);
+}
+
 void ABVElevator::CallElevator(int32 RequestedFloor)
 {
     if (bMoving || !LiftPlatform) return;

@@ -118,6 +118,9 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type, int32 ElevatorFl
         bPowerOn = !bPowerOn;
         for (UPointLightComponent* Light : FacilityLights)
             if (Light) Light->SetVisibility(bPowerOn, true);
+        for (ABVSlidingDoor* Door : SecurityDoors)
+            if (Door) Door->SetPowered(bPowerOn);
+        if (MainElevator) MainElevator->SetCabinPowerEnabled(bPowerOn);
         return bPowerOn ? TEXT("FACILITY POWER: ONLINE") : TEXT("FACILITY POWER: OFFLINE");
     case EBVControlType::Displays:
         bDisplaysOn = !bDisplaysOn;
