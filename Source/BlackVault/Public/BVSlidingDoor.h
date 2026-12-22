@@ -22,6 +22,7 @@ public:
     void SetLocked(bool bNewLocked);
     void SetSafetyLocked(bool bNewLocked);
     void SetPowered(bool bNewPowered);
+    void SetDoorStatus(const FString& Message);
     void ConfigureDoorWidth(float WidthCm);
 protected:
     virtual void BeginPlay() override;
@@ -44,5 +45,5 @@ private:
     bool bPowered = true;
     bool bRequiresKeycard = false;
     bool bKeycardAuthorized = false;
-    void SetDoorStatus(const FString& Message);
+
 };

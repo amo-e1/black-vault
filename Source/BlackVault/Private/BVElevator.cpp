@@ -146,7 +146,11 @@ void ABVElevator::Tick(float DeltaSeconds)
     if (CabinCallText)
     {
         CabinCallText->SetRelativeLocation(FVector(100, -250, LiftZ + 165));
-        if (CurrentFloor != LastDisplayedFloor || bMoving != bLastDisplayedMoving)
+        if (!bOperational)
+        {
+            CabinCallText->SetText(FText::FromString(TEXT("ELEVATOR POWER OFF")));
+        }
+        else if (CurrentFloor != LastDisplayedFloor || bMoving != bLastDisplayedMoving)
         {
             const TCHAR* FloorName = CurrentFloor == 0 ? TEXT("G") :
                 (CurrentFloor == 1 ? TEXT("01") : TEXT("02"));
@@ -226,9 +230,15 @@ void ABVElevator::SetCabinPowerEnabled(bool bEnabled)
     {
         CabinCallText->SetVisibility(true, true);
         if (!bEnabled)
+        {
             CabinCallText->SetText(FText::FromString(TEXT("ELEVATOR POWER OFF")));
+            LastDisplayedFloor = CurrentFloor;
+            bLastDisplayedMoving = bMoving;
+        }
         else
+        {
             LastDisplayedFloor = INDEX_NONE;
+        }
     }
 
     // Keep the physical panel visible; only the selector buttons and their labels lose power.

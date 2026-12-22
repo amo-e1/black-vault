@@ -256,6 +256,10 @@ require(elevator, "if (!bMoving || !bOperational) return;", "elevator power inte
 require(elevator, "SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[Index])", "landing interlock")
 
 require(door, "bPowered && bPlayerNearby", "door sensor power control")
+require((ROOT / "Source/BlackVault/Public/BVSlidingDoor.h").read_text(encoding="utf-8").split("protected:")[0], "void SetDoorStatus(const FString& Message);", "facility can update public door status")
+require(elevator, "if (!bOperational)", "elevator status remains power-off while disabled")
+require(elevator, "LastDisplayedFloor = CurrentFloor", "elevator display cache synchronizes on power loss")
+require(elevator, 'TEXT("ELEVATOR POWER OFF")', "elevator power-off display")
 require(door, "FVector(0.045f, PanelScale, 2.4f)", "full-height sliding glass panel")
 require(door, "bRequiresKeycard && !bKeycardAuthorized", "restricted door stays closed without access card")
 require(door, "ACCESS DENIED / KEYCARD REQUIRED", "restricted room denies unauthorized access")
