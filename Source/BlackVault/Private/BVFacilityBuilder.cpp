@@ -511,7 +511,7 @@ void ABVFacilityBuilder::BuildFacilityShell()
 
     // Security credential on a stand in the lower intake/reception corridor.
     GetWorld()->SpawnActor<ABVAccessCard>(
-        ABVAccessCard::StaticClass(), FVector(0, -850, 176), FRotator(0, 90, 0));
+        ABVAccessCard::StaticClass(), FVector(0, -850, 0), FRotator(0, 90, 0));
 
     // Main control room is on the upper operations level, beside its monitor wall.
     SpawnControl(EBVControlType::Generator, TEXT("BACKUP GENERATOR"), FVector(900, -1250, 1200));
