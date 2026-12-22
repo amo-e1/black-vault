@@ -22,6 +22,7 @@ ABVPlayerCharacter::ABVPlayerCharacter()
     GetCharacterMovement()->bOrientRotationToMovement = false;
     GetCharacterMovement()->MaxWalkSpeed = 360.0f;
     GetCharacterMovement()->MaxWalkSpeedCrouched = 150.0f;
+    GetCharacterMovement()->NavAgentProps.bCanCrouch = true;
 }
 
 void ABVPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
@@ -34,6 +35,8 @@ void ABVPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("Interact", IE_Pressed, this, &ABVPlayerCharacter::Interact);
     Input->BindAction("Sprint", IE_Pressed, this, &ABVPlayerCharacter::StartSprint);
     Input->BindAction("Sprint", IE_Released, this, &ABVPlayerCharacter::StopSprint);
+    Input->BindAction("Crouch", IE_Pressed, this, &ABVPlayerCharacter::StartCrouch);
+    Input->BindAction("Crouch", IE_Released, this, &ABVPlayerCharacter::StopCrouch);
 }
 
 void ABVPlayerCharacter::MoveForward(float Value)
@@ -88,5 +91,15 @@ void ABVPlayerCharacter::Interact()
         VehicleBay->Interact(this);
 }
 
-void ABVPlayerCharacter::StartSprint() { GetCharacterMovement()->MaxWalkSpeed = 590.0f; }
+void ABVPlayerCharacter::StartSprint()
+{
+    if (!GetCharacterMovement()->IsCrouching())
+        GetCharacterMovement()->MaxWalkSpeed = 590.0f;
+}
 void ABVPlayerCharacter::StopSprint() { GetCharacterMovement()->MaxWalkSpeed = 360.0f; }
+void ABVPlayerCharacter::StartCrouch()
+{
+    StopSprint();
+    Crouch();
+}
+void ABVPlayerCharacter::StopCrouch() { UnCrouch(); }
