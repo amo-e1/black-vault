@@ -10,7 +10,7 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 - Near full-shaft cargo elevator cabin with moving roof/walls, cabin light, three 6m-spaced floor stops and landing safety gates.
 - Proximity-opening sliding doors with manual E override; global security lockdown.
 - Facility power toggle controls lights, automatic door sensors and elevator power.
-- Command-room monitor wall can be shown/hidden.
+- Command-room monitor wall uses four live low-resolution SceneCapture feeds and can be switched on/off.
 - Decorative missile display props can be shown/hidden.
 
 ## Current visual/gameplay limits
@@ -22,7 +22,7 @@ This is not GTA V, not photorealistic and not a finished playable release. Most 
 - [ASSET_IMPORT_GUIDE.md](ASSET_IMPORT_GUIDE.md): CC0 desert rocks, free bunker/corridor leads and import steps.
 - [ASSET_PLAN.md](ASSET_PLAN.md): art direction, licensing and performance tiers.
 
-The external packs are not yet imported; the original files must be downloaded from the official sources and checked against their licenses.
+The external packs are not yet imported; the original files must be downloaded from the official sources and checked against their licenses. Run `Tools/unreal/create_cctv_material.py` in Unreal Editor after enabling the Python Editor Script Plugin to generate the emissive material used by live monitor feeds.
 
 ## Build and validation
 

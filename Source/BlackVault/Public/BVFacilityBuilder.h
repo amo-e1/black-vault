@@ -8,6 +8,9 @@ class UPointLightComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
 class UTextRenderComponent;
+class USceneCaptureComponent2D;
+class UTextureRenderTarget2D;
+class UMaterialInterface;
 
 UCLASS()
 class BLACKVAULT_API ABVFacilityBuilder : public AActor
@@ -16,6 +19,7 @@ class BLACKVAULT_API ABVFacilityBuilder : public AActor
 public:
     ABVFacilityBuilder();
     FString OperateControl(EBVControlType Type, int32 ElevatorFloor = INDEX_NONE);
+    virtual void Tick(float DeltaSeconds) override;
 protected:
     virtual void BeginPlay() override;
 private:
@@ -23,6 +27,10 @@ private:
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FacilityLights;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MonitorPanels;
     UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> MonitorLabels;
+    UPROPERTY() TArray<TObjectPtr<USceneCaptureComponent2D>> CctvCameras;
+    UPROPERTY() TArray<TObjectPtr<UTextureRenderTarget2D>> CctvTargets;
+    UPROPERTY() TObjectPtr<UMaterialInterface> MonitorMaterial;
+    float CctvCaptureAccumulator = 0.0f;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MissileProps;
     UPROPERTY() TArray<TObjectPtr<class ABVSlidingDoor>> SecurityDoors;
     UPROPERTY() TObjectPtr<class ABVElevator> MainElevator;
@@ -36,7 +44,9 @@ private:
     UStaticMeshComponent* AddBlock(const FVector& Location, const FVector& Scale,
         const FRotator& Rotation = FRotator::ZeroRotator, bool bCollision = true);
     UPointLightComponent* AddFacilityLight(const FVector& Location, float Intensity, float Radius);
-    UStaticMeshComponent* AddMonitor(const FVector& Location, const FVector& Scale, const FString& Caption);
+    UStaticMeshComponent* AddMonitor(const FVector& Location, const FVector& Scale, const FString& Caption,
+        const FVector& CameraLocation, const FRotator& CameraRotation);
+    void CaptureSecurityFeeds();
     UStaticMeshComponent* AddMissilePart(UStaticMesh* Mesh, const FVector& Location,
         const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator);
     void BuildFacilityShell();

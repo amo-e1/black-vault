@@ -6,11 +6,16 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "Engine/World.h"
 
 ABVFacilityBuilder::ABVFacilityBuilder()
 {
-    PrimaryActorTick.bCanEverTick = false;
+    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.TickInterval = 0.05f;
     SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
     SetRootComponent(SceneRoot);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -19,12 +24,33 @@ ABVFacilityBuilder::ABVFacilityBuilder()
     if (Cube.Succeeded()) CubeMesh = Cube.Object;
     if (Cylinder.Succeeded()) CylinderMesh = Cylinder.Object;
     if (Cone.Succeeded()) ConeMesh = Cone.Object;
+
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> CCTVMaterial(TEXT("/Game/BVAssets/Materials/M_BV_CCTV.M_BV_CCTV"));
+    if (CCTVMaterial.Succeeded()) MonitorMaterial = CCTVMaterial.Object;
 }
 
 void ABVFacilityBuilder::BeginPlay()
 {
     Super::BeginPlay();
     BuildFacilityShell();
+}
+
+void ABVFacilityBuilder::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    if (!bPowerOn || !bDisplaysOn || CctvCameras.Num() == 0) return;
+    CctvCaptureAccumulator += DeltaSeconds;
+    if (CctvCaptureAccumulator >= 0.25f)
+    {
+        CctvCaptureAccumulator = 0.0f;
+        CaptureSecurityFeeds();
+    }
+}
+
+void ABVFacilityBuilder::CaptureSecurityFeeds()
+{
+    for (USceneCaptureComponent2D* Camera : CctvCameras)
+        if (Camera) Camera->CaptureScene();
 }
 
 UStaticMeshComponent* ABVFacilityBuilder::AddBlock(const FVector& Location, const FVector& Scale,
@@ -60,25 +86,57 @@ UPointLightComponent* ABVFacilityBuilder::AddFacilityLight(const FVector& Locati
     return Light;
 }
 
-UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, const FVector& Scale, const FString& Caption)
+UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, const FVector& Scale,
+    const FString& Caption, const FVector& CameraLocation, const FRotator& CameraRotation)
 {
     UStaticMeshComponent* Screen = AddBlock(Location, Scale, FRotator::ZeroRotator, false);
-    if (Screen)
+    if (!Screen) return nullptr;
+
+    Screen->SetVisibility(bPowerOn && bDisplaysOn, true);
+    MonitorPanels.Add(Screen);
+
+    UTextureRenderTarget2D* Target = NewObject<UTextureRenderTarget2D>(this);
+    Target->RenderTargetFormat = ETextureRenderTargetFormat::RTF_RGBA8;
+    Target->ClearColor = FLinearColor::Black;
+    Target->InitAutoFormat(512, 288);
+    Target->UpdateResourceImmediate(true);
+    CctvTargets.Add(Target);
+
+    USceneCaptureComponent2D* Camera = NewObject<USceneCaptureComponent2D>(this);
+    AddInstanceComponent(Camera);
+    Camera->SetupAttachment(SceneRoot);
+    Camera->SetRelativeLocation(CameraLocation);
+    Camera->SetRelativeRotation(CameraRotation);
+    Camera->TextureTarget = Target;
+    Camera->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+    Camera->bCaptureEveryFrame = false;
+    Camera->bCaptureOnMovement = false;
+    Camera->FOVAngle = 88.0f;
+    Camera->MaxViewDistanceOverride = 18000.0f;
+    Camera->RegisterComponent();
+    CctvCameras.Add(Camera);
+
+    if (MonitorMaterial)
     {
-        Screen->SetVisibility(bDisplaysOn, true);
-        MonitorPanels.Add(Screen);
-        UTextRenderComponent* Label = NewObject<UTextRenderComponent>(this);
-        AddInstanceComponent(Label);
-        Label->SetupAttachment(SceneRoot);
-        Label->SetRelativeLocation(Location + FVector(0, -4.0f, 0));
-        Label->SetRelativeRotation(FRotator(90, 0, 0));
-        Label->SetWorldSize(12.5f);
-        Label->SetTextRenderColor(FColor(65, 220, 255));
-        Label->SetText(FText::FromString(Caption));
-        Label->SetVisibility(bDisplaysOn, true);
-        Label->RegisterComponent();
-        MonitorLabels.Add(Label);
+        UMaterialInstanceDynamic* FeedMaterial = UMaterialInstanceDynamic::Create(MonitorMaterial, Screen);
+        if (FeedMaterial)
+        {
+            FeedMaterial->SetTextureParameterValue(FName(TEXT("FeedTexture")), Target);
+            Screen->SetMaterial(0, FeedMaterial);
+        }
     }
+
+    UTextRenderComponent* Label = NewObject<UTextRenderComponent>(this);
+    AddInstanceComponent(Label);
+    Label->SetupAttachment(SceneRoot);
+    Label->SetRelativeLocation(Location + FVector(0, -4.0f, 0));
+    Label->SetRelativeRotation(FRotator(90, 0, 0));
+    Label->SetWorldSize(12.5f);
+    Label->SetTextRenderColor(FColor(65, 220, 255));
+    Label->SetText(FText::FromString(Caption));
+    Label->SetVisibility(bPowerOn && bDisplaysOn, true);
+    Label->RegisterComponent();
+    MonitorLabels.Add(Label);
     return Screen;
 }
 
@@ -261,10 +319,14 @@ void ABVFacilityBuilder::BuildFacilityShell()
     AddBlock(FVector(1400, -300, 900), FVector(6, 0.18f, 18));
     AddBlock(FVector(0, 0, 1770), FVector(42, 30, 0.6f));
 
-    AddMonitor(FVector(-1750.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 01 / NORTH"));
-    AddMonitor(FVector(-1520.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 02 / LIFT"));
-    AddMonitor(FVector(-1290.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 03 / OPS"));
-    AddMonitor(FVector(-1060.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 04 / BAY"));
+    AddMonitor(FVector(-1750.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),
+        TEXT("CAM 01 / NORTH ACCESS"), FVector(0, -1380, 220), FRotator(0, 90, 0));
+    AddMonitor(FVector(-1520.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),
+        TEXT("CAM 02 / LIFT LOBBY"), FVector(900, -250, 260), FRotator(0, 180, 0));
+    AddMonitor(FVector(-1290.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),
+        TEXT("CAM 03 / OPERATIONS"), FVector(-850, 800, FloorHeight + 240), FRotator(0, 180, 0));
+    AddMonitor(FVector(-1060.0f, 1465.0f, FloorHeight + 440.0f), FVector(1.0f, 0.045f, 0.78f),
+        TEXT("CAM 04 / DISPLAY BAY"), FVector(-1250, -500, 220), FRotator(0, 0, 0));
 
     MainElevator = GetWorld()->SpawnActor<ABVElevator>(
         ABVElevator::StaticClass(), FVector(1380, 0, 0), FRotator::ZeroRotator);
