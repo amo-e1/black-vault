@@ -122,15 +122,15 @@ document.addEventListener('vault-start',()=>{playing=true;renderer.domElement.re
 renderer.domElement.addEventListener('click',()=>{if(playing&&!locked)renderer.domElement.requestPointerLock?.();});
 document.getElementById('resume').onclick=()=>renderer.domElement.requestPointerLock?.();
 document.getElementById('restart').onclick=()=>location.reload();
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(playing)pause.style.display=locked?'none':'grid'});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;pause.style.display='none'});
 document.addEventListener('mousemove',e=>{if(!locked||driving)return;player.yaw-=e.movementX*.0022;player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-e.movementY*.0022))});
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&locked)interact();if(e.code==='Escape'&&locked)document.exitPointerLock()});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&playing)interact();if(e.code==='Escape'&&locked)document.exitPointerLock()});
 document.addEventListener('keyup',e=>keys[e.code]=false);
 function interact(){if(driving){driving=false;player.car=null;player.x=activeCar.position.x+3;player.z=activeCar.position.z;activeCar=null;toast('تم النزول من السيارة');return}let nearest=null,dist=1e9;for(const a of interactables){const d=Math.hypot(player.x-a.x,player.z-a.z);if(d<a.r&&d<dist){nearest=a;dist=d}}if(nearest){nearest.act();return}// Glass doors are sensor-operated; no manual key press is needed.}
 const playerBox=new THREE.Box3();function blocked(x,z){playerBox.min.set(x-.35,.1,z-.35);playerBox.max.set(x+.35,2,z+.35);if(colliders.some(b=>playerBox.intersectsBox(b)))return true;return doors.some(d=>d.open<.82&&d.panels.some(p=>playerBox.intersectsBox(new THREE.Box3().setFromObject(p))))}
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
- if(playing&&(!pause.matches(':not([style*="display: none"])')||locked)){
+ if(playing){
  for(const d of doors){
   const near=Math.hypot(player.x-d.x,player.z-d.z)<4.4;
   const target=near?1:0;d.open=THREE.MathUtils.damp(d.open,target,near?5.5:2.2,dt);
