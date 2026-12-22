@@ -3,6 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -121,6 +122,16 @@ bool ABVVehicleBay::EnterVehicle(ACharacter* Character, APlayerController* Contr
     Character->GetCharacterMovement()->DisableMovement();
 
     SpawnedVehicle = Vehicle;
+
+    // Make the visible vehicle body discoverable by the E-interaction trace.
+    TArray<UPrimitiveComponent*> VehicleComponents;
+    Vehicle->GetComponents<UPrimitiveComponent>(VehicleComponents);
+    for (UPrimitiveComponent* Component : VehicleComponents)
+    {
+        if (Component && Component->GetCollisionEnabled() != ECollisionEnabled::NoCollision)
+            Component->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+    }
+
     Controller->Possess(Vehicle);
 
     if (Controller->GetPawn() != Vehicle)
