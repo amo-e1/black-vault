@@ -52,6 +52,7 @@ require(builder, "FVector(1700, 0, 900), FVector(0.18f, 6, 18)", "lift east shaf
 require(builder, "FVector(1400, 300, 900), FVector(6, 0.18f, 18)", "lift north shaft wall")
 require(elevator, "Door->ConfigureDoorWidth(600.0f)", "lift landing gate width")
 require(builder, "FVector(1100, 0, Level * FloorHeight)", "landing gate X position")
+require(builder, "FVector(1050, -350, Level * FloorHeight)", "call station outside lift landing")
 require(builder, "ABVElevator::StaticClass(), FVector(1380, 0, 0)", "lift root position")
 require(builder, "constexpr float FloorHeight = 600.0f;", "floor-height declaration")
 require(builder, "SpawnControl(EBVControlType::Elevator", "floor call station")

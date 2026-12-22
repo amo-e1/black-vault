@@ -290,5 +290,5 @@ void ABVFacilityBuilder::BuildFacilityShell()
     // A call station at each landing requests that exact level.
     for (int32 Level = 0; Level < 3; ++Level)
         SpawnControl(EBVControlType::Elevator, TEXT("CALL ELEVATOR - THIS LEVEL"),
-            FVector(950, -500, Level * FloorHeight), Level);
+            FVector(1050, -350, Level * FloorHeight), Level);
 }
