@@ -268,6 +268,7 @@ require(door, "AccessReaderPanel->SetRelativeScale3D(FVector(0.08f, 0.18f, 0.92f
 require(door, "void ABVSlidingDoor::RefreshAccessIndicator()", "reader has a live status indicator")
 require(door, "FLinearColor(0.04f, 1.0f, 0.18f)", "green light means card accepted")
 require(door, "FLinearColor(1.0f, 0.025f, 0.01f)", "red light means locked or denied")
+require(door, "AccessIndicator->SetLightColor(FLinearColor(1.0f, 0.025f, 0.01f))", "missing card displays red denial LED")
 require(door, "FLinearColor(1.0f, 0.58f, 0.08f)", "amber light means card required")
 require(door, "SetRequiresKeycard(bool bRequired)", "door access requirement configuration")
 require(builder, "WestCross->SetRequiresKeycard(true)", "Level 2 restricted door is configured")

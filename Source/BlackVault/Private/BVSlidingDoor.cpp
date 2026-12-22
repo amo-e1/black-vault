@@ -194,6 +194,8 @@ void ABVSlidingDoor::TryToggleDoor(ACharacter* Character)
             bManualOpen = false;
             SetDoorStatus(TEXT("ACCESS DENIED / KEYCARD REQUIRED"));
             RefreshAccessIndicator();
+            if (AccessIndicator)
+                AccessIndicator->SetLightColor(FLinearColor(1.0f, 0.025f, 0.01f));
             return;
         }
 
