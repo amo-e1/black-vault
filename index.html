@@ -106,6 +106,7 @@ function makeRoom(name,side,z,kind='standard'){
    toast('المصعد يتحرك إلى المستوى -2');indicator.material=mats.gold;
    setTimeout(()=>{toast('وصل المصعد — المستوى -2');indicator.material=mats.light;},1800);
   }});
+  }
  }
  if(kind==='medical'){box(cx,1,z,4,.5,2,new THREE.MeshStandardMaterial({color:0xd7dadd}),false);box(cx,2.2,z,4,.12,2,mats.light,false)}
  if(kind==='server'){for(let i=0;i<4;i++){box(cx-4+i*2.5,1.8,z,1.4,3,5,mats.dark,false);for(let j=0;j<4;j++)box(cx-4+i*2.5,1.1+j*.55,z-2.55,.12,.12,.05,mats.light,false)}}
