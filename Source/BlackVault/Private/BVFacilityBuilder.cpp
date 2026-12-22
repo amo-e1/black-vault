@@ -72,7 +72,7 @@ UStaticMeshComponent* ABVFacilityBuilder::AddMonitor(const FVector& Location, co
         Label->SetupAttachment(SceneRoot);
         Label->SetRelativeLocation(Location + FVector(0, -4.0f, 0));
         Label->SetRelativeRotation(FRotator(90, 0, 0));
-        Label->SetWorldSize(27.0f);
+        Label->SetWorldSize(12.5f);
         Label->SetTextRenderColor(FColor(65, 220, 255));
         Label->SetText(FText::FromString(Caption));
         Label->SetVisibility(bDisplaysOn, true);
@@ -153,8 +153,8 @@ void ABVFacilityBuilder::BuildMissileBay()
         // Decorative display geometry only; no functional weapon or launch mechanism.
         AddMissilePart(CylinderMesh, FVector(X, BaseY, 230.0f), FVector(0.34f, 0.34f, 4.3f));
         AddMissilePart(ConeMesh, FVector(X, BaseY, 475.0f), FVector(0.34f, 0.34f, 0.72f));
-        AddMissilePart(CubeMesh, FVector(X + 34.0f, BaseY, 90.0f), FVector(0.55f, 0.045f, 0.28f));
-        AddMissilePart(CubeMesh, FVector(X - 34.0f, BaseY, 90.0f), FVector(0.55f, 0.045f, 0.28f));
+        AddMissilePart(CubeMesh, FVector(X + 65.0f, BaseY, 90.0f), FVector(0.75f, 0.045f, 0.28f));
+        AddMissilePart(CubeMesh, FVector(X - 65.0f, BaseY, 90.0f), FVector(0.75f, 0.045f, 0.28f));
     }
 }
 
@@ -193,15 +193,15 @@ void ABVFacilityBuilder::BuildFacilityShell()
             SecurityDoors.Add(RightDoor);
     }
 
-    AddBlock(FVector(1700, 0, 1500), FVector(0.18f, 3, 30));
+    AddBlock(FVector(1700, 0, 1500), FVector(0.18f, 6, 30));
     AddBlock(FVector(1400, 300, 1500), FVector(6, 0.18f, 30));
     AddBlock(FVector(1400, -300, 1500), FVector(6, 0.18f, 30));
     AddBlock(FVector(0, 0, 3030), FVector(42, 30, 0.6f));
 
-    AddMonitor(FVector(-1750.0f, 1420.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 01 // NORTH ACCESS"));
-    AddMonitor(FVector(-1520.0f, 1420.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 02 // LIFT LOBBY"));
-    AddMonitor(FVector(-1290.0f, 1420.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 03 // OPERATIONS"));
-    AddMonitor(FVector(-1060.0f, 1420.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 04 // DISPLAY BAY"));
+    AddMonitor(FVector(-1750.0f, 1465.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 01 / NORTH"));
+    AddMonitor(FVector(-1520.0f, 1465.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 02 / LIFT"));
+    AddMonitor(FVector(-1290.0f, 1465.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 03 / OPS"));
+    AddMonitor(FVector(-1060.0f, 1465.0f, 1650.0f), FVector(1.0f, 0.045f, 0.78f), TEXT("CAM 04 / BAY"));
 
     MainElevator = GetWorld()->SpawnActor<ABVElevator>(
         ABVElevator::StaticClass(), FVector(1400, 0, 0), FRotator::ZeroRotator);

@@ -1,37 +1,50 @@
 # BLACK VAULT | Unreal Engine rebuild
 
-This branch (`ue5-rebuild`) begins the native Unreal Engine rebuild. It is intentionally isolated from `main`: the existing browser version, Railway deployment and backup branch are not modified.
+This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolated from \`main\`: the existing browser prototype, Railway deployment, and backup branch are not modified.
 
 ## Creative direction
-A first-person underground facility simulation with a concealed Saudi desert/mountain approach, layered security, connected operational wings, glass access doors, elevators, a vehicle bay and a controllable vehicle. The target is grounded, cinematic realism inspired by the environmental variety, believable scale and readable world design of large open-world games—not a direct copy of GTA assets or maps.
 
-## Reference research
-- **GTA V environment reference:** Rockstar's official screenshot archive is a visual reference for landscape composition, lighting and environmental storytelling: https://www.rockstargames.com/newswire/article/o349k552514831/new-grand-theft-auto-v-screenshots.html
-- **Free industrial corridor kit:** Fab's Sci-Fi Modular Corridor Environment Pack lists 27 meshes, 28 materials, 105 textures and day/night lighting setups: https://www.fab.com/listings/a91a52e7-2233-49a9-9d2a-82a18bcb3823
-- **Free outpost sample:** Fab's Sci-Fi Modular Outpost free pack includes modular interiors/exteriors, customizable materials and supporting props: https://www.fab.com/listings/91fba78b-82b7-4096-a537-74d322171c40
-- **Underground bunker reference asset:** Fab lists a multi-level underground bunker with command, living and generator rooms; this is a separate downloadable asset, not yet imported: https://www.fab.com/listings/a6e79e22-3370-4f94-8739-3344dde51bb9
-- **Engine workflow:** Epic's First Person template provides a playable baseline, while Lumen and Nanite are UE5 rendering systems for dynamic lighting/reflections and detailed geometry: https://dev.epicgames.com/documentation/en-us/unreal-engine/first-person-template and https://www.unrealengine.com/unreal-engine-5
+A first-person underground facility simulation with a concealed Saudi desert/mountain approach, layered security, connected operations wings, multi-floor access, control rooms, a vehicle bay, and a controllable vehicle. The target is grounded, cinematic realism inspired by the scale and environmental detail of large open-world games—not a direct copy of GTA assets, maps, or proprietary content.
 
-These are reference leads, not assets already included in this repository. Fab downloads and license terms must be checked in the user's Epic account before use.
+## Implemented code foundation
 
-## Implemented foundation
-- Native Unreal C++ project structure, associated with UE 5.4.
-- First-person character, mouse look, WASD and arrow-key movement, sprint.
-- E-key interaction trace and paired sliding glass panels that move independently.
-- A larger facility blockout with perimeter, north/south secure wings, access gaps, ceiling structure and point-light layout.
-- A defined player start so the first playable test can launch.
+- Unreal Engine 5.4 C++ project structure and first-person character.
+- WASD and arrow-key movement, mouse look, sprint, and E-key interaction.
+- Three-level facility greybox with a central circulation spine, secure wings, and an open elevator shaft.
+- Elevator platform with a landing call panel on each floor, an in-car next-floor panel, and movement-base support for a character standing on it.
+- Landing safety gates that remain locked while the lift is away or moving.
+- Sliding access doors that open on approach and can be manually held open.
+- Global security lockdown that locks the sliding doors.
+- Facility lighting power switch.
+- Command-centre monitor panels with camera-position labels that can be shown or hidden.
+- Decorative missile display models that can be shown or hidden.
 
-## Honest status
-This is the **first native-engine foundation**, not a finished game and not yet photorealistic. The facility shell is currently a navigation blockout using engine primitives. The next production pass must replace the blockout with real modular architectural meshes and PBR materials, then add room-specific props, signage, sound, multi-floor elevator logic and a properly rigged Chaos vehicle. Those require actual Unreal assets and in-editor validation; this repository does not pretend they already exist.
+## What is still placeholder or not implemented
+
+This is not GTA V, not photorealistic, and not yet a finished playable release. The architecture, doors, consoles, screens, lift car, and display models still use Unreal Engine BasicShapes. Door panels are opaque; monitor labels are not live camera feeds; the missile models are display props only. The concealed mountain entrance, production materials, detailed room props, real vehicle/garage interaction, animations, sound, and final art pass are not yet complete.
+
+## External asset leads
+
+These are reference leads, not assets already included in this repository. Check the current Fab listing and license terms in the user's Epic account before importing:
+- Sci-Fi Modular Corridor Environment Pack: https://www.fab.com/listings/a91a52e7-2233-49a9-9d2a-82a18bcb3823
+- Sci-Fi Modular Outpost: https://www.fab.com/listings/91fba78b-82b7-4096-a537-74d322171c40
+- Multi-level underground bunker: https://www.fab.com/listings/a6e79e22-3370-4f94-8739-3344dde51bb9
+
+## Validation status
+
+The current source changes have been committed to GitHub, but this environment does not have Unreal Editor or UnrealBuildTool available. The C++ project has therefore **not** been compiled or played in-editor. The repository's current GitHub Actions workflow deploys the legacy browser site from \`main\`; it does not compile Unreal. The next necessary check is a UE 5.4 editor build, followed by testing movement, doors, all elevator landings, and console controls.
 
 ## Open on Windows
-1. Install Unreal Engine 5.4 or newer from Epic Games Launcher.
-2. Clone this repository and switch to branch `ue5-rebuild`.
-3. Open `BlackVault.uproject`; let Unreal generate project files and compile the C++ module.
-4. Press Play. Controls: WASD / arrows to move, mouse to look, Shift to sprint, E to interact with the sliding door.
+
+1. Install Unreal Engine 5.4 from Epic Games Launcher.
+2. Clone the repository and switch to \`ue5-rebuild\`.
+3. Open \`BlackVault.uproject\`, allow project-file generation, and compile the C++ module.
+4. Press Play. Controls: WASD / arrows to move, mouse to look, Shift to sprint, E to interact.
 
 ## Performance reality
-The previously reported laptop is a Ryzen 5 3500U with integrated Radeon Vega graphics, and the last reported free space on C: was about 1.09 GB. UE5 editor and high-end rendering may be impractical until storage is cleared and RAM is confirmed. Keep the project and derived-data cache on D: where possible, use low scalability initially, and do not expect GTA-level graphics to run smoothly on that hardware.
+
+The previously reported laptop is a Ryzen 5 3500U with integrated Radeon Vega graphics, and the last reported free space on C: was about 1.09 GB. UE5 editor and high-end rendering may be impractical until storage is cleared and RAM is confirmed. Keep the project and derived-data cache on D: where possible, start with low scalability, and do not expect GTA-level graphics to run smoothly on that hardware.
 
 ## Deployment
-Railway hosts the legacy browser prototype on `main`. It does not run an Unreal Engine game build. The native project must be opened and compiled in Unreal on Windows.
+
+Railway currently serves the legacy browser prototype on \`main\`. It does not run the native Unreal Engine project. The native game needs to be opened, compiled, and packaged through Unreal on Windows.
