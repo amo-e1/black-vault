@@ -47,8 +47,9 @@ hud_path = ROOT / "Source/BlackVault/Private/BVPlayerHUD.cpp"
 input_path = ROOT / "Config/DefaultInput.ini"
 default_game_path = ROOT / "Config/DefaultGame.ini"
 asset_guide = ROOT / "ASSET_IMPORT_GUIDE.md"
+game_mode_path = ROOT / "Source/BlackVault/Private/BVGameMode.cpp"
 
-for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, facility_material_script, polyhaven_downloader, polyhaven_importer, asset_guide, vehicle_bay_header, vehicle_bay_cpp, vehicle_controller_cpp, hud_path, input_path, default_game_path):
+for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script, facility_material_script, polyhaven_downloader, polyhaven_importer, asset_guide, game_mode_path, vehicle_bay_header, vehicle_bay_cpp, vehicle_controller_cpp, hud_path, input_path, default_game_path):
     if not source_path.is_file():
         raise AssertionError(f"Missing required source file: {source_path}")
 
@@ -61,6 +62,7 @@ facility_materials = facility_material_script.read_text(encoding="utf-8")
 polyhaven_download = polyhaven_downloader.read_text(encoding="utf-8")
 polyhaven_import = polyhaven_importer.read_text(encoding="utf-8")
 asset_notes = asset_guide.read_text(encoding="utf-8")
+game_mode = game_mode_path.read_text(encoding="utf-8")
 vehicle_header = vehicle_bay_header.read_text(encoding="utf-8")
 vehicle_cpp = vehicle_bay_cpp.read_text(encoding="utf-8")
 vehicle_controller = vehicle_controller_cpp.read_text(encoding="utf-8")
@@ -132,8 +134,8 @@ require(builder, "namaqualand_cliff_01", "optional left cliff mesh")
 require(builder, "namaqualand_cliff_02", "optional right cliff mesh")
 require(builder, "namaqualand_boulder_03", "optional rock flanks")
 require(builder, "FVector(7000, 0, -30), FVector(22.0f, 80.0f, 0.6f)", "desert apron covers start point")
-require((ROOT / "Source/BlackVault/Private/BVGameMode.cpp").read_text(encoding="utf-8"), "FVector(7600.0f, 0.0f, 112.0f)", "player starts outside entrance")
-require((ROOT / "Source/BlackVault/Private/BVGameMode.cpp").read_text(encoding="utf-8"), "FRotator(0.0f, 180.0f, 0.0f)", "player faces tunnel")
+require(game_mode, "FVector(7600.0f, 0.0f, 112.0f)", "player starts outside entrance")
+require(game_mode, "FRotator(0.0f, 180.0f, 0.0f)", "player faces tunnel")
 require(console, "ScreenFace->SetMaterial(0, ScreenMaterial.Object)", "console screen material assignment")
 require(builder, "if (ConcreteMaterial) Part->SetMaterial(0, ConcreteMaterial)", "concrete applied to generated architecture")
 require(asset_notes, "Vehicle Variety Pack", "vehicle pack acquisition guide")
