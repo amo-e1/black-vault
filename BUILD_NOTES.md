@@ -1,23 +1,23 @@
 # BLACK VAULT - rebuild checkpoint
 
-The UE5 C++ blockout now defines three underground levels, a central circulation spine, secure wings, a lift shaft kept open through the floor slabs, sliding doors, and world-space operator consoles.
+The C++ greybox now defines three underground levels with a shared open elevator shaft, sliding security doors, a central circulation spine, west-side operations/missile-display rooms, a monitor wall, and world-space control consoles.
 
-The consoles are intended to operate:
+The consoles operate:
 - Facility lighting (power on/off).
-- Command-centre monitor wall visibility.
+- Command-centre monitor-wall visibility.
 - Security lockdown (doors lock and close).
 - Decorative missile display bay visibility.
-- Elevator call between the lower and middle levels.
+- Elevator travel cycling between all three levels.
 
-The missile objects are decorative display geometry only. The monitor wall is currently a set of placeholder panels, not live camera feeds. Engine BasicShapes are still being used, so this is not yet a realistic art pass or a finished game.
+The missile objects are decorative display geometry only. The monitor wall is currently placeholder geometry, not live camera feeds. Engine BasicShapes are temporary; this is not yet a realistic art pass or a finished game.
 
 ## Required Unreal Editor validation
 
 1. Generate project files using Unreal Engine 5.4.
 2. Compile the BlackVaultEditor target.
-3. Open the project and inspect the Output Log for missing module, component, or asset errors.
-4. Press Play and verify movement, mouse look, and the new start position.
-5. Aim at each console and press E; verify its on-screen text and the related system state.
+3. Inspect the Output Log for missing module, component, or asset errors.
+4. Press Play and verify movement, mouse look, and player spawn.
+5. Aim at each console and press E; verify its text and the related system state.
 6. Test each sliding door normally and during security lockdown.
-7. Ride the elevator between the lower and middle levels and verify character support while the platform moves.
-8. Replace all greybox geometry with appropriately licensed production meshes and materials before calling the environment visually complete.
+7. Test elevator access on all three floors, including character support while moving.
+8. Replace greybox meshes with appropriately licensed production meshes and materials before calling the environment visually complete.

@@ -24,9 +24,9 @@ ABVElevator::ABVElevator()
 void ABVElevator::BeginPlay()
 {
     Super::BeginPlay();
-    LowerStop = FVector::ZeroVector;
-    UpperStop = FVector(0, 0, 1000.0f);
-    if (LiftPlatform) LiftPlatform->SetRelativeLocation(LowerStop);
+    CurrentFloor = 0;
+    TargetFloor = 0;
+    if (LiftPlatform) LiftPlatform->SetRelativeLocation(FVector::ZeroVector);
 }
 
 void ABVElevator::Tick(float DeltaSeconds)
@@ -34,7 +34,7 @@ void ABVElevator::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (!bMoving || !LiftPlatform) return;
 
-    const FVector Target = bAtUpperFloor ? UpperStop : LowerStop;
+    const FVector Target(0, 0, TargetFloor * 1000.0f);
     const FVector Next = FMath::VInterpConstantTo(
         LiftPlatform->GetRelativeLocation(), Target, DeltaSeconds, 260.0f);
     LiftPlatform->SetRelativeLocation(Next);
@@ -42,6 +42,7 @@ void ABVElevator::Tick(float DeltaSeconds)
     if (FVector::DistSquared(Next, Target) < 25.0f)
     {
         LiftPlatform->SetRelativeLocation(Target);
+        CurrentFloor = TargetFloor;
         bMoving = false;
     }
 }
@@ -49,6 +50,6 @@ void ABVElevator::Tick(float DeltaSeconds)
 void ABVElevator::CallElevator()
 {
     if (bMoving || !LiftPlatform) return;
-    bAtUpperFloor = !bAtUpperFloor;
+    TargetFloor = (CurrentFloor + 1) % 3;
     bMoving = true;
 }

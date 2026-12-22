@@ -55,7 +55,7 @@ void ABVControlConsole::Interact()
 {
     if (!Facility.IsValid())
     {
-        SetDisplay(TEXT("SYSTEM OFFLINE"));
+        SetDisplay(FString(TEXT("SYSTEM OFFLINE")));
         return;
     }
     SetDisplay(Facility->OperateControl(ControlType));

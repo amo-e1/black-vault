@@ -90,8 +90,10 @@ UStaticMeshComponent* ABVFacilityBuilder::AddMissilePart(UStaticMesh* Mesh, cons
 
 void ABVFacilityBuilder::SpawnControl(EBVControlType Type, const TCHAR* Label, const FVector& Location)
 {
+    const FRotator Facing = Type == EBVControlType::Elevator
+        ? FRotator(0, 90, 0) : FRotator::ZeroRotator;
     if (ABVControlConsole* Console = GetWorld()->SpawnActor<ABVControlConsole>(
-        ABVControlConsole::StaticClass(), Location, FRotator::ZeroRotator))
+        ABVControlConsole::StaticClass(), Location, Facing))
         Console->Configure(this, Type, FText::FromString(FString(Label)));
 }
 
@@ -121,7 +123,7 @@ FString ABVFacilityBuilder::OperateControl(EBVControlType Type)
         return bMissileBayOpen ? TEXT("MISSILE DISPLAY BAY: OPEN") : TEXT("MISSILE DISPLAY BAY: SEALED");
     case EBVControlType::Elevator:
         if (MainElevator) MainElevator->CallElevator();
-        return TEXT("ELEVATOR REQUEST SENT");
+        return TEXT("ELEVATOR REQUEST SENT - NEXT LEVEL");
     }
     return TEXT("UNKNOWN CONTROL");
 }
@@ -147,8 +149,6 @@ void ABVFacilityBuilder::BuildFacilityShell()
     for (int32 Level = 0; Level < 3; ++Level)
     {
         const float Z = Level * FloorHeight;
-
-        // Slabs leave a 6m x 6m elevator opening through all levels.
         AddBlock(FVector(-500, 0, Z - 30), FVector(32, 30, 0.6f));
         AddBlock(FVector(1900, 0, Z - 30), FVector(4, 30, 0.6f));
         AddBlock(FVector(1400, 900, Z - 30), FVector(6, 12, 0.6f));
@@ -159,16 +159,14 @@ void ABVFacilityBuilder::BuildFacilityShell()
         AddBlock(FVector(2100, 0, Z + 500), FVector(0.6f, 30, 10));
         AddBlock(FVector(-2100, 0, Z + 500), FVector(0.6f, 30, 10));
 
-        // Central spine: door gaps are left at the four wing entrances.
         AddBlock(FVector(-700, -850, Z + 500), FVector(0.25f, 13, 10));
         AddBlock(FVector(-700, 850, Z + 500), FVector(0.25f, 13, 10));
         AddBlock(FVector(700, -850, Z + 500), FVector(0.25f, 13, 10));
         AddBlock(FVector(700, 850, Z + 500), FVector(0.25f, 13, 10));
 
+        // West wing divider; the east wing remains open to the lift lobby.
         AddBlock(FVector(-1400, 0, Z + 500), FVector(7, 0.18f, 10));
-        AddBlock(FVector(1400, 0, Z + 500), FVector(7, 0.18f, 10));
 
-        // Open-front elevator shaft enclosure, 30m tall.
         AddBlock(FVector(1700, 0, 1500), FVector(0.18f, 3, 30));
         AddBlock(FVector(1400, 300, 1500), FVector(6, 0.18f, 30));
         AddBlock(FVector(1400, -300, 1500), FVector(6, 0.18f, 30));
@@ -202,5 +200,9 @@ void ABVFacilityBuilder::BuildFacilityShell()
     SpawnControl(EBVControlType::Displays, TEXT("MONITOR WALL"), FVector(-140, -800, 0));
     SpawnControl(EBVControlType::Security, TEXT("SECURITY LOCKDOWN"), FVector(140, -800, 0));
     SpawnControl(EBVControlType::MissileBay, TEXT("MISSILE DISPLAY BAY"), FVector(420, -800, 0));
-    SpawnControl(EBVControlType::Elevator, TEXT("ELEVATOR CALL"), FVector(900, -520, 0));
+
+    // A lift-call panel exists at every floor so the car can be cycled throughout the shaft.
+    for (int32 Level = 0; Level < 3; ++Level)
+        SpawnControl(EBVControlType::Elevator, TEXT("ELEVATOR - NEXT LEVEL"),
+            FVector(900, 0, Level * FloorHeight));
 }
