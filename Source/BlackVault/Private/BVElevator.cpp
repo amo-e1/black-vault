@@ -14,16 +14,19 @@ ABVElevator::ABVElevator()
         LiftPlatform = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LiftPlatform"));
         LiftPlatform->SetupAttachment(SceneRoot);
         LiftPlatform->SetStaticMesh(Cube.Object);
-        LiftPlatform->SetRelativeScale3D(FVector(3.2f, 3.2f, 0.12f));
+        LiftPlatform->SetMobility(EComponentMobility::Movable);
+        LiftPlatform->SetRelativeScale3D(FVector(4.5f, 4.5f, 0.15f));
         LiftPlatform->SetCollisionProfileName(TEXT("BlockAll"));
+        LiftPlatform->SetCanEverAffectNavigation(false);
     }
 }
 
 void ABVElevator::BeginPlay()
 {
     Super::BeginPlay();
-    LowerStop = GetActorLocation();
-    UpperStop = LowerStop + FVector(0, 0, 1000);
+    LowerStop = FVector::ZeroVector;
+    UpperStop = FVector(0, 0, 1000.0f);
+    if (LiftPlatform) LiftPlatform->SetRelativeLocation(LowerStop);
 }
 
 void ABVElevator::Tick(float DeltaSeconds)
@@ -32,19 +35,20 @@ void ABVElevator::Tick(float DeltaSeconds)
     if (!bMoving || !LiftPlatform) return;
 
     const FVector Target = bAtUpperFloor ? UpperStop : LowerStop;
-    const FVector Next = FMath::VInterpConstantTo(LiftPlatform->GetComponentLocation(), Target, DeltaSeconds, 260.0f);
-    LiftPlatform->SetWorldLocation(Next);
+    const FVector Next = FMath::VInterpConstantTo(
+        LiftPlatform->GetRelativeLocation(), Target, DeltaSeconds, 260.0f);
+    LiftPlatform->SetRelativeLocation(Next);
 
     if (FVector::DistSquared(Next, Target) < 25.0f)
     {
-        LiftPlatform->SetWorldLocation(Target);
+        LiftPlatform->SetRelativeLocation(Target);
         bMoving = false;
     }
 }
 
 void ABVElevator::CallElevator()
 {
-    if (bMoving) return;
+    if (bMoving || !LiftPlatform) return;
     bAtUpperFloor = !bAtUpperFloor;
     bMoving = true;
 }

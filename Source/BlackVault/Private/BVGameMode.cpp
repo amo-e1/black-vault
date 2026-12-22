@@ -13,25 +13,18 @@ ABVGameMode::ABVGameMode()
 void ABVGameMode::BeginPlay()
 {
     Super::BeginPlay();
-
     UWorld* World = GetWorld();
     if (!World) return;
 
     World->SpawnActor<ABVFacilityBuilder>(
-        ABVFacilityBuilder::StaticClass(),
-        FVector::ZeroVector,
-        FRotator::ZeroRotator
-    );
+        ABVFacilityBuilder::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
 
     APlayerStart* Start = World->SpawnActor<APlayerStart>(
         APlayerStart::StaticClass(),
-        FVector(0.0f, 0.0f, 112.0f),
-        FRotator::ZeroRotator
-    );
+        FVector(0.0f, -1200.0f, 112.0f),
+        FRotator(0.0f, 90.0f, 0.0f));
 
     if (Start)
-    {
         if (APlayerController* PC = UGameplayStatics::GetPlayerController(World, 0))
             RestartPlayerAtPlayerStart(PC, Start);
-    }
 }

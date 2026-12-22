@@ -1,6 +1,7 @@
 #include "BVPlayerCharacter.h"
 #include "BVSlidingDoor.h"
 #include "BVElevator.h"
+#include "BVControlConsole.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -46,24 +47,24 @@ void ABVPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value); }
 void ABVPlayerCharacter::Interact()
 {
     if (!FirstPersonCamera || !GetWorld()) return;
-
     const FVector Start = FirstPersonCamera->GetComponentLocation();
-    const FVector End = Start + FirstPersonCamera->GetForwardVector() * 450.0f;
+    const FVector End = Start + FirstPersonCamera->GetForwardVector() * 500.0f;
     FHitResult Hit;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(BVInteract), false, this);
-
     if (!GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params)) return;
 
+    if (ABVControlConsole* Console = Cast<ABVControlConsole>(Hit.GetActor()))
+    {
+        Console->Interact();
+        return;
+    }
     if (ABVSlidingDoor* Door = Cast<ABVSlidingDoor>(Hit.GetActor()))
     {
         Door->ToggleDoor();
         return;
     }
-
     if (ABVElevator* Elevator = Cast<ABVElevator>(Hit.GetActor()))
-    {
         Elevator->CallElevator();
-    }
 }
 
 void ABVPlayerCharacter::StartSprint() { GetCharacterMovement()->MaxWalkSpeed = 590.0f; }

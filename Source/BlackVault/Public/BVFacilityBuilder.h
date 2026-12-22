@@ -1,7 +1,12 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "BVControlConsole.h"
 #include "BVFacilityBuilder.generated.h"
+
+class UPointLightComponent;
+class UStaticMeshComponent;
+class UStaticMesh;
 
 UCLASS()
 class BLACKVAULT_API ABVFacilityBuilder : public AActor
@@ -9,12 +14,30 @@ class BLACKVAULT_API ABVFacilityBuilder : public AActor
     GENERATED_BODY()
 public:
     ABVFacilityBuilder();
+    FString OperateControl(EBVControlType Type);
 protected:
     virtual void BeginPlay() override;
 private:
-    UPROPERTY()
-    TObjectPtr<USceneComponent> SceneRoot;
+    UPROPERTY() TObjectPtr<USceneComponent> SceneRoot;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FacilityLights;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MonitorPanels;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MissileProps;
+    UPROPERTY() TArray<TObjectPtr<class ABVSlidingDoor>> SecurityDoors;
+    UPROPERTY() TObjectPtr<class ABVElevator> MainElevator;
     UStaticMesh* CubeMesh = nullptr;
-    void AddBlock(const FVector& Location, const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator);
+    UStaticMesh* CylinderMesh = nullptr;
+    UStaticMesh* ConeMesh = nullptr;
+    bool bPowerOn = true;
+    bool bDisplaysOn = true;
+    bool bSecurityLocked = false;
+    bool bMissileBayOpen = true;
+    UStaticMeshComponent* AddBlock(const FVector& Location, const FVector& Scale,
+        const FRotator& Rotation = FRotator::ZeroRotator, bool bCollision = true);
+    UPointLightComponent* AddFacilityLight(const FVector& Location, float Intensity, float Radius);
+    UStaticMeshComponent* AddMonitor(const FVector& Location, const FVector& Scale);
+    UStaticMeshComponent* AddMissilePart(UStaticMesh* Mesh, const FVector& Location,
+        const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator);
     void BuildFacilityShell();
+    void BuildMissileBay();
+    void SpawnControl(EBVControlType Type, const TCHAR* Label, const FVector& Location);
 };

@@ -1,10 +1,10 @@
 #include "BVSlidingDoor.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Components/StaticMeshComponent.h"
 
 ABVSlidingDoor::ABVSlidingDoor()
 {
     PrimaryActorTick.bCanEverTick = true;
-
     SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
     SetRootComponent(SceneRoot);
 
@@ -44,12 +44,17 @@ void ABVSlidingDoor::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     const FVector LeftTarget = bIsOpen ? LeftOpen : LeftClosed;
     const FVector RightTarget = bIsOpen ? RightOpen : RightClosed;
-
     LeftGlassPanel->SetRelativeLocation(FMath::VInterpTo(LeftGlassPanel->GetRelativeLocation(), LeftTarget, DeltaSeconds, 4.5f));
     RightGlassPanel->SetRelativeLocation(FMath::VInterpTo(RightGlassPanel->GetRelativeLocation(), RightTarget, DeltaSeconds, 4.5f));
 }
 
 void ABVSlidingDoor::ToggleDoor()
 {
-    bIsOpen = !bIsOpen;
+    if (!bLocked) bIsOpen = !bIsOpen;
+}
+
+void ABVSlidingDoor::SetLocked(bool bNewLocked)
+{
+    bLocked = bNewLocked;
+    if (bLocked) bIsOpen = false;
 }
