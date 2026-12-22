@@ -79,7 +79,7 @@ void ABVDesertTerrain::BuildTerrain()
     Vertices.Reserve(VertexCount);
     Normals.Init(FVector::ZeroVector, VertexCount);
     UVs.Reserve(VertexCount);
-    Colors.Init(FLinearColor::White, VertexCount);
+    Colors.Reserve(VertexCount);
     Tangents.Reserve(VertexCount);
     Triangles.Reserve((GridX - 1) * (GridY - 1) * 6);
 
@@ -89,8 +89,24 @@ void ABVDesertTerrain::BuildTerrain()
         {
             const float WorldX = StartX + X * CellSize;
             const float WorldY = StartY + Y * CellSize;
-            Vertices.Add(FVector(WorldX, WorldY, SampleHeight(WorldX, WorldY)));
+            const float Height = SampleHeight(WorldX, WorldY);
+            Vertices.Add(FVector(WorldX, WorldY, Height));
             UVs.Add(FVector2D(WorldX / 14000.0f, WorldY / 14000.0f));
+
+            // Darken exposed slopes and higher shoulders so the terrain reads as rock, not one flat sand colour.
+            const float SlopeX = (SampleHeight(WorldX + CellSize, WorldY)
+                - SampleHeight(WorldX - CellSize, WorldY)) / (2.0f * CellSize);
+            const float SlopeY = (SampleHeight(WorldX, WorldY + CellSize)
+                - SampleHeight(WorldX, WorldY - CellSize)) / (2.0f * CellSize);
+            const float SlopeMagnitude = FMath::Sqrt(SlopeX * SlopeX + SlopeY * SlopeY);
+            const float RockExposure = FMath::SmoothStep(0.12f, 0.68f, SlopeMagnitude);
+            const float HeightExposure = FMath::Clamp(Height / 1800.0f, 0.0f, 1.0f);
+            const float SandTint = 1.0f - RockExposure * 0.28f - HeightExposure * 0.08f;
+            Colors.Add(FLinearColor(
+                SandTint,
+                SandTint * (1.0f - RockExposure * 0.06f),
+                SandTint * (1.0f - RockExposure * 0.15f),
+                1.0f));
         }
     }
 

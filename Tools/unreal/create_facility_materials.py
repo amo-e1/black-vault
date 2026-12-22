@@ -101,7 +101,22 @@ def add_pbr_ground_maps(material, asset_id, tile_u, tile_v):
         "AmbientOcclusion", -620, 660, uv, unreal.MaterialSamplerType.SAMPLERTYPE_GRAYSCALE
     )
     if diffuse:
-        connect(material, diffuse, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+        vertex_color = unreal.MaterialEditingLibrary.create_material_expression(
+            material, unreal.MaterialExpressionVertexColor, -360, 40
+        )
+        multiply = unreal.MaterialEditingLibrary.create_material_expression(
+            material, unreal.MaterialExpressionMultiply, -120, 40
+        )
+        unreal.MaterialEditingLibrary.connect_material_expressions(
+            diffuse, "RGB", multiply, "A"
+        )
+        unreal.MaterialEditingLibrary.connect_material_expressions(
+            vertex_color, "RGB", multiply, "B"
+        )
+        output_names = unreal.MaterialEditingLibrary.get_material_expression_output_names(multiply)
+        if not output_names:
+            raise RuntimeError("Could not resolve the material output pin for terrain vertex-colour tint.")
+        connect(material, multiply, output_names[0], unreal.MaterialProperty.MP_BASE_COLOR)
     if normal:
         connect(material, normal, "RGB", unreal.MaterialProperty.MP_NORMAL)
     if roughness:
