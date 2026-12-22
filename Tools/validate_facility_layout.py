@@ -34,8 +34,9 @@ builder_path = ROOT / "Source/BlackVault/Private/BVFacilityBuilder.cpp"
 elevator_path = ROOT / "Source/BlackVault/Private/BVElevator.cpp"
 door_path = ROOT / "Source/BlackVault/Private/BVSlidingDoor.cpp"
 console_path = ROOT / "Source/BlackVault/Private/BVControlConsole.cpp"
+cctv_material_script = ROOT / "Tools/unreal/create_cctv_material.py"
 
-for source_path in (builder_path, elevator_path, door_path, console_path):
+for source_path in (builder_path, elevator_path, door_path, console_path, cctv_material_script):
     if not source_path.is_file():
         raise AssertionError(f"Missing required source file: {source_path}")
 
@@ -43,6 +44,7 @@ builder = builder_path.read_text(encoding="utf-8")
 elevator = elevator_path.read_text(encoding="utf-8")
 door = door_path.read_text(encoding="utf-8")
 console = console_path.read_text(encoding="utf-8")
+cctv_script = cctv_material_script.read_text(encoding="utf-8")
 
 # Source-level invariants: catch drift between gameplay code and this test.
 require(builder, "constexpr float FloorHeight = 600.0f;", "facility floor height")
@@ -54,6 +56,15 @@ require(builder, "FVector(400, 0, Z + 270), FVector(2.0f, 0.18f, 5.4f)", "east d
 require(builder, "FVector(-1780, 1280, FloorHeight + 75.0f)", "console base sits on control desk")
 require(builder, "bPowerOn && bDisplaysOn", "monitor wall respects main facility power")
 require(builder, "MainElevator->SetCabinPowerEnabled(bPowerOn)", "main power interlock reaches elevator")
+require(builder, "CctvCaptureAccumulator >= 0.25f", "CCTV update throttle")
+require(builder, "Camera->CaptureScene()", "live CCTV frame capture")
+require(builder, "FName(TEXT(\"FeedTexture\"))", "CCTV material feed binding")
+require(builder, "FVector(0, -1380, 220)", "north access camera")
+require(builder, "FVector(900, -250, 260)", "lift lobby camera")
+require(builder, "FVector(-850, 800, FloorHeight + 240)", "operations camera")
+require(builder, "FVector(-1250, -500, 220)", "display bay camera")
+require(cctv_script, "FeedTexture", "CCTV material parameter")
+require(cctv_script, "MP_EMISSIVE_COLOR", "CCTV material emissive output")
 require(builder, "FVector(-1420, 1280, FloorHeight + 37.5f)", "command desk moved near monitor wall")
 require(builder, "FVector(X, 1200, FloorHeight + 50.0f)", "operator seat height")
 require(builder, "FVector(1400, 300, 900), FVector(6, 0.18f, 18)", "lift north shaft wall")

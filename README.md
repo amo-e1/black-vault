@@ -22,7 +22,7 @@ This is not GTA V, not photorealistic and not a finished playable release. Most 
 - [ASSET_IMPORT_GUIDE.md](ASSET_IMPORT_GUIDE.md): CC0 desert rocks, free bunker/corridor leads and import steps.
 - [ASSET_PLAN.md](ASSET_PLAN.md): art direction, licensing and performance tiers.
 
-The external packs are not yet imported; the original files must be downloaded from the official sources and checked against their licenses. Run `Tools/unreal/create_cctv_material.py` in Unreal Editor after enabling the Python Editor Script Plugin to generate the emissive material used by live monitor feeds.
+The external packs are not yet imported; the original files must be downloaded from the official sources and checked against their licenses. The four command-room monitors now have live SceneCapture components in code; run `Tools/unreal/create_cctv_material.py` in Unreal Editor to create the emissive material required to display the camera feeds. Run `Tools/unreal/create_cctv_material.py` in Unreal Editor after enabling the Python Editor Script Plugin to generate the emissive material used by live monitor feeds.
 
 ## Build and validation
 
