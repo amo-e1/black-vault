@@ -213,6 +213,7 @@ require(vehicle_cpp, "VehiclePawnClass.LoadSynchronous()", "load imported vehicl
 require(vehicle_cpp, "bFoundClearExit", "safe vehicle exit placement")
 require(vehicle_controller, "ExitVehicle", "vehicle exit controller binding")
 require(input_config, 'ActionName="ExitVehicle",Key=F', "vehicle exit key")
+require(input_config, 'ActionName="Crouch",Key=LeftControl', "left control is the hold-to-crouch key")
 require(hud, "F  EXIT VEHICLE", "vehicle exit prompt")
 require(hud, "E  SELECT FLOOR", "elevator floor selector prompt")
 require(hud, "bIsElevator", "HUD detects a targeted elevator component")
@@ -252,6 +253,9 @@ require(elevator, "CabinCallText->SetText(FText::FromString(TEXT(\"ELEVATOR POWE
 require(elevator, "Button->SetCollisionEnabled(bEnabled ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision)", "unpowered cabin buttons cannot block interaction")
 require(elevator, "LastDisplayedFloor = INDEX_NONE", "floor indicator refreshes when power returns")
 require(player, "Elevator->Interact(Hit.GetComponent())", "player sends exact cabin component to elevator")
+require(player, 'BindAction("Crouch", IE_Pressed, this, &ABVPlayerCharacter::StartCrouch)', "hold crouch input starts crouching")
+require(player, 'BindAction("Crouch", IE_Released, this, &ABVPlayerCharacter::StopCrouch)', "release crouch input restores standing")
+require(player, "bCanCrouch = true", "player movement enables crouching")
 require(elevator, "if (!bMoving || !bOperational) return;", "elevator power interlock")
 require(elevator, "SetSafetyLocked(bMoving || CurrentFloor != LandingDoorFloors[Index])", "landing interlock")
 
