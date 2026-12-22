@@ -12,6 +12,7 @@ Interactive systems represented in code:
 - Landing safety: each gate remains safety-locked unless the lift is stopped at that level.
 - Command-centre monitor panels and labels: show/hide.
 - Security lockdown: lock/unlock access doors and elevator landing gates.
+- Security keycard: collect it in the lower intake corridor, then use it to authorize the restricted Level 2 west-side door.
 - Decorative missile display: show/hide.
 
 ## Offline checks

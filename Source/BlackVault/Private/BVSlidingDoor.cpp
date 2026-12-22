@@ -1,9 +1,11 @@
 #include "BVSlidingDoor.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
+#include "BVPlayerCharacter.h"
 
 ABVSlidingDoor::ABVSlidingDoor()
 {
@@ -45,6 +47,14 @@ ABVSlidingDoor::ABVSlidingDoor()
         LeftFrame->SetMaterial(0, MetalMaterial.Object);
         RightFrame->SetMaterial(0, MetalMaterial.Object);
     }
+
+    DoorStatusText = CreateDefaultSubobject<UTextRenderComponent>(TEXT("DoorStatusText"));
+    DoorStatusText->SetupAttachment(SceneRoot);
+    DoorStatusText->SetRelativeLocation(FVector(0, -230, 250));
+    DoorStatusText->SetRelativeRotation(FRotator(90, 0, 0));
+    DoorStatusText->SetWorldSize(9.0f);
+    DoorStatusText->SetTextRenderColor(FColor(70, 220, 255));
+    DoorStatusText->SetText(FText::FromString(TEXT("AUTOMATIC ACCESS")));
 }
 
 void ABVSlidingDoor::BeginPlay()
@@ -71,6 +81,7 @@ void ABVSlidingDoor::ConfigureDoorWidth(float WidthCm)
     HeaderFrame->SetRelativeScale3D(FVector(0.12f, SafeWidth / 100.0f, 0.08f));
     LeftFrame->SetRelativeLocation(FVector(0, -SafeWidth * 0.5f, 125));
     RightFrame->SetRelativeLocation(FVector(0, SafeWidth * 0.5f, 125));
+    DoorStatusText->SetRelativeLocation(FVector(0, -SafeWidth * 0.5f - 30.0f, 265));
     bIsOpen = false;
     bManualOpen = false;
 }
@@ -87,7 +98,9 @@ void ABVSlidingDoor::Tick(float DeltaSeconds)
             && FMath::Abs(Difference.Z) < 260.0f;
     }
 
-    bIsOpen = !bLocked && !bSafetyLocked && (bManualOpen || (bPowered && bPlayerNearby));
+    const bool bAccessAllowed = !bRequiresKeycard || bKeycardAuthorized;
+    bIsOpen = bAccessAllowed && !bLocked && !bSafetyLocked
+        && (bManualOpen || (bPowered && bPlayerNearby));
     const FVector LeftTarget = bIsOpen ? LeftOpen : LeftClosed;
     const FVector RightTarget = bIsOpen ? RightOpen : RightClosed;
     LeftGlassPanel->SetRelativeLocation(FMath::VInterpTo(LeftGlassPanel->GetRelativeLocation(), LeftTarget, DeltaSeconds, 4.5f));
@@ -96,7 +109,48 @@ void ABVSlidingDoor::Tick(float DeltaSeconds)
 
 void ABVSlidingDoor::ToggleDoor()
 {
-    if (!bLocked && !bSafetyLocked) bManualOpen = !bManualOpen;
+    TryToggleDoor(nullptr);
+}
+
+void ABVSlidingDoor::TryToggleDoor(ACharacter* Character)
+{
+    if (bLocked || bSafetyLocked)
+    {
+        SetDoorStatus(TEXT("SECURITY LOCKDOWN"));
+        return;
+    }
+
+    if (bRequiresKeycard && !bKeycardAuthorized)
+    {
+        ABVPlayerCharacter* Player = Cast<ABVPlayerCharacter>(Character);
+        if (!Player || !Player->HasSecurityCard())
+        {
+            bManualOpen = false;
+            SetDoorStatus(TEXT("ACCESS DENIED / KEYCARD REQUIRED"));
+            return;
+        }
+
+        bKeycardAuthorized = true;
+        SetDoorStatus(TEXT("ACCESS GRANTED"));
+    }
+
+    bManualOpen = !bManualOpen;
+    if (!bRequiresKeycard)
+        SetDoorStatus(bManualOpen ? TEXT("MANUAL OPEN") : TEXT("AUTOMATIC ACCESS"));
+}
+
+void ABVSlidingDoor::SetRequiresKeycard(bool bRequired)
+{
+    bRequiresKeycard = bRequired;
+    bKeycardAuthorized = false;
+    bManualOpen = false;
+    SetDoorStatus(bRequired ? TEXT("LEVEL 02 / KEYCARD REQUIRED") : TEXT("AUTOMATIC ACCESS"));
+}
+
+void ABVSlidingDoor::SetDoorStatus(const FString& Message)
+{
+    if (DoorStatusText)
+        DoorStatusText->SetText(FText::FromString(Message));
 }
 
 void ABVSlidingDoor::SetLocked(bool bNewLocked)

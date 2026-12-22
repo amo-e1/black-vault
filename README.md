@@ -9,6 +9,7 @@ This branch (\`ue5-rebuild\`) is the native Unreal Engine project. It is isolate
 - Three-level underground greybox with a 6m central corridor, 6m floor-to-floor spacing (5.4m clear height), secure wings and function-zoned rooms.
 - Near full-shaft cargo elevator cabin with moving roof/walls, cabin light, three 6m-spaced floor stops and landing safety gates.
 - Proximity-opening sliding doors with manual E override; global security lockdown.
+- Collectible security keycard in the lower intake corridor; one restricted Level 2 door rejects access until the card is collected.
 - Facility power, backup generator, ventilation fans, emergency lights and flashing alarm controls.
 - Command-room monitor wall uses four live low-resolution SceneCapture feeds and can be switched on/off.
 - Optional original material set: matte concrete, dark industrial metal, translucent tinted glass and emissive screen surfaces. Run `Tools/unreal/create_facility_materials.py` in Unreal Editor to create and apply them on the next launch.

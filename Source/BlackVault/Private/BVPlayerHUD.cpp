@@ -4,6 +4,7 @@
 #include "BVElevator.h"
 #include "BVVehicleBay.h"
 #include "BVPlayerCharacter.h"
+#include "BVAccessCard.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -44,7 +45,8 @@ void ABVPlayerHUD::DrawHUD()
         Cast<ABVControlConsole>(Hit.GetActor()) ||
         Cast<ABVSlidingDoor>(Hit.GetActor()) ||
         Cast<ABVElevator>(Hit.GetActor()) ||
-        Cast<ABVVehicleBay>(Hit.GetActor()));
+        Cast<ABVVehicleBay>(Hit.GetActor()) ||
+        Cast<ABVAccessCard>(Hit.GetActor()));
 
     if (bCanInteract && GEngine && GEngine->GetMediumFont())
         Canvas->DrawText(GEngine->GetMediumFont(), TEXT("E  INTERACT"),

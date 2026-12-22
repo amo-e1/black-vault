@@ -3,6 +3,9 @@
 #include "GameFramework/Actor.h"
 #include "BVSlidingDoor.generated.h"
 
+class ACharacter;
+class UTextRenderComponent;
+
 UCLASS()
 class BLACKVAULT_API ABVSlidingDoor : public AActor
 {
@@ -11,6 +14,8 @@ public:
     ABVSlidingDoor();
     virtual void Tick(float DeltaSeconds) override;
     void ToggleDoor();
+    void TryToggleDoor(ACharacter* Character);
+    void SetRequiresKeycard(bool bRequired);
     void SetLocked(bool bNewLocked);
     void SetSafetyLocked(bool bNewLocked);
     void SetPowered(bool bNewPowered);
@@ -24,6 +29,7 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> HeaderFrame;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> LeftFrame;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> RightFrame;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UTextRenderComponent> DoorStatusText;
     FVector LeftClosed;
     FVector RightClosed;
     FVector LeftOpen;
@@ -33,4 +39,7 @@ private:
     bool bLocked = false;
     bool bSafetyLocked = false;
     bool bPowered = true;
+    bool bRequiresKeycard = false;
+    bool bKeycardAuthorized = false;
+    void SetDoorStatus(const FString& Message);
 };

@@ -3,6 +3,7 @@
 #include "BVElevator.h"
 #include "BVControlConsole.h"
 #include "BVVehicleBay.h"
+#include "BVAccessCard.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -458,6 +459,8 @@ void ABVFacilityBuilder::BuildFacilityShell()
             ABVSlidingDoor::StaticClass(), FVector(-1400, 0, Z), FRotator(0, 90, 0)))
         {
             WestCross->ConfigureDoorWidth(400.0f);
+            if (Level == 2)
+                WestCross->SetRequiresKeycard(true);
             SecurityDoors.Add(WestCross);
         }
         if (ABVSlidingDoor* EastCross = GetWorld()->SpawnActor<ABVSlidingDoor>(
@@ -505,6 +508,10 @@ void ABVFacilityBuilder::BuildFacilityShell()
 
     VehicleBay = GetWorld()->SpawnActor<ABVVehicleBay>(
         ABVVehicleBay::StaticClass(), FVector(1450, 850, 0), FRotator::ZeroRotator);
+
+    // Security credential is placed on a stand in the lower intake/reception corridor.
+    GetWorld()->SpawnActor<ABVAccessCard>(
+        ABVAccessCard::StaticClass(), FVector(0, -850, 170), FRotator(0, 90, 0));
 
     // Main control room is on the upper operations level, beside its monitor wall.
     SpawnControl(EBVControlType::Generator, TEXT("BACKUP GENERATOR"), FVector(900, -1250, 1200));

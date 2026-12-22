@@ -3,9 +3,11 @@
 #include "BVElevator.h"
 #include "BVControlConsole.h"
 #include "BVVehicleBay.h"
+#include "BVAccessCard.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 
 ABVPlayerCharacter::ABVPlayerCharacter()
@@ -48,6 +50,7 @@ void ABVPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value); }
 void ABVPlayerCharacter::Interact()
 {
     if (!FirstPersonCamera || !GetWorld()) return;
+
     const FVector Start = FirstPersonCamera->GetComponentLocation();
     const FVector End = Start + FirstPersonCamera->GetForwardVector() * 500.0f;
     FHitResult Hit;
@@ -59,9 +62,21 @@ void ABVPlayerCharacter::Interact()
         Console->Interact();
         return;
     }
+    if (ABVAccessCard* Card = Cast<ABVAccessCard>(Hit.GetActor()))
+    {
+        if (!bHasSecurityCard)
+        {
+            GrantSecurityCard();
+            Card->Destroy();
+            if (GEngine)
+                GEngine->AddOnScreenDebugMessage(-1, 2.8f, FColor(70, 220, 255),
+                    TEXT("SECURITY KEYCARD ACQUIRED"));
+        }
+        return;
+    }
     if (ABVSlidingDoor* Door = Cast<ABVSlidingDoor>(Hit.GetActor()))
     {
-        Door->ToggleDoor();
+        Door->TryToggleDoor(this);
         return;
     }
     if (ABVElevator* Elevator = Cast<ABVElevator>(Hit.GetActor()))

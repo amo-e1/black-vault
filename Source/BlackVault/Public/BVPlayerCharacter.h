@@ -12,8 +12,12 @@ class BLACKVAULT_API ABVPlayerCharacter : public ACharacter
 public:
     ABVPlayerCharacter();
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+    bool HasSecurityCard() const { return bHasSecurityCard; }
+    void GrantSecurityCard() { bHasSecurityCard = true; }
 
 private:
+    bool bHasSecurityCard = false;
+
     UPROPERTY(VisibleAnywhere)
     TObjectPtr<class UCameraComponent> FirstPersonCamera;
 
