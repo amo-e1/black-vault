@@ -25,9 +25,18 @@ button{font:inherit;border:1px solid #b99a57;background:linear-gradient(135deg,#
 <div id="overlay"><div class="panel"><h1>BLACK VAULT</h1><h2>المدينة السرية</h2><p class="sub">منشأة استراتيجية مخفية تحت الجبل. افتح المدخل، اعبر نقاط الأمن، واستكشف شبكة الممرات والغرف ومركز القيادة والمرآب.</p><p class="sub">W A S D للحركة · الماوس للنظر · E للتفاعل · Shift للجري · Esc للإيقاف</p><button id="start" type="button" onclick="window.startVault()">دخول المنشأة</button></div></div>
 <div id="hud"><div id="top"><div class="hudbox">BLACK VAULT <span style="color:#b99a57">/</span> نظام الاستكشاف</div><div class="hudbox" id="zone">الصحراء الخارجية</div></div><div id="cross"></div><div id="prompt" class="hudbox">اقترب من لوحة الدخول واضغط E</div><div id="help" class="hudbox">W A S D حركة<br>Shift ركض · E تفاعل<br>Esc إيقاف مؤقت</div><div id="toast" class="hudbox"></div><div id="map" class="hudbox">المستوى -1 · قطاع ألفا</div></div>
 <div id="pause"><div class="panel"><h2>إيقاف مؤقت</h2><p class="sub">اضغط متابعة للعودة إلى الاستكشاف.</p><button id="resume">متابعة</button><button id="restart">إعادة البداية</button></div></div>
-<script>window.vaultStarted=false;window.startVault=()=>{window.vaultStarted=true;document.getElementById('overlay').style.display='none';document.getElementById('hud').style.display='block';document.dispatchEvent(new Event('vault-start'));};</script>
+<div id="boot-error" style="display:none;position:fixed;z-index:20;inset:0;background:#090d12;color:#f3dfad;padding:28px;font:16px/1.8 sans-serif;text-align:center;direction:rtl"><h2>تعذر تشغيل اللعبة</h2><p id="boot-error-text">حدث خطأ أثناء تحميل محرك الرسوم.</p><button onclick="location.reload()">إعادة المحاولة</button></div>
+<script>
+window.vaultStarted=false;
+window.showVaultError=(msg)=>{const p=document.getElementById('boot-error');document.getElementById('boot-error-text').textContent=String(msg||'خطأ غير معروف');p.style.display='grid';};
+window.addEventListener('error',e=>{window.showVaultError(e.message||'تعذر تحميل ملفات اللعبة');});
+window.addEventListener('unhandledrejection',e=>{window.showVaultError(e.reason?.message||e.reason||'فشل تحميل محرك اللعبة');});
+window.startVault=()=>{window.vaultStarted=true;document.getElementById('overlay').style.display='none';document.getElementById('hud').style.display='block';document.dispatchEvent(new Event('vault-start'));};
+setTimeout(()=>{if(!window.__vaultReady)window.showVaultError('محرك اللعبة لم يبدأ. تحقق من اتصال الإنترنت أو حظر ملفات jsDelivr، ثم أعد المحاولة.');},12000);
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+window.__vaultReady=true;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9a7651);scene.fog=new THREE.Fog(0x9a7651,55,230);
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
